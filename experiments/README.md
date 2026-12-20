@@ -1,6 +1,6 @@
 # Reproducing the numerical results
 
-[Manuscript](../paper/mpi-v0.2.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
+[Manuscript](../paper/mpi-v0.3.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
 
 Use Python 3.10 or later with assertions enabled. Run commands from the repository root. No external data, network access or third-party Python packages are needed. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 
@@ -11,16 +11,23 @@ Use Python 3.10 or later with assertions enabled. Run commands from the reposito
 | `python3 experiments/proof_frontier.py` | Tiny instances of the length-frontier obstruction and coordinate-query examples. The parametric proofs are in Lean. |
 | `python3 experiments/transfer_audit.py` | All 4,850 held-out edges with 608,384 local assignments integrated exactly, small quotient tests and interaction identities. |
 | `python3 experiments/krl_bench.py --out /tmp/mpi-krl.csv` | Five task panels and the matched workload. Also exercises the shifted formula, optional envelopes, feedback changes, tied workloads and blind probes. |
-| `python3 experiments/robustness.py` | Scores for all eight policies, exact coefficients and crossings of the §17 envelope, phase prices, Shapley and removal effects, and Peano reinitialization. |
+| `python3 experiments/robustness.py` | Scores for all eight policies, exact coefficients and crossings of the §27 envelope, phase prices, Shapley and removal effects, and Peano reinitialization. |
+| `python3 experiments/test_menu.py` | Cost intervals from 300 partial records and one-copy diagonal constructions for nine label sizes. |
 | `python3 experiments/encoder_cost.py` | Exact optimal depths and uniform read counts for one-bit tasks and 186 tied-action menus. Included in the default suite. |
-| `python3 experiments/reusable_calibration.py` | Exact row elimination over rational numbers for the two polynomial devices in §§30–31. Also run by the default checker. |
+| `python3 experiments/reusable_calibration.py` | Exact row elimination over rational numbers for the two polynomial devices in §§7–8. Also run by the default checker. |
 | `python3 scripts/check.py --experiments-only` | Regenerates a temporary CSV, checks equality to the archive, verifies accounting and runs the primary experiments. |
 
 The extended run includes [arithmetic rewrite paths](pa_geodesics.py), [a bit-volume machine](pa_meter.py), [logic costs](proof_cost.py), [passive and active evidence](discovery.py) and [incidence-based transfer](hidden_geometry.py). The exact invocation for each is in [check.py](../scripts/check.py). The extended rewrite audit uses cap 4. The optional larger enumeration described in the source takes longer.
 
+## Checking a restricted test menu
+
+[The interval check](test_menu.py) computes shortest paths on a three-state directed graph. It varies two directed costs, the setup charge, the observed state and the observed bill. It enumerates every feasible profile independently of the endpoint formula and compares the resulting set of possible hidden bills with [Theorem 5.1](../paper/mpi-v0.3.pdf#page=5). Of 300 records, 89 identify one bill and 211 leave multiple possibilities.
+
+The same script applies the three local maps of [Theorem 12.1](../paper/mpi-v0.3.pdf#page=13) to each nonzero coefficient of the sparse tensor times one wire, for 2 through 512 labels in powers of two. It checks the entire output including multiplicities and the slice obstruction one bit below the claimed price. The [Lean proof](../proofs/MPI/OneCopy.lean) covers arbitrary admissible dimensions and routing.
+
 ## Constructing a sufficient key
 
-The [encoder test](encoder_cost.py) first solves the projection and parity tasks for $n=1,\ldots,8$. For the five-action problem of [§32](../paper/mpi-v0.2.pdf#page=32), it enumerates all 31 nonempty action menus at each size $n=3,\ldots,8$. A menu is infeasible if some input has no permitted action.
+The [encoder test](encoder_cost.py) first solves the projection and parity tasks for $n=1,\ldots,8$. For the five-action problem of [§10](../paper/mpi-v0.3.pdf#page=10), it enumerates all 31 nonempty action menus at each size $n=3,\ldots,8$. A menu is infeasible if some input has no permitted action.
 
 Each adaptive subproblem is a set of histories $S$ consistent with the transcript. Stop for free if the menu contains an action optimal throughout $S$. Otherwise try every coordinate splitting $S$ into nonempty cells $L,R$. The two objectives use independent minimizations.
 
@@ -50,7 +57,7 @@ In [krl_bench.py](krl_bench.py), the public machine supplies each policy templat
 | Algebra | All 720 bijections on six symbols, 36 chains per bijection | Compare rule scans, a temporary index and a persistent index in a fresh signature. |
 | Matched | 2 × 3 and 3 × 8 | Selected from all 4,005 unordered pairs. Exclude this extra panel when pooling. |
 
-The calibration accounting in §11 compares three named policies without selector fees. The eight-policy experiment charges the Learner an additional one-step selector, changing its stable cost at 100 tests from 2,604 to 2,605. The aligned and unaligned arms of the transfer audit answer a different question from allowing test-time correction.
+The calibration accounting in §21 compares three named policies without selector fees. The eight-policy experiment charges the Learner an additional one-step selector, changing its stable cost at 100 tests from 2,604 to 2,605. The aligned and unaligned arms of the transfer audit answer a different question from allowing test-time correction.
 
 ## Reading the CSV
 
@@ -68,7 +75,7 @@ Each row is an aggregate for one forced configuration. The `b` prefix protects l
 | G, V | Cost at 000 less the forced cost, and the maximum forced gain among available subsets. |
 | D3_G, D3_V | Three-way contrasts of the raw and optional tables. Each is constant within its panel. |
 
-The aggregate in §14 first sums each configuration over the five panels. The minimum of those sums is 7,532. Summing the panel minima instead gives 7,481, which would allow different configurations in different panels. Reordering the three attribution steps redistributes the signed savings while keeping their sum fixed.
+The aggregate in §24 first sums each configuration over the five panels. The minimum of those sums is 7,532. Summing the panel minima instead gives 7,481, which would allow different configurations in different panels. Reordering the three attribution steps redistributes the signed savings while keeping their sum fixed.
 
 ## Sensitivity checks in v0.11
 

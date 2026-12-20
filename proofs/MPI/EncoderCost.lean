@@ -60,7 +60,7 @@ theorem must (t : Tree Z) (x : Input) (i : Nat)
   · exact False.elim (changes (t.stable x h))
 end Tree
 
-/-- Section 10, for a particular installed decoder. Histories can be
+/-- Section 9, for a particular installed decoder. Histories can be
 repeated in xs to represent positive integral weights. -/
 theorem risk_iff (xs : List Input) (risk : Input → A → Int) (best : Input → A)
     (opt : QuotientRisk.Full xs risk best) (t : Tree Z) (g : Z → A) :

@@ -1,4 +1,5 @@
 import MPI.ATGSeparation
+import MPI.OneCopy
 import MPI.BitVolume
 import MPI.ConjunctionCost
 import MPI.CredalAudit
@@ -20,4 +21,5 @@ import MPI.TransferLearning
 import MPI.VerifiableTasks
 import MPI.ATGScore
 import MPI.MPIPooled
+import MPI.TestMenu
 import MPI.MPIReusableSharp

@@ -2,7 +2,7 @@ import Std
 
 /-!
 # Two-terminal tests and three-terminal separation
-MPI v0.12, Sections 21–22. Run from the repository root with Lean 4.19.0:
+MPI v0.3, Sections 11–12 and Appendix A. Run from the repository root with Lean 4.19.0:
     lake env lean -DwarningAsError=true proofs/MPI/ATGSeparation.lean
 
 One supply of n copies per run. Each new wire of width w multiplies the capacity
@@ -28,7 +28,7 @@ Guide to the declarations
   concrete specializes the result to integers and the two-element field.
 * transfer assumes a wire certificate for general errors. The exact case
   proves that certificate internally. The analytic result of ATG for two
-  simultaneous errors is an external input to the extension in Section 22.
+  simultaneous errors is an external input to the extension in Appendix A.
 * supply_control reduces the cost of this target to zero at 2n copies.
   Reusing the description of an operation does not supply a fresh tensor.
 

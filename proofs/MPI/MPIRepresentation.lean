@@ -1,14 +1,14 @@
 import Std
 
 /-!
-# One calibration experiment identifies a cost-only score
+# Ordinal comparisons and an optional cardinal calibration
 
 Lean 4.19.0, Std only. No logarithm, continuity, differentiability or prior
 choice of a utility scale. Scalar assumptions describe POSITIVE magnitudes.
 In particular, geom is the Archimedean property of the ordered multiplicative
 group. Positive real numbers satisfy it, as do positive rationals.
 
-The experimental axiom Audit compares ONE uniform random selection among
+The optional reporting convention Audit compares one uniform selection among
 three equal-paid blocks in two packings of the same independent output.
 Only the order of the expected reports is at issue. No relation between
 the score of a whole and the average score of its parts is assumed.
@@ -283,6 +283,55 @@ theorem flatLaws : Laws (fun (_ _ : A) => (1:A)) where
   chain _ _ := (unit _).symm
 
 theorem flatAudit : Audit (fun (_ _ : A) => (1:A)) := rfl
+
+/-- A fixed nonconstant score orders all valid pairs before any Audit.
+Prove strictness by taking powers of a hypothetical tie. -/
+theorem Laws.order_only (l : Laws s) (sep : s 1 (two A) ≠ 1)
+    {a b c d : A} (ab : a ≤ b) (cd : c ≤ d) :
+    s a b ≤ s c d ↔ a/b ≤ c/d := by
+  rw [l.reduce ab,l.reduce cd]
+  have ac' := div_le_one ab
+  have cc' := div_le_one cd
+  refine ⟨fun h => ?_, fun h => l.order h cc'⟩
+  apply Classical.byContradiction
+  intro no
+  let w := (c/d) / (a/b)
+  have lt : ¬ 1 ≤ w := by
+    intro h'
+    have hw := (scale (a/b)).mpr h'
+    rw [leftUnit,show w * (a/b) = c/d from quotient _ _] at hw
+    exact no hw
+  have le := (total w 1).resolve_right lt
+  have eq : s w 1 = 1 := by
+    have k := l.prod le ac'
+    rw [show w * (a/b) = c/d from quotient _ _] at k
+    rw [k] at h
+    have u := l.order le (refl _)
+    rw [l.norm] at u
+    exact anti u ((scale (s (a/b) 1)).mp (by rw [leftUnit]; exact h))
+  obtain ⟨n,hn⟩ := geom _ lt (half A)
+  have j := l.order hn halfLe
+  have k := l.order halfLe (refl _)
+  rw [l.power le,eq,itOne] at j
+  rw [l.norm] at k
+  apply sep
+  rw [l.reduce (show (1:A) ≤ two A from plus _ _)]
+  exact anti k j
+
+/-- Given separation, the packet equality is *equivalent* to setting the
+score at double cost to one half. It supplies cardinal information. -/
+theorem Laws.audit_iff_half (l : Laws s) (sep : s 1 (two A) ≠ 1) :
+    Audit s ↔ s 1 (two A) = half A := by
+  have h : (1:A) ≤ two A := plus _ _
+  constructor
+  · intro a
+    rw [l.reduce h]
+    exact l.calibrate a sep
+  · intro e
+    apply l.audit_iff.mpr
+    dsimp only
+    rw [e]
+    exact ratioLaws.audit_iff.mp (ratioAudit (A:=A))
 
 end MPIRepresentation
 
