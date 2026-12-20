@@ -131,6 +131,7 @@ if __name__ == "__main__":
     exp("robustness")
     exp("proof_frontier")
     exp("transfer_audit")
+    exp("reusable_calibration")
     if args.extended:
         exp("discovery")
         exp("hidden_geometry")

@@ -1,6 +1,6 @@
 # Reproducing the numerical results
 
-[Manuscript](../paper/mpi-v0.12.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
+[Manuscript](../paper/mpi-v0.2.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
 
 Use Python 3.10 or later with assertions enabled. Run commands from the repository root. No external data, network access or third-party Python packages are needed. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 
@@ -12,9 +12,16 @@ Use Python 3.10 or later with assertions enabled. Run commands from the reposito
 | `python3 experiments/transfer_audit.py` | All 4,850 held-out edges with 608,384 local assignments integrated exactly, small quotient tests and interaction identities. |
 | `python3 experiments/krl_bench.py --out /tmp/mpi-krl.csv` | Five task panels and the matched workload. Also exercises the shifted formula, optional envelopes, feedback changes, tied workloads and blind probes. |
 | `python3 experiments/robustness.py` | Scores for all eight policies, exact coefficients and crossings of the §17 envelope, phase prices, Shapley and removal effects, and Peano reinitialization. |
+| `python3 experiments/reusable_calibration.py` | Exact row elimination over rational numbers for the two polynomial devices in §§30–31. Also run by the default checker. |
 | `python3 scripts/check.py --experiments-only` | Regenerates a temporary CSV, checks equality to the archive, verifies accounting and runs the primary experiments. |
 
 The extended run includes [arithmetic rewrite paths](pa_geodesics.py), [a bit-volume machine](pa_meter.py), [logic costs](proof_cost.py), [passive and active evidence](discovery.py) and [incidence-based transfer](hidden_geometry.py). The exact invocation for each is in [check.py](../scripts/check.py). The extended rewrite audit uses cap 4. The optional larger enumeration described in the source takes longer.
+
+## Persistent calibration
+
+The two devices have independent unknown polynomials of degree below $k+d$. A reading contributes one Vandermonde row in one of two disjoint column blocks. Each library begins with $d$ historical readings at negative inputs on one device. For the mixed tests, request any of three nonnegative inputs from either device. Use every word of lengths 0 through 5 and parameter pairs $(k,d)=(1,3),(2,4),(3,2)$. This gives $3(1+6+6^2+6^3+6^4+6^5)=27{,}993$ words. The checker compares both observed costs with the bound at delivery fees 0, 1 and 3.
+
+For each parameter pair it also checks the first 35 prefix lengths starting at zero of the increasing-input stream on device A. Each new row is reduced against the already stored pivots. Expected counts are used only in assertions. The general result and the exact truncated-rank construction are in [the proof index](../proofs/README.md#persistent-knowledge). No files or measurements are written by this test.
 
 ## Experimental contract
 

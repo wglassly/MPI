@@ -1,8 +1,8 @@
-# MPI v0.12 · Questions about the definition
+# MPI v0.2 · Questions about the definition
 
 **haodi li and GPT** · Technical supplement · 21 December 2026
 
-[Revised paper](mpi-v0.12.pdf) · [Source](mpi-v0.12.tex) · [Fixed v0.1 snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) · [Proof index](../proofs/README.md) · [Experimental data](../results/krl.csv)
+[Revised paper](mpi-v0.2.pdf) · [Source](mpi-v0.2.tex) · [Fixed v0.1 snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) · [Proof index](../proofs/README.md) · [Experimental data](../results/krl.csv)
 
 **What does the score establish?** It tells us how close a program comes to the least expensive way of solving a specified family of tasks. A claim about intelligence across environments needs an account of which environments, resources and programs the comparison covers.
 
@@ -233,7 +233,7 @@ There may be no finite horizon attaining the limit. In the same geometric enviro
 
 **Yes.** Give three sites a fixed supply of a tensor and charge only for additional pairwise wires. A test can ask for any finite matrix at any two sites. Theorem 21.1 gives two supplies with identical answers to every such feasibility test at every budget. A single three-site request separates their optimal bills by an arbitrarily large amount per copy.
 
-Take $d=2^{16}$. The first supply is $n$ copies of the diagonal $D_d$. The second is $n$ copies of the little Coppersmith–Winograd tensor $U_d$ in [§21](mpi-v0.12.pdf#page=21). Each run begins with its own supply. Local linear maps are free. If the new wires have widths $w_i$, the whole-bit cost is $\lceil\log_2\prod_i w_i\rceil$.
+Take $d=2^{16}$. The first supply is $n$ copies of the diagonal $D_d$. The second is $n$ copies of the little Coppersmith–Winograd tensor $U_d$ in [§21](mpi-v0.2.pdf#page=21). Each run begins with its own supply. Local linear maps are free. If the new wires have widths $w_i$, the whole-bit cost is $\lceil\log_2\prod_i w_i\rceil$.
 
 | Test | Diagonal supply | Sparse supply |
 | --- | --- | --- |
@@ -247,6 +247,55 @@ Take $d=2^{16}$. The first supply is $n$ copies of the diagonal $D_d$. The secon
 
 **Where does arithmetic tensor geometry enter?** [Arithmetic tensor geometry, §1.2](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026) supplies the example. Lean proves the exact separation by eliminating slices. For simultaneous norm and divisibility errors, §22 uses the spectral estimate of Corollary 1.2. Lean verifies the transfer from a wire bound, while the analytic estimate is external.
 
+## 10. What calibrates the cost ratio?
+
+One common score must apply across tasks. The comparison rules alone allow the square of the cost ratio. In [§23](mpi-v0.2.pdf#page=23), choose one of three equally charged blocks uniformly. Require the same expected report on payloads $(1,1,4)$ and $(2,2,2)$ when each block costs four. Writing $z=s(1,2)$, the equality says $2z^2+1=3z$. Full credit at double cost gives a constant score. Excluding that case leaves $z=1/2$. Chaining and monotonicity determine every positive cost comparison from powers of two.
+
+If the two reports differ by at most $\epsilon$ and $1-z\ge\eta>0$, then $|z-1/2|\le 3\epsilon/(2\eta)$. The separation from constant full credit matters. Also, using an independently calibrated score for each task would prevent the two-site calibration from fixing a three-site score.
+
+**Can complete pair tests identify that score?** Use the supplies in question 9 with $m=d^n$ and a fair order for either the two-site identity or the three-site diagonal of size $2m$. The program chooses a supply before the draw. At zero common setup fee, its best scores are $1$ and $3/(1+v_n)<1/n$. The identity costs one extra bit from either supply. The diagonal costs two from the first and $v_n$ from the second. Any single prediction based only on pair costs must miss at least one score by at least half their separation.
+
+The exact instance uses slice elimination. For the simultaneous errors of §22 the conditional check in [ATGScore](../proofs/MPI/ATGScore.lean) allows an integer loss factor $F_n$ in the wire certificate. With $M_n$ terms, $8d^n\le 27^n c_n^2 M_n^3 F_n$ for capacity $c_n$. If $M_n^3 F_n\le 2^n$, the sparse triple charge $v'_n$ satisfies $600+2049n<400v'_n$. With the pair order exact and the other triple charge at most two, the weaker score is still below $1/n$. Obtaining a subexponential loss for a prescribed uniform error schedule uses the external analytic estimate, applied at the actual size $2d^n$.
+
+## 11. Why can paying for both libraries limit the gap to two?
+
+If both libraries cost $B$, a program starting from one can spend at most another $B$ to rebuild the other and then run its continuation. At target $K$, library $K$ has no extra cost, so the exact directed ratio is $(B_L+h(K\mid L))/B_K$ even for unequal builds. At equal builds the two-way ratio is $1+d/B$. Two unrelated one-line axioms attain two. Restricting the test menu may lose the witness. If both may bypass installation entirely, both can choose the optimum from scratch.
+
+This explains why question 10 can have an arbitrarily large ratio. That experiment supplies its tensor for a fixed charge and forbids free replication. The cost of acquiring one supply starting from the other need not fit into that charge.
+
+## 12. Which prices come from conversion rules?
+
+For a feasible resource vector $r$, shrink all coordinates together. The smallest feasible fraction is a radial efficiency. If the only options are $(100,10)$, $(10,100)$, mixtures and disposal, both endpoints have efficiency one. Both use the minimum possible sum. If a new option $(5,50)$ becomes feasible, the second score drops to $1/2$. The two observed vectors alone do not specify the technology.
+
+In [§26](mpi-v0.2.pdf#page=26), $G$ is one shared bit and $W$ a triangle of independent binary wires. In closed asymptotic rates $W$ yields $2G$, and producing $W$ costs $\omega G$. Setting the price of $G$ to one leaves a price interval $[2,\omega]$ for $W$. A task may select either endpoint or leave a tie. The Euclidean perimeter evaluation alone gives only 2. The special values $9/8$ and $10/9$ use the [external exponent preprint](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026). The manuscript gives the formulas for general $\omega$.
+
+**Does pooling matter?** Yes. With supply direction and first library $(2,1)$ and second library $(4,0)$, both builds cost one. The worst ratio is $18/17$ when each stage purchases the prescribed mix. It falls to $19/18$ when only total purchases must keep that mix. [§28](mpi-v0.2.pdf#page=28) gives a feasible allocation and a matching lower bound.
+
+## 13. How can freely copyable knowledge have a price?
+
+An additive price on copies would have to satisfy $2p(K)\le p(K)$. Instead price the additional independent observations needed from the current state. For every reference library $Z$, the potential $p_Z(A)=r(Z\cup A)-r(Z)$ respects a unit charge for a purchase and no charge for an inference. The most informative reference for moving from $L$ to $K$ is $L$ itself. It certifies the exact minimum.
+
+For two equal-dimensional linear observation spaces $U,V$, the shared fraction is $\dim(U\cap V)/B$. The unrestricted ratio with library targets and no delivery charge is two minus this fraction. This measures shared inferable information. In §24 the analogous fraction for consumables measures the reverse conversion rate.
+
+## 14. When should a test reveal a difference?
+
+A test may contain many requests. Start from the original state and retain new information **within** the test. If all streams through length $k$ have equal acquisition bills, an actual difference requires at least $k$ purchases on the cheaper path. Otherwise a subset of at most $k$ independent requests would already distinguish the paths. The difference can then grow by at most one per new job and by at most the one-time switching cost $d$ overall.
+
+For equal builds $B$ and fee $c$ per job, the sharp upper envelope is
+
+$$
+1+\frac{\min\{d,(n-k)_+\}}{B+cn+k}.
+$$
+
+For positive $c,d$ the worst envelope peaks at $k+d$. A fixed pair can stay below that envelope, so this does not locate the best test length for every pair. The [two-device example](mpi-v0.2.pdf#page=31) attains all prefix bounds. With $B=d=4$, histories of four measurements cost the same on either device. Each unknown degree-five curve needs six distinct points. For requests to A, both agents pay for the first two measurements. Only the agent trained on B still pays for measurements three through six. Later both pay only for delivery.
+
+## 15. Does long-run agreement follow from free copying alone?
+
+With the same opportunities and a one-time simulation, the cumulative difference between **optimal** continuation costs is at most $d$. If the mandatory bill grows without bound, the full ratio tends to one. The statement need not hold for arbitrary fixed policies. Deadlines, forgetting, or access restrictions may also prevent the simulation. Holding temporary results for one question as in §18 is a different retention rule.
+
+The sharper horizon formula needs an additional property. A bill of $a$ units can be witnessed by $a$ independent requests. The license example in §31 breaks it. Any $k$ of $k+1$ functions can be covered by one license. A plug-in bought by one credential holder covers all functions at once. The other needs two purchases for the entire batch, yet every pair costs only one when $k\ge2$. The general simulation bound survives.
+
+
 ## Reproduction and proof boundary
 
 Run `python3 scripts/check.py` from the repository root. It regenerates the CSV, checks the arithmetic and passes the numerical inputs to Lean. Run `python3 experiments/robustness.py` for the curve and reuse checks alone.
@@ -258,5 +307,9 @@ Run `python3 scripts/check.py` from the repository root. It regenerates the CSV,
 | 6–7 | [Robustness](../proofs/MPI/Robustness.lean) · pooled_credit, deadline_identity |
 | 7–8 | [Deadline](../proofs/MPI/Deadline.lean) · recover_at_boundary, sharp, finite_setup_limit |
 | 9 | [ATGSeparation](../proofs/MPI/ATGSeparation.lean) · finite_tests, unbounded, transfer, supply_control |
+| 10 | [MPIRepresentation](../proofs/MPI/MPIRepresentation.lean) and [ATGScore](../proofs/MPI/ATGScore.lean) · dichotomy, main, robust |
+| 11 | [MPIFullCost](../proofs/MPI/MPIFullCost.lean) · directed, proof_exact, sharp_two |
+| 12 | [MPIResourceCone](../proofs/MPI/MPIResourceCone.lean), [MPIWireTests](../proofs/MPI/MPIWireTests.lean) and [MPIPooled](../proofs/MPI/MPIPooled.lean) · prices, all_rays, pooled_max |
+| 13–15 | [MPIReusable](../proofs/MPI/MPIReusable.lean) and [MPIReusableSharp](../proofs/MPI/MPIReusableSharp.lean) · price_duality, symmetric_bound, sharp, persistent |
 
-Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](mpi-v0.12.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.
+Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](mpi-v0.2.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.

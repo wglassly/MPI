@@ -1,6 +1,6 @@
-# Proof index for MPI v0.12
+# Proof index for MPI v0.2
 
-[Paper](../paper/mpi-v0.12.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
+[Paper](../paper/mpi-v0.2.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
@@ -58,6 +58,35 @@ The [arithmetic audit](../experiments/robustness.py) checks the signs of the env
 | §§21–22 | `diagonal_bound`, `price_bound`, `half_bound`, `unbounded` | Mixed-direction slice elimination, the integer bound $d^n \le 216^n b^2$ on added capacity $b$, and the gap above $kn$ bits at every positive batch size. |
 | §22.1 | `concrete`, `int_test`, `mod_two_test`, `supply_control` | Integer and binary-field instances, the 16-bit example and the free construction using twice as many copies. |
 | §22.2 | `sparse_wires`, `diagonal_certificate`, `transfer` | Expansion into wire products and a conditional bound for sums. The exact diagonal certificate is proved internally. The analytic two-error estimate from ATG is outside Lean. |
+
+## Calibration, complete costs and conversion prices
+
+All eight modules introduced in v0.2 are included in [the aggregate import](MPI.lean), directly or transitively. The formal threshold statements use products of integers in place of division. Read a ratio only at positive denominators.
+
+| Paper | Module and declarations | Scope |
+| --- | --- | --- |
+| §23 | [MPIRepresentation](MPI/MPIRepresentation.lean) · `dichotomy`, `unique_score`, `squareFails`, `Positive.witness` | Ordered positive magnitudes, the extra calibration and a concrete rational instance. |
+| §23 | [ATGScore](MPI/ATGScore.lean) · `packet`, `main`, `Experiment.fair`, `concrete_fair`, `robust` | Finite capacities, a choice before the order, a common benchmark and conditional transfer of an error certificate. |
+| §24 | [MPIFullCost](MPI/MPIFullCost.lean) · `Model.directed`, `Model.tight_iff`, `proof_exact`, `sharp_two`, `score_control`, `recovery_iff` | Unequal constructions, attainment, a proof DAG instance, a score comparison and an equivalent recovery test under a financing condition. |
+| §§25–27 | [MPIResourceCone](MPI/MPIResourceCone.lean) · `Technology.closed_cone`, `prices`, `radial`, `polar_complete`, `euclidean_misses`, `family` | Derives mixed conversion from two pure rates and structural rules. At $\omega=9/4$ the endpoint tests use $g+2w$ and $4g+9w$. |
+| §§26–27 | [MPIWireTests](MPI/MPIWireTests.lean) · `identifies`, `combined`, `ray_bill`, `all_rays`, `both_sharp` | Equivalence at every finite two-site budget. Common-direction bills, unbounded conditional gaps and sharp full factors $9/8,10/9$. |
+| §28 | [MPIPooled](MPI/MPIPooled.lean) · `split_iff`, `cost_iff`, `pooled_max`, `pooling_changes_answer` | Constructs the split, derives six inequalities, checks the attained maximum and the example $18/17$ versus $19/18$. |
+
+The real convex separation theorem, general spectrum argument, Euclidean price formula, and optimal pure tensor rates are outside the Lean verification. `Technology` states its rate assumptions explicitly. `endpoints_are_consistent` supplies an abstract relation satisfying them. The paper treats general $\omega$ symbolically.
+
+## Persistent knowledge
+
+[**MPIReusable**](MPI/MPIReusable.lean) imports only Std. [**MPIReusableSharp**](MPI/MPIReusableSharp.lean) imports the first module. This pair is independent of the consumable tensor model.
+
+| Paper | Namespace and declarations | Scope |
+| --- | --- | --- |
+| §29 | `MPIReusable.no_additive`, `persistent` | A price on freely duplicable inventory vanishes if additive. One-time simulation and a compulsory cost floor bound both full bills. |
+| §29 | `MPIReusable.Rank.lower`, `online_exact`, `online_run`, `optimal`, `price_duality` | Arbitrary pre-purchases, causal attainment, a dual family of prices checked by local actions. |
+| §30 | `MPIReusable.Rank.extract`, `delayed`, `symmetric_bound`, `dilution` and `MPIReusable.peak` | An independent subset witnesses every payment level. The larger ratio is controlled in both directions. The envelope is maximal at $k+d$. |
+| §31 | `MPIReusable.Example.model`, `builds`, `distance`, `costs`, `local_tests`, `sharp`, `acquisition_unbounded` | Verifies the rank axioms for two devices, mixed short tests and an attaining stream for every horizon. |
+
+The witness is a direct sum of truncated counts and shared observations. The paper realizes the counts by exact interpolation. The [independent elimination check](../experiments/reusable_calibration.py) works over rational numbers. Strict monotonicity of the envelope, the linear intersection interpretation and the license counterexample are proved in prose.
+
 
 ## Exact benchmark declarations
 

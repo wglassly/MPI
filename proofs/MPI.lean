@@ -17,3 +17,6 @@ import MPI.ProofTransport
 import MPI.Robustness
 import MPI.TransferLearning
 import MPI.VerifiableTasks
+import MPI.ATGScore
+import MPI.MPIPooled
+import MPI.MPIReusableSharp
