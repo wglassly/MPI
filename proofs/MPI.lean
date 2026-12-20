@@ -11,5 +11,6 @@ import MPI.PAMetric
 import MPI.ProofBenchmarks
 import MPI.ProofDag
 import MPI.ProofTransport
+import MPI.Robustness
 import MPI.TransferLearning
 import MPI.VerifiableTasks

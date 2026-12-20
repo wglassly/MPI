@@ -1,6 +1,6 @@
 # Proof index for MPI v0.1
 
-[Paper](../paper/mpi-v0.1.pdf) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
+[Paper](../paper/mpi-v0.1.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. The only nontrivial module chain is `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`.
 
@@ -23,6 +23,20 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 | §§7, 10–11 | [DiscoveryEvidence](MPI/DiscoveryEvidence.lean) | `DiscoveryEvidence.ceiling`, `DiscoveryEvidence.attainable`, `DiscoveryEvidence.coarsest`, `RelationDiscovery.odd_cycle`. Finite evidence classes, predictive sufficiency and binary relations. |
 | §§10–12 | [TransferLearning](MPI/TransferLearning.lean) | `Transfer.no_update`, `Transfer.amortization_only`, `QuotientRisk.lossless`, `QuotientRisk.menu`, `Calibration.same_key`, `Calibration.full_range`, `Calibration.economics`. The calibrated and uncalibrated star models have different key definitions. |
 | §§10–12, 15 | [MechanismAudit](MPI/MechanismAudit.lean) | `Envelope.identification`, `Contrast.same_observation`, `Continuing.costs`, `Matched.tie`, `Matched.best_eight`, `Matched.components`, `Matched.heldout`, `Mechanism.two_binary_steps`, `Synthesis.reduction`. Signed gains, matched policies and a bounded verifier. |
+
+## Supplement to the review Q&A
+
+[Robustness.lean](MPI/Robustness.lean) extends the original 15 modules. It imports Std only. All names below use the namespace `MPIRobustness`.
+
+| Q&A | Entry points | Hypotheses and scope |
+| --- | --- | --- |
+| 2 | `exact_invariance`, `reversal` | Corresponding programs and positive attained optima. The reversal uses two price schedules for every positive workload. |
+| 3–4 | `mixture_floor`, `panel_floor`, `box_exact`, `panel_radius`, `explicit_flip` | Repeated panels represent rational mixtures. Bounds on all five weights are independent. The minimum gap is attained by choosing endpoints. |
+| 4 | `price_radius`, `tie_fragility` | Reprice setup and online costs with traces fixed. This experiment keeps panel weights equal. |
+| 6 | `pooled_credit` | Checks six times the Shapley credits of the forced net-gain table. |
+| 7 | `deadline_identity`, `recover_optimum` | Integer times and unit-mass runs. The cap in the recovery lemma exceeds the total hard bill. |
+
+The [check script](../scripts/check.py) builds temporary Lean examples directly from the archived CSV. These certify equality of the integrated row, all eight cost rows, the setup and online bills, and the six-order credit sums with their formal counterparts. Python checks the data pipeline separately.
 
 ## Exact benchmark declarations
 

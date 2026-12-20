@@ -25,5 +25,5 @@ run_cmd do
       modules := modules + 1
       total := total + count
       logInfo m!"{name}  {count}"
-  unless modules == 15 do throwError "expected 15 modules, found {modules}"
+  unless modules == 16 do throwError "expected 16 modules, found {modules}"
   logInfo m!"PASS  {modules} modules, {total} theorem declarations including generated auxiliaries"

@@ -2,9 +2,13 @@
 
 **haodi li and GPT** · Working paper · v0.1 · 21 December 2026
 
-[Read the paper](paper/mpi-v0.1.pdf) · [LaTeX source](paper/mpi-v0.1.tex) · [Proof index](proofs/README.md) · [Experimental protocol](experiments/README.md) · [All results](results/krl.csv)
+[Read the paper](paper/mpi-v0.1.pdf) · [Questions and answers](paper/QA.md) · [LaTeX source](paper/mpi-v0.1.tex) · [Proof index](proofs/README.md) · [Experimental protocol](experiments/README.md) · [All results](results/krl.csv)
 
 How can we tell whether a solver recalled a rule, discovered it, or spent more work applying elementary steps? We compare programs fixed before a hidden task is sampled. A declared machine prices setup, evidence, computation, verification and persistent updates. One payment can support several later uses.
+
+## Questions raised in review
+
+Can the highest-scoring policy lose after the task weights change? In the five published panels, the Integrated policy scores at least **97.71%** under every mixture, yet another policy can win by seven steps. The [v0.1 Q&A](paper/QA.md) derives both results and covers machine dependence, learning versus amortization, Shapley attribution and fallible solvers. Its [Lean supplement](proofs/MPI/Robustness.lean) is included in the default checks.
 
 ## An example with the same bill
 
@@ -36,7 +40,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-For the main tables and proofs alone, omit `--extended`. The script stops on a failed check, regenerates the CSV in a temporary directory, compares it byte for byte and checks the pooled costs and matched bills. To run the parts separately use
+For the main tables and proofs alone, omit `--extended`. The script stops on a failed check, regenerates the CSV in a temporary directory, compares it byte for byte and checks the pooled costs, matched bills and review supplement. The full check also passes the numerical inputs from the CSV to Lean for comparison with the formal constants. To run the parts separately use
 
 ```sh
 lake build
@@ -44,7 +48,7 @@ lake env lean -DwarningAsError=true scripts/Audit.lean
 python3 scripts/check.py --experiments-only
 ```
 
-The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 15 substantive modules and 1,740 theorem declarations including generated auxiliaries. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
+The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 16 substantive modules and 1,809 theorem declarations including generated auxiliaries. The [original paper snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) retains the 15-module build cited in §17. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
 
 ## Manuscript and citation
 
