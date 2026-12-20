@@ -39,7 +39,7 @@ The two devices attain both endpoints on every prefix. For $c,d>0$ the envelope 
 
 ## How much prior knowledge does efficient reuse require?
 
-Three research notes extend the setup and reuse model in §§26–30. The v0.3 manuscript stays fixed. Seven new Lean modules cover the pilot threshold under explicit cost hypotheses.
+Three research notes extend the setup and reuse model in §§26–30. The v0.3 manuscript stays fixed. Eight new Lean modules cover the pilot threshold under explicit cost hypotheses.
 
 | Note | Question | Result |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,084 theorem declarations including generated auxiliaries in 37 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,105 theorem declarations including generated auxiliaries in 38 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

@@ -4,12 +4,14 @@
 
 **What Lean checks.** For every priced experiment satisfying the finite hypotheses in `Pilot.Profile.WordCosts`, the existence of one source-blind sequence of policies with uniformly vanishing relative excess is equivalent to a super-log-squared pilot allowance. The formal proof uses a different estimator and a different pair of hard sources from Note 03. It requires no renewal limit, real powers or concentration theorem.
 
-**What remains outside the kernel.** The cost bounds for arbitrary real-input programs in Note 02, the interpretation of the countable word source as finite ledgers and the real-to-integer approximation argument below are mathematical inputs. There is no Lean term constructing `WordCosts` from the raw scalar-machine semantics. The axiom audit checks declarations and their dependencies. It cannot turn an explicit hypothesis into a proved fact.
+**What remains outside the kernel.** The cost bounds for arbitrary real-input programs in Note 02, the interpretation of the countable word source as finite ledgers and the coupling to the word simulator and the real-to-integer approximation argument below are mathematical inputs. There is no Lean term constructing `WordCosts` from the raw scalar-machine semantics. The axiom audit checks declarations and their dependencies. It cannot turn an explicit hypothesis into a proved fact.
 
 ## Read the actual statement
 
 ```lean
 #check Pilot.Profile.pilot_iff
+#check Pilot.Tape.whole_iff
+#print Pilot.Tape.Whole
 #print axioms Pilot.Profile.pilot_iff
 #print Pilot.Profile.WordCosts
 #print Pilot.Experiment.Matches
@@ -37,6 +39,7 @@ The compulsory term is removed only from the denominator. For a fixed law the le
 | [PilotBand](../proofs/MPI/PilotBand.lean) | Existence of conflicting word lengths, explicit activation margins |
 | [PilotLayer](../proofs/MPI/PilotLayer.lean) | Summing the short and long tails and converting the margin into a normalized charge |
 | [PilotWord](../proofs/MPI/PilotWord.lean) | Uniform control of the setup and approximation terms, final equivalence |
+| [PilotComplete](../proofs/MPI/PilotComplete.lean) | Failure probability for a finite symbol tape and the full-word threshold under simulation |
 
 ## Upper bound by sampling positions separately
 
@@ -84,4 +87,8 @@ Each exact finite rational ledger can clear its denominators. For real laws and 
 
 Round expected bills on sufficiently fine common grids. The extra unit of slack above absorbs the errors of the bounded ledgers. Terminal probabilities of arbitrary randomized policies can be approximated uniformly on the finite pilot tree to an error smaller than the inverse of the number of charged units times a vanishing tolerance. The relative change in the benchmark vanishes by the saturated-level estimate. The formal theorem itself uses natural-number accounts. These approximation steps and their use for exact real programs have not been formalized.
 
-The paper's stronger lower bound for complete-word pilots follows separately from the geometric likelihood sum in Note 03. The typed channel here concerns a finite alphabet of pilot symbols. It does not require a uniform pointwise likelihood bound on complete words, which can be arbitrarily long.
+### Complete-word pilots
+
+[The second entry theorem](../proofs/MPI/PilotComplete.lean) proves the same equivalence for full-word policies under the additional simulation conditions in `Pilot.Tape.Whole`. These allow the entire pilot word to be free of charge. Let $r$ bound the inverse stop probability and the cost of the on-demand fallback relative to $S$. A tape of $k$ independent symbols suffices to supply $n$ full pilot words whenever at least $n$ stops occur. For $k\ge2rn$, the verified count-variance argument bounds the failure probability by $4r/k$. Taking $k=2(b+1)rt^2$ on horizons with $n\le bt^2$ makes both the fallback term and the price of the tape negligible relative to $S$. The proof then invokes the finite impossibility theorem at the larger fixed multiple of $t^2$.
+
+The machine-specific coupling is as follows. Discarding all but the first symbol of each word provides a one-symbol pilot. Conversely, split a tape at stops. Couple it to an infinite independent continuation and use the complete policy on success. Its **unconditional** total expected cost bounds its successful-branch contribution by nonnegativity, after removing the common compulsory term on every path. Do not condition the input distribution on success and then assume it is unchanged. The short branch uses the all-late policy, whose excess is $O(S)$ by the known-law ledger and the fixed price floor. Add the tape charge and rounding slack on all paths. This gives the simulation inequality. For policies using fewer than their cap, pad the requested pilot sequence with unused words. The infinite-tape coupling and the raw-machine fallback construction are hand arguments. The discrete proof starts from their explicit charge inequality.
