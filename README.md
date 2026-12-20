@@ -8,6 +8,8 @@ How can we tell whether a solver recalled a rule, discovered it, or spent more w
 
 ## What changes in v0.2
 
+**How much work does one bit of knowledge take?** The first coordinate and full parity each have one bit of entropy. They require 1 and $n$ reads. [Theorem 32.2](paper/mpi-v0.2.pdf#page=33) goes further. In a single decision problem, the best lossless two-state encoder must read every bit, while three states suffice with a uniform mean of $3/2$ reads. [Q&A 16–17](paper/QA.md#16-does-one-bit-of-sufficient-knowledge-cost-one-read) explains the construction and the price at which the preferred register width changes.
+
 **At what point does a difference in knowledge show up?** Suppose two equally expensive libraries agree on every public test of up to $k$ requests. In the persistent observation model, each new independent reading costs one. Every later use of that reading is free. For build cost $B$, conversion distance $d$, and delivery fee $c$ per job, [Theorem 30.1](paper/mpi-v0.2.pdf#page=30) gives the sharp upper envelope for the larger of the two efficiency ratios at length $n$.
 
 $$
@@ -25,7 +27,7 @@ For $c,d>0$ the envelope peaks at $n=k+d$. [Two polynomial devices](paper/mpi-v0
 
 **Verification scope.** The tensor rate inputs are external. The two new [reusable knowledge](proofs/MPI/MPIReusable.lean) modules use Lean Std and each other. No matrix multiplication exponent enters their proofs. See [Q&A 10–15](paper/QA.md#10-what-calibrates-the-cost-ratio) for assumptions and counterexamples.
 
-Version 0.2 follows [v0.12](paper/mpi-v0.12.pdf) in this paper series and keeps §§1–22 in place. Lake records 0.2.0, which sorts below 0.12.0 under semantic version ordering. The [previous Q&A](https://github.com/wglassly/MPI/blob/6d7c8b1bdc7c0379dadf52e539e677f6b4ca1fb3/paper/QA.md) remains available.
+This revision adds §32 to [the first v0.2 manuscript](https://github.com/wglassly/MPI/blob/c814bc7ec4eecbe49bc4d3d2b348053782622b22/paper/mpi-v0.2.pdf). Version 0.2 follows [v0.12](paper/mpi-v0.12.pdf) in this paper series and keeps §§1–22 in place. Lake records 0.2.0, which sorts below 0.12.0 under semantic version ordering. The [previous Q&A](https://github.com/wglassly/MPI/blob/6d7c8b1bdc7c0379dadf52e539e677f6b4ca1fb3/paper/QA.md) remains available.
 
 ## Results from v0.12
 
@@ -78,7 +80,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-For the main tables and proofs alone, omit `--extended`. The script stops on a failed check, regenerates the CSV in a temporary directory, compares it byte for byte and checks the pooled costs, matched bills and review supplement. The default suite also uses exact rational elimination on 27,993 mixed streams and 105 extremal prefixes. The full check passes the numerical inputs from the CSV to Lean for comparison with the formal constants. To run the parts separately use
+For the main tables and proofs alone, omit `--extended`. The script stops on a failed check, regenerates the CSV in a temporary directory, compares it byte for byte and checks the pooled costs, matched bills and review supplement. The [encoder check](experiments/encoder_cost.py) exhausts 186 action menus. The default suite also uses exact rational elimination on 27,993 mixed streams and 105 extremal prefixes. The full check passes the numerical inputs from the CSV to Lean for comparison with the formal constants. To run the parts separately use
 
 ```sh
 lake build
@@ -86,11 +88,11 @@ lake env lean -DwarningAsError=true scripts/Audit.lean
 python3 scripts/check.py --experiments-only
 ```
 
-The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 27 substantive modules and checks 2,666 theorem declarations, including generated auxiliaries. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
+The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 28 substantive modules and checks 2,774 theorem declarations, including generated auxiliaries. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
 
 ## Manuscript and citation
 
-The 34-page [paper](paper/mpi-v0.2.pdf) is accompanied by a single editable source file. With a full TeX installation run the following commands from the repository root.
+The 36-page [paper](paper/mpi-v0.2.pdf) is accompanied by a single editable source file. With a full TeX installation run the following commands from the repository root.
 
 ```sh
 cd paper

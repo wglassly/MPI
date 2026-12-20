@@ -61,7 +61,7 @@ The [arithmetic audit](../experiments/robustness.py) checks the signs of the env
 
 ## Calibration, complete costs and conversion prices
 
-All eight modules introduced in v0.2 are included in [the aggregate import](MPI.lean), directly or transitively. The formal threshold statements use products of integers in place of division. Read a ratio only at positive denominators.
+All nine modules introduced in v0.2 are included in [the aggregate import](MPI.lean), directly or transitively. The formal threshold statements use products of integers in place of division. Read a ratio only at positive denominators.
 
 | Paper | Module and declarations | Scope |
 | --- | --- | --- |
@@ -87,6 +87,20 @@ The real convex separation theorem, general spectrum argument, Euclidean price f
 
 The witness is a direct sum of truncated counts and shared observations. The paper realizes the counts by exact interpolation. The [independent elimination check](../experiments/reusable_calibration.py) works over rational numbers. Strict monotonicity of the envelope, the linear intersection interpretation and the license counterexample are proved in prose.
 
+
+## Encoder cost and sufficient states
+
+[EncoderCost.lean](MPI/EncoderCost.lean) imports [DiscoveryBound](MPI/DiscoveryBound.lean) for parity, bit flips and uniform counts, and [TransferLearning](MPI/TransferLearning.lean) for the finite decision risk. The input has zero-based addresses. Each tree carries an arbitrary key alphabet and its decoder receives only the key.
+
+| Paper | Declarations in `EncoderCost` | Claim |
+| --- | --- | --- |
+| §§9–10, 32.1 | `risk_iff`, `menu_iff`, `compress` | Equality of risks for an installed decoder, action menus preserving the whole trace, and relabeling under unique optimal actions. |
+| §32.2 | `need_all`, `scan_exact`, `balanced`, `separation` | Pathwise lower and upper bounds for arbitrary XOR supports. Uniform fiber counts for the two one-bit keys. The entropy statements follow in the paper. |
+| §32.2 | `Either.common_task` | Both keys suffice for the same named-answer task and no constant action suffices. |
+| §32.3 | `Ties.risk_cut`, `Ties.forced_bit`, `Ties.two_lower`, `Ties.any_lower`, `Ties.frontier` | The fixed five-action problem. Two labels force parity, three attain the pointwise lower bound even against an unrestricted alphabet. The mean comparison uses exact counts. |
+| §32.4 | `Ties.two_priced`, `Ties.many_priced`, `Ties.switch` | Separate lower bounds by register width and the crossover for a rational storage price, with denominators cleared. |
+
+[The independent checker](../experiments/encoder_cost.py) minimizes over all feasible action menus and splitting coordinates for small cubes. It does not supply the general lower bound.
 
 ## Exact benchmark declarations
 

@@ -5,6 +5,7 @@ import MPI.CredalAudit
 import MPI.Deadline
 import MPI.DiscoveryBound
 import MPI.DiscoveryEvidence
+import MPI.EncoderCost
 import MPI.KnowledgeCut
 import MPI.KnowledgeSelection
 import MPI.KnowledgeValue

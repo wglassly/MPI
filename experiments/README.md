@@ -12,10 +12,24 @@ Use Python 3.10 or later with assertions enabled. Run commands from the reposito
 | `python3 experiments/transfer_audit.py` | All 4,850 held-out edges with 608,384 local assignments integrated exactly, small quotient tests and interaction identities. |
 | `python3 experiments/krl_bench.py --out /tmp/mpi-krl.csv` | Five task panels and the matched workload. Also exercises the shifted formula, optional envelopes, feedback changes, tied workloads and blind probes. |
 | `python3 experiments/robustness.py` | Scores for all eight policies, exact coefficients and crossings of the §17 envelope, phase prices, Shapley and removal effects, and Peano reinitialization. |
+| `python3 experiments/encoder_cost.py` | Exact optimal depths and uniform read counts for one-bit tasks and 186 tied-action menus. Included in the default suite. |
 | `python3 experiments/reusable_calibration.py` | Exact row elimination over rational numbers for the two polynomial devices in §§30–31. Also run by the default checker. |
 | `python3 scripts/check.py --experiments-only` | Regenerates a temporary CSV, checks equality to the archive, verifies accounting and runs the primary experiments. |
 
 The extended run includes [arithmetic rewrite paths](pa_geodesics.py), [a bit-volume machine](pa_meter.py), [logic costs](proof_cost.py), [passive and active evidence](discovery.py) and [incidence-based transfer](hidden_geometry.py). The exact invocation for each is in [check.py](../scripts/check.py). The extended rewrite audit uses cap 4. The optional larger enumeration described in the source takes longer.
+
+## Constructing a sufficient key
+
+The [encoder test](encoder_cost.py) first solves the projection and parity tasks for $n=1,\ldots,8$. For the five-action problem of [§32](../paper/mpi-v0.2.pdf#page=32), it enumerates all 31 nonempty action menus at each size $n=3,\ldots,8$. A menu is infeasible if some input has no permitted action.
+
+Each adaptive subproblem is a set of histories $S$ consistent with the transcript. Stop for free if the menu contains an action optimal throughout $S$. Otherwise try every coordinate splitting $S$ into nonempty cells $L,R$. The two objectives use independent minimizations.
+
+$$
+D(S)=1+\min_j\max(D(L_j),D(R_j)),\qquad
+W(S)=|S|+\min_j\big(W(L_j)+W(R_j)\big).
+$$
+
+Here $W$ is the sum of path lengths. The uniform mean divides it by $2^n$ at the root. The checker also prices the register by its fixed-width bit length and compares costs on both sides of the switch and at equality. The proof for arbitrary input size is in [EncoderCost.lean](../proofs/MPI/EncoderCost.lean).
 
 ## Persistent calibration
 

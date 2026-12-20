@@ -296,6 +296,38 @@ With the same opportunities and a one-time simulation, the cumulative difference
 The sharper horizon formula needs an additional property. A bill of $a$ units can be witnessed by $a$ independent requests. The license example in §31 breaks it. Any $k$ of $k+1$ functions can be covered by one license. A plug-in bought by one credential holder covers all functions at once. The other needs two purchases for the entire batch, yet every pair costs only one when $k\ge2$. The general simulation bound survives.
 
 
+## 16. Does one bit of sufficient knowledge cost one read?
+
+No. Let the input be uniform on $\{0,1\}^n$. The first coordinate and the XOR of all coordinates each have two equally large fibers. Both require one stored bit and have entropy one bit. Acquiring the first coordinate costs one read. Acquiring parity costs $n$ on **every** input. If a path skipped coordinate $i$, flipping it would preserve both transcript and key while reversing the required answer.
+
+The same proof works for the XOR of any nonempty set $S$ of coordinates. At identical output entropy and state count the optimum takes every integer value from 1 to $n$. A decoder receives the key alone. If it could reread the history, the accounting would have to include those reads.
+
+**Can both summaries be sufficient for the same task?** Yes. Permit either the first bit or full parity, and require the output to say which one it reports. Both encodings use the minimum two states. They cost 1 and $n$ respectively. The best two-state encoder for this particular task still costs 1. A lower bound for one named key need not apply to another optimal key.
+
+[Proposition 32.1](mpi-v0.2.pdf#page=32) adds computation to the hitting-set criterion in §10. For each action menu hitting every optimal set, find the cheapest tree that selects an acceptable entry. Minimize over menus fitting the state budget. Relabeling leaves in either direction preserves every query trace. This is the cost of reaching the interface of §9.
+
+## 17. Can one extra state reduce the best possible acquisition cost?
+
+Yes, even with a single fixed decision problem. For $n\ge3$, give each input two acceptable actions. One reports parity. The other reports which prefix class contains the input.
+
+| First bits | Acceptable prefix action | Required reads for this route |
+| --- | --- | ---: |
+| 0, followed by anything | $C_0$ | 1 |
+| 10 | $C_1$ | 2 |
+| 11 | $C_2$ | 2 |
+
+Each prefix class contains both parities. If the decoder omits either parity action, it must offer all three prefix actions. Thus **every** two-state lossless implementation must recover parity. With three states the prefix rule works. Its read count is optimal even with unlimited storage. Flipping the first bit changes both acceptable actions. When the first bit is 1, flipping the second does too.
+
+For uniform inputs, minimum expected reads fall from $n$ to $3/2$. Worst-case reads fall from $n$ to 2. At unit read cost and a charge $\lambda$ for each bit of fixed-width terminal storage, the optimum is
+
+$$
+\min\{n+\lambda,\ 3/2+2\lambda\}.
+$$
+
+The programs tie at $\lambda=n-3/2$. For $n=8$ that is 6.5 read units per bit. With worst-case reads the switch is at $n-2$. This example uses ties in the downstream decision. If every input has a unique optimal action, outputting that action's index already gives a minimum-state code with the original query trace.
+
+See [Theorem 32.2](mpi-v0.2.pdf#page=33), [the Lean proof](../proofs/MPI/EncoderCost.lean) and the [independent enumeration](../experiments/encoder_cost.py).
+
 ## Reproduction and proof boundary
 
 Run `python3 scripts/check.py` from the repository root. It regenerates the CSV, checks the arithmetic and passes the numerical inputs to Lean. Run `python3 experiments/robustness.py` for the curve and reuse checks alone.
@@ -311,5 +343,6 @@ Run `python3 scripts/check.py` from the repository root. It regenerates the CSV,
 | 11 | [MPIFullCost](../proofs/MPI/MPIFullCost.lean) · directed, proof_exact, sharp_two |
 | 12 | [MPIResourceCone](../proofs/MPI/MPIResourceCone.lean), [MPIWireTests](../proofs/MPI/MPIWireTests.lean) and [MPIPooled](../proofs/MPI/MPIPooled.lean) · prices, all_rays, pooled_max |
 | 13–15 | [MPIReusable](../proofs/MPI/MPIReusable.lean) and [MPIReusableSharp](../proofs/MPI/MPIReusableSharp.lean) · price_duality, symmetric_bound, sharp, persistent |
+| 16–17 | [EncoderCost](../proofs/MPI/EncoderCost.lean) · risk_iff, menu_iff, separation, Ties.frontier, Ties.switch |
 
 Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](mpi-v0.2.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.

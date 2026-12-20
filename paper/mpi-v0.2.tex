@@ -77,16 +77,16 @@ How much can two solvers differ if every short test costs them the same? We scor
 
 For libraries of equal build cost $B$, the worst full efficiency ratio is $1+d/B$ when both libraries can be targets, where $d$ is their conversion distance. We derive supporting prices from tensor conversion and compare this with knowledge that can be copied freely. If each acquired observation persists, rank determines the exact online bill. Agreement through $k$ public requests bounds the excess ratio at horizon $n$ by $\min\{d,(n-k)_+\}/(B+cn+k)$ for delivery fee $c$. Two polynomial devices attain this bound at every prefix.
 
-We also examine proof discovery, task mixtures, deadlines and the limits of identifying learning from traces. Lean checks the discrete claims and their stated hypotheses.
+A minimum-state summary may be expensive to construct. In one decision problem, every two-state encoder needs all $n$ input bits while three states suffice with $3/2$ reads on average. We also examine proof discovery, task mixtures and deadlines.
 \sep
 \section{Three questions about one solution}
 Let $f$ map an input to a valid answer. We can ask how many bits describe $f$, how much work a given implementation performs, and how much evidence and computation it takes to acquire an effective implementation. A student who recalls the arithmetic-series formula and a student who derives it can hand in the same six-operation circuit. An execution trace that begins at deployment erases their difference.
 
 Our unit of comparison is a program chosen before the hidden instance. Its initial resources, observations and opportunities for persistent change enter the experiment. A short proof gives an upper bound on delivery cost. It provides no record of the unsuccessful paths that preceded it. Our diagnostic tests vary the available history or the policy itself to distinguish such cases.
 
-The distinction matters even for a binary answer. Over $\{0,1\}^n$ the first coordinate and parity have equally large fibers. With coordinate queries, one read suffices for the first map. Any unread bit can reverse parity while preserving the transcript. Its exact worst-case cost is $n$ reads. A useful geometry must retain the legal operations.
+The distinction matters even for a binary answer. Over $\{0,1\}^n$ the first coordinate and parity have equally large fibers. With coordinate queries, one read suffices for the first map. Any unread bit can reverse parity while preserving the transcript. Its exact worst-case cost is $n$ reads. Section~\ref{sec:encoder} optimizes over all lossless encoders.
 
-\annot{\textbf{Artifacts.} The accompanying repository at \texttt{github.com/wglassly/MPI} contains the source, Lean 4 modules, executable experiments and all 48 configuration rows. Sections~\ref{sec:cal}--\ref{sec:devices} connect scores, prices and reuse. Section~\ref{sec:scope} states the verification boundary.}
+\annot{\textbf{Artifacts.} The accompanying repository at \texttt{github.com/wglassly/MPI} contains the source, Lean 4 modules, executable experiments and all 48 configuration rows. Sections~\ref{sec:cal}--\ref{sec:encoder} connect scores, prices, reuse and encoding. Section~\ref{sec:scope} states the verification boundary.}
 
 \clearpage
 \section{A common experimental contract}
@@ -338,7 +338,7 @@ The second identity follows by partitioning feasible programs by cut. For a give
  J_A-J^*=\underbrace{d(h)+M(h)-J^*}_{\text{prefix choice}}
                 +\underbrace{p(h,z)-M(h)}_{\text{completion choice}}.
 \]
-Both gaps are nonnegative by their separate optimization problems. Refining the partition with the same prefix cost can only increase $M$ for the observed program, transferring regret to the first term. Consequently the total is invariant under that refinement while its interpretation depends on the cut.
+Both gaps are nonnegative by their separate optimization problems. Refining the partition with the same prefix cost can only increase $M$ for the observed program, transferring regret to the first term. The total is invariant. Section~\ref{sec:encoder} charges for constructing the state retained at this cut.
 
 \clearpage
 \section{Learning as reusable inference}
@@ -353,7 +353,7 @@ Fix a finite set of histories $H$ with positive weights $\mu_h$ and a finite non
  R_{\rm full}=\sum_h\mu_h\min_a r_h(a),\qquad
  R_k=\min_{g:Z\to A}\sum_h\mu_h r_h(g(k(h))).
 \]
-These are ideal decision costs. Constructing the key and decoder can require further work.
+These are ideal decision costs. Section~\ref{sec:encoder} charges for computing the key.
 
 \begin{theorem}[Lossless summaries]\label{thm:lossless}
 $R_k=R_{\rm full}$ exactly when every nonempty key fiber $F$ satisfies $\bigcap_{h\in F} O_h\ne\varnothing$. The minimum number of used keys is
@@ -1048,6 +1048,71 @@ Device A with $B=d=4$, $k=2$, $c=1$. Both devices have degree at most five.
 For $k\ge2$ offer a permanent license for each $k$-subset of $k+1$ functions. Also sell credentials $P,Q$ and a plug-in that unlocks all functions together with $P$. Each item costs one. Credentials alone give no access. Start with $P$ or $Q$. With the batch known, either needs one purchase for every nonempty test of length at most $k$. All $k+1$ functions require one purchase from $P$ and two from $Q$. Here $B=d=1$. The excess $1/[2+c(k+1)]$ exceeds the rank bound $1/[1+k+c(k+1)]$. No two functions witness the cost of two. Proposition~\ref{prop:service} still applies.
 
 \clearpage
+\section{What does it cost to construct a sufficient key?}\label{sec:encoder}
+Theorem~\ref{thm:lossless} counts the states needed at a decision boundary. Section~9 charges for reaching the boundary. We now vary the state budget and optimize the acquisition policy as well as the decoder.
+
+\subsection{An operational version of the hitting menu}
+A hidden history $x\in\{0,1\}^n$ has positive probability. A fixed deterministic encoder reads coordinates adaptively for unit cost. Only its terminal key crosses the cut. The decoder sees neither $x$ nor the addresses, path, stopping time or private work tape. Local operations and decoding are free. A fixed-width register with $b$ available labels needs $\lceil\log_2 b\rceil$ bits. Let $O_x$ denote the set of optimal actions. Losslessness means that the decoded action belongs to $O_x$ on every history.
+
+\begin{prop}[A menu with a query budget]\label{prop:encmenu}
+Let $D_b$ be the least worst-case number of reads for a lossless encoder with at most $b$ states. For a set $M$ of actions let $Q(M)$ be the minimum decision-tree depth for returning some member of $M\cap O_x$ on input $x$, or infinity if infeasible. Then
+\[
+ D_b=\min_{|M|\le b}Q(M).
+\]
+The same identity holds for expected reads, optimizing that criterion on both sides.
+\end{prop}
+\begin{proof}
+Relabel each leaf by its decoded action. The menu is the image of the used keys. Conversely, index the actions in a feasible menu and output the index at each leaf. Both transformations preserve the entire address trace on each input.
+\end{proof}
+A hitting menu suffices without a query bound because the encoder can always read all $n$ coordinates. With unique optimizers, relabeling by the optimal action already gives a minimum-state key with the same trace. Extra storage cannot reduce the optimum in that case.
+
+\subsection{Equal output statistics, arbitrary acquisition cost}
+For nonempty $S\subseteq\{1,\ldots,n\}$ require the unique action $f_S(x)=\bigoplus_{i\in S}x_i$ under zero-one loss. Flipping any one coordinate in $S$ pairs the two fibers. Under the uniform law each fiber has $2^{n-1}$ elements. The key $f_S$ has two states, one bit of entropy and one bit of fixed storage. Every lossless key determines $f_S$, so it uses at least two states and has entropy at least one bit.
+
+On any path that omits $i\in S$, flipping $x_i$ preserves the transcript and key while reversing the required action. Thus \emph{every} lossless implementation reads at least $|S|$ coordinates on \emph{every} input. Reading exactly $S$ attains the bound. Even unlimited terminal storage cannot improve it. The first coordinate and full parity in Section~1 are the endpoints $1$ and $n$.
+
+\panel{\textbf{One common task.} Allow either a named first-coordinate answer or a named parity answer. Neither fixed action works everywhere. Both one-bit keys are state-minimal and their individual acquisition costs still differ by a factor of $n$. The fastest lossless encoder for this task uses one read. The next example forces the gap even after optimizing over encoders.}
+
+\clearpage
+\subsection{One more state can save arbitrarily many reads}
+Let $n\ge3$, write $P(x)$ for full parity and define a three-valued prefix
+\[
+ R(x)=\begin{cases}
+ 0 & x_1=0,\\
+ 1 & x_1=1,\ x_2=0,\\
+ 2 & x_1=1,\ x_2=1 .
+ \end{cases}
+\]
+There are five distinct actions $A_0,A_1,C_0,C_1,C_2$. On $x$ the actions
+$O_x=\{A_{P(x)},C_{R(x)}\}$ cost zero, and all others cost one. Every combination of parity and prefix occurs because flipping $x_3$ preserves the prefix. This single risk table stays fixed as the state budget changes.
+
+\begin{theorem}[Sharp storage and acquisition tradeoff]\label{thm:encoder}
+With $b$ states, the optimal worst-case and uniform mean acquisition costs are
+\[
+\begin{array}{c|ccc}
+ & b=1 & b=2 & b\ge3\\ \hline
+\text{worst reads} & \infty & n & 2\\
+\text{mean reads} & \infty & n & 3/2 .
+\end{array}
+\]
+Infinity means that lossless operation is impossible.
+\end{theorem}
+\begin{proof}
+If a hitting menu omits one $A$ action, the three inputs with that parity and different prefixes force all three $C$ actions into the menu. Consequently the only menu of size at most two is $\{A_0,A_1\}$. Every two-state encoder must reveal parity and must read all coordinates. The parity key attains this bound.
+
+For any number of states, flipping $x_1$ changes both acceptable actions, so every path reads coordinate one. If $x_1=1$, flipping $x_2$ also changes both, forcing a second read. Reading $x_1$ and reading $x_2$ only when $x_1=1$ attains the pointwise lower bound with the key $R(x)$. Its uniform mean is $3/2$.
+\end{proof}
+
+\subsection{Paying for the interface}
+If a retained bit costs $\lambda\ge0$, the minimum expected acquisition and storage bill under the uniform law is
+\[
+ \boxed{\displaystyle J^*(\lambda)=\min\{n+\lambda,\ \tfrac32+2\lambda\}.}
+\]
+The two-state code wins for $\lambda>n-3/2$ and the three-state code for $\lambda<n-3/2$. Both attain the optimum at equality. With worst-case reads the switch is at $n-2$. These prices charge fixed-width terminal storage once. A variable-length code or a decoder with renewed access to the history changes the experiment.
+
+\annot{\textbf{Independent check.} For each $n=3,\ldots,8$ we exhaust all 31 nonempty action menus. On a cell of histories we stop at a common permitted action. Otherwise we try every splitting coordinate, minimizing depth and total path length separately. This reproduces both rows of Theorem~\ref{thm:encoder}. The formal argument covers every $n\ge3$.}
+
+\clearpage
 \section{Relation to existing work and open questions}
 \subsection{From geometry to computation}
 Arithmetic tensor geometry \cite{atg} gives the pair in Section~\ref{sec:pair} and compares its cut ranks and spectral values. We compare the full sets of outputs at each budget, give an exact finite separation by slice elimination and construct a two-copy conversion. The extension to simultaneous errors uses the planar spectral bound. The distinction between supplying an object and allowing repeated calls matters here. Section~3 allows a stored judgment to be cited repeatedly. A new independent tensor factor changes the resources in Section~\ref{sec:pair}.
@@ -1070,7 +1135,7 @@ Three unresolved questions constrain further generalization.
 
 \clearpage
 \section{Verification and reproducibility}\label{sec:scope}
-The 27 modules use Lean 4.19.0 with Std. The audit traverses 2,666 theorem declarations including generated auxiliaries. It permits only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} as transitive axioms. Assumptions about operations remain hypotheses.
+The 28 modules use Lean 4.19.0 with Std. The audit traverses 2,774 theorem declarations including generated auxiliaries. It permits only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} as transitive axioms. Assumptions about operations remain hypotheses.
 
 \begin{center}
 \small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.06}
@@ -1086,17 +1151,18 @@ Sections & Lean modules and coverage\\\hline
 21--22 & \raggedright\unit{ATGSeparation}. Finite tests, joint gap, conversion and conditional transfer of a wire certificate.\tabularnewline
 23--24 & \raggedright\unit{MPIRepresentation}, \unit{ATGScore}, \unit{MPIFullCost}. Calibration, order costs, full bills and recovery thresholds.\tabularnewline
 25--28 & \raggedright\unit{MPIResourceCone}, \unit{MPIWireTests}, \unit{MPIPooled}. Two rates as inputs, prices, finite tests and budget splits.\tabularnewline
-29--31 & \raggedright\unit{MPIReusable}, \unit{MPIReusableSharp}. Simulation, rank prices, online optimality, delay and witnesses.\tabularnewline\hline
+29--31 & \raggedright\unit{MPIReusable}, \unit{MPIReusableSharp}. Simulation, rank prices, online optimality, delay and witnesses.\tabularnewline
+32 & \raggedright\unit{EncoderCost}. Menu relabeling, equal fibers, path bounds, optimal storage and acquisition costs.\tabularnewline\hline
 \end{tabular}
 \end{center}
 \subsection{Reading the checks}
 Real-valued arguments use discrete certificates, finite mass lists, natural counts or abstract ordered scales where indicated in the proof index. Section~\ref{sec:limit} supplies individual convergence. Section~\ref{sec:third} invokes the analytic two-error bound. The exact finite tensor proof is independent of that bound.
 
-The general convex dual and the complete asymptotic spectrum are mathematical inputs. The numerical conversion results assume the two pure rates at $\omega=9/4$ and clear rational denominators. The last two modules depend only on Std and each other. They verify the two-device model by truncated counts. Interpolation, strict monotonicity of the envelope and the license example are arguments in the text.
+The general convex dual and the complete asymptotic spectrum are mathematical inputs. The numerical conversion results assume the two pure rates at $\omega=9/4$ and clear rational denominators. The two reuse modules use only Std and each other. They verify truncated device counts. Interpolation, strict monotonicity of the envelope and the license example are arguments in the text.
 
-\textbf{Reproduction.} Run \texttt{python3 scripts/check.py --extended} at the repository root with Python 3.10 or later and Lean available. The checker reproduces the 48-row CSV byte for byte. It compares the Peano grid with Lean and independently verifies the two-device bills by exact rational elimination on 27,993 mixed streams and 105 extremal prefixes. Python implementation checks are separate from formal proof.
+\textbf{Reproduction.} Run \texttt{python3 scripts/check.py --extended} at the repository root with Python 3.10 or later and Lean available. The checker reproduces the 48-row CSV byte for byte. It compares the Peano grid with Lean and independently verifies the two-device bills by exact rational elimination on 27,993 mixed streams and 105 extremal prefixes. The encoder check enumerates 186 menus separately from Lean.
 
-\panel{\textbf{Version 0.2.} Sections 1--22 keep their numbering. The new results occupy Sections 23--31. Earlier papers and the original measurements remain available.}
+\panel{\textbf{Version 0.2.} Sections 1--22 keep their numbering. Sections 23--32 include the new results. Earlier papers and the original measurements remain available.}
 
 \clearpage
 \begingroup
