@@ -1,5 +1,7 @@
 import MPI.BitVolume
 import MPI.ConjunctionCost
+import MPI.CredalAudit
+import MPI.Deadline
 import MPI.DiscoveryBound
 import MPI.DiscoveryEvidence
 import MPI.KnowledgeCut

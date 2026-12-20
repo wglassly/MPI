@@ -1,14 +1,23 @@
 # Measuring Problem-Solving Intelligence
 
-**haodi li and GPT** · Working paper · v0.1 · 21 December 2026
+**haodi li and GPT** · Working paper · v0.11 · 21 December 2026
 
-[Read the paper](paper/mpi-v0.1.pdf) · [Questions and answers](paper/QA.md) · [LaTeX source](paper/mpi-v0.1.tex) · [Proof index](proofs/README.md) · [Experimental protocol](experiments/README.md) · [All results](results/krl.csv)
+[Read the paper](paper/mpi-v0.11.pdf) · [Questions and answers](paper/QA.md) · [LaTeX source](paper/mpi-v0.11.tex) · [Proof index](proofs/README.md) · [Experimental protocol](experiments/README.md) · [All results](results/krl.csv)
 
 How can we tell whether a solver recalled a rule, discovered it, or spent more work applying elementary steps? We compare programs fixed before a hidden task is sampled. A declared machine prices setup, evidence, computation, verification and persistent updates. One payment can support several later uses.
 
-## Questions raised in review
+## What changes in v0.11
 
-Can the highest-scoring policy lose after the task weights change? In the five published panels, the Integrated policy scores at least **97.71%** under every mixture, yet another policy can win by seven steps. The [v0.1 Q&A](paper/QA.md) derives both results and covers machine dependence, learning versus amortization, Shapley attribution and fallible solvers. Its [Lean supplement](proofs/MPI/Robustness.lean) is included in the default checks.
+The score compares the expected cost of one fixed policy with the least expected cost under the same contract. A policy can score highly by reuse, by choosing among installed methods or by learning. Distinguishing these explanations takes additional experiments.
+
+| Question | Result | Where to look |
+| --- | --- | --- |
+| Can a policy lose at one task mixture yet have the strongest guarantee? | Yes. Among eight configurations, 111 wins the worst-score comparison for every set of mixtures containing the uniform law. Its guarantee of winning at **each** mixture ends at a weight ratio of 223/46. | §§16–17 · [Score tests](proofs/MPI/CredalAudit.lean) |
+| When does a library pay for itself? | At a fixed Peano question law, 010 is cheapest for one to three uses. From the fourth use 011 wins. | §18 · [Recompute the curve and reuse costs](experiments/robustness.py) |
+| What does removing knowledge cost? | Disabling K in 111 costs 177 steps. Averaging its marginal over all six orders credits it with 1,120.17 steps. | §18 · [Attribution](paper/QA.md#6-would-shapley-values-make-the-decomposition-unique) |
+| Does raising the deadline recover the all-correct optimum? | A sharp finite threshold gives equality. On infinite families we give a counterexample and a recovery theorem under finite setup sublevels and observable failures. | §§19–20 · [Deadline proofs](proofs/MPI/Deadline.lean) |
+
+The [review Q&A](paper/QA.md) explains the accounting, assumptions and counterexamples. The [v0.1 PDF](paper/mpi-v0.1.pdf), [original release](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) and [earlier Q&A](https://github.com/wglassly/MPI/blob/b284abe093ad093346e1291557d3fe72fd2f5ede/paper/QA.md) remain available. Sections 1–15 keep their numbering and the archived CSV is unchanged.
 
 ## An example with the same bill
 
@@ -30,7 +39,7 @@ The last three columns are gross savings in a specified intervention order. We s
 - **Learning and transfer.** A history summary preserves ideal decision cost exactly when each fiber admits a common optimal action. Paired controls distinguish transfer from amortization and adaptation after feedback.
 - **Identification.** Optional optimization can hide even the sign of a raw three-way interaction. The finite intervention profiles depend on order, prices and the strategy class. Completeness and irreducibility of knowledge, reasoning and learning remain open.
 
-## Reproduce v0.1
+## Reproduce v0.11
 
 Use Lean 4.19.0 with Lake and Python 3.10 or later. The Lean project has no external packages. The Python scripts use the standard library. An existing elan installation reads the pinned toolchain.
 
@@ -48,18 +57,18 @@ lake env lean -DwarningAsError=true scripts/Audit.lean
 python3 scripts/check.py --experiments-only
 ```
 
-The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 16 substantive modules and 1,809 theorem declarations including generated auxiliaries. The [original paper snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) retains the 15-module build cited in §17. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
+The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 18 substantive modules and checks every imported theorem, including generated auxiliaries. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
 
 ## Manuscript and citation
 
-The 17-page [paper](paper/mpi-v0.1.pdf) is accompanied by a single editable source file. With a full TeX installation run the following commands from the repository root.
+The 23-page [paper](paper/mpi-v0.11.pdf) is accompanied by a single editable source file. With a full TeX installation run the following commands from the repository root.
 
 ```sh
 cd paper
-xelatex -halt-on-error mpi-v0.1.tex
-xelatex -halt-on-error mpi-v0.1.tex
+xelatex -halt-on-error mpi-v0.11.tex
+xelatex -halt-on-error mpi-v0.11.tex
 ```
 
-The archived PDF was typeset with Tectonic and a reduced offline font bundle. Full TeX distributions use their standard Latin Modern fonts. Line breaks may vary. See [citation metadata](CITATION.cff).
+The revised PDF was typeset with Tectonic and a reduced offline font bundle. Full TeX distributions use their standard Latin Modern fonts. Line breaks may vary. See [citation metadata](CITATION.cff).
 
 The numerical tables describe explicit finite experiments. The benchmark optimum ranges over eight policies, and the pooled comparison uses one fixed configuration across five panels. The paper specifies which claims apply to larger classes.

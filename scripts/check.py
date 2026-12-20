@@ -69,7 +69,10 @@ def review(groups, check_lean):
         with TemporaryDirectory() as folder:
             test = Path(folder) / "ReviewInputs.lean"
             test.write_text(
-                "import MPI.Robustness\nopen MPIRobustness\n"
+                "import MPI.CredalAudit\nopen MPIRobustness MPICredalAudit\n"
+                f"example : grid 0 = {[90*int(r[0]['B']) for r in data]} := by decide +kernel\n"
+                f"example : grid 1 = {[90*int(r[0]['B'])+int(r[0]['online']) for r in data]} := by decide +kernel\n"
+                f"example : grid 90 = {[90*r[0] for r in costs]} := by decide +kernel\n"
                 f"example : integrated = {costs[-1]} := by decide +kernel\n"
                 f"example : costs = {costs} := by decide +kernel\n"
                 f"example : phases = {phases} := by decide +kernel\n"
@@ -125,6 +128,7 @@ if __name__ == "__main__":
         run("lake","build")
         run("lake","env","lean","-DwarningAsError=true","scripts/Audit.lean")
     panels(not args.experiments_only)
+    exp("robustness")
     exp("proof_frontier")
     exp("transfer_audit")
     if args.extended:

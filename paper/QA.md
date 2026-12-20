@@ -1,12 +1,18 @@
-# MPI v0.1 · Questions about the definition
+# MPI v0.11 · Questions about the definition
 
 **haodi li and GPT** · Technical supplement · 21 December 2026
 
-[Original paper](mpi-v0.1.pdf) · [Fixed v0.1 snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) · [Lean proofs](../proofs/MPI/Robustness.lean) · [Experimental data](../results/krl.csv)
+[Revised paper](mpi-v0.11.pdf) · [Source](mpi-v0.11.tex) · [Fixed v0.1 snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) · [Proof index](../proofs/README.md) · [Experimental data](../results/krl.csv)
 
 **What does the score establish?** It tells us how close a program comes to the least expensive way of solving a specified family of tasks. A claim about intelligence across environments needs an account of which environments, resources and programs the comparison covers.
 
 In the five panels of §14, the Integrated policy scores **100% at equal weights** and **at least 97.71% under every weighting**. Yet a competitor can beat it. The distinction between a high score and first place is central to this supplement.
+
+| Parameter in §§16–20 | What varies | What stays fixed |
+| --- | --- | --- |
+| Weight range $\rho$ | Relative frequencies of episode types | Conditional bills and reference masses |
+| Reuse horizon $m$ | Uses of one paid library | Peano question marginals and training |
+| Deadline $H$ | Cost cap on each run | Programs, verification and task law |
 
 ## 1. Does a definition have to be machine independent?
 
@@ -54,7 +60,29 @@ $$
 
 The numerator changes by at most $\log(M/m)$. The exponent is invariant, but it can hide both constant and logarithmic overhead.
 
-## 3. What can we say without picking a task distribution?
+**Per-panel units.** At the unrestricted endpoint in Question 3, multiplying each column by its own positive number leaves every score unchanged. Each factor cancels in its panel. At finite weight ranges or with pooled bills, the same rescaling generally changes the score. Dividing each reference mass by its scaling factor and renormalizing exactly compensates, at the cost of changing the reference law.
+
+## 3. How much can we say without choosing a single task distribution?
+
+**Choose the episode first.** A point mass means that only one type of episode occurs. An episode can represent one question or a lifetime of related questions. In the published comparison each panel has its own setup. Public control templates can skip work. The experiment measures this portfolio under the given prices. The five-panel ranking alone cannot identify a general ability to integrate knowledge.
+
+**Bounded reweighting.** Fix positive reference masses $\pi_t$ summing to one and consider all distributions proportional to $(\pi_t u_t)_t$ with $1\le u_t\le\rho$. This borrows the [set of priors](https://doi.org/10.1016/0304-4068(89)90018-9) idea. The objective is a ratio of expectations with a law-dependent benchmark. Let $C_{at}$ be the expected cost on episode type $t$ at horizon $m$, capping each run at $H$ when applicable. Assume positive finite bills and positive benchmark infima.
+
+$$
+\mathcal I_a(\rho,m,H;\pi)=
+\inf_{1\le u_t\le\rho}
+\frac{\inf_b\sum_t\pi_tu_tC_{bt}}{\sum_t\pi_tu_tC_{at}}.
+$$
+
+At $\rho=1$ this gives the reference score. A threshold $q$ holds for every allowed law exactly when every competitor passes the following test, with $d_t=\pi_t(C_{bt}-qC_{at})$.
+
+$$
+\sum_{d_t\ge0}d_t+\rho\sum_{d_t<0}d_t\ge0.
+$$
+
+Each term has its own minimizing endpoint. Splitting a panel into cost-identical copies preserves the score when their masses sum to the old mass. Average their multipliers with those masses as weights to map back, or copy a common multiplier to map forward. Separate initialization of the copies may change the costs.
+
+**Unrestricted endpoint.** As $\rho$ grows without bound, the finite-panel score approaches the reciprocal of the worst competitive ratio.
 
 Fix a finite set of panels and policies with positive finite costs $J_{at}$. Within a panel the agent may learn. Across panels we reset it. Changing the weights leaves these conditional costs fixed. A competitor chooses one policy after the law is specified and before the panel is drawn. Let $\Delta$ include all probability distributions on the panels.
 
@@ -72,7 +100,7 @@ $$
 | 001 · Learner | 85.83% | 63.61% | Peano |
 | 111 · Integrated | 100.00% | 97.71% | Algebra |
 
-The comparison set contains all eight policies, including the four controls. Integrated attains its floor at $342/350=171/175$. This gives a distribution-free guarantee **within the chosen five panels**. A new task, a finer partition, different prices or a stronger competitor can change it. If cross-panel learning is allowed, the object to evaluate is the whole sequence.
+The comparison set contains all eight policies, including the four controls. Integrated attains its floor at $342/350=171/175$. The runner-up among all eight is 011 at $199/240=82.92\%$ on Series. Adding the selected Matched control as a sixth panel lowers the 111 floor to $36/38=94.74\%$. A new task, a finer partition, different prices or a stronger competitor can change it. If cross-panel learning is allowed, the object to evaluate is the whole sequence.
 
 ## 4. When does the ranking change?
 
@@ -93,12 +121,34 @@ $$
 
 The limiting rival is 011, which enables additional reasoning and learning. Its difference vector in Peano, Series, Hidden, Shift and Algebra order is $(-39,39,92,92,-7)$. The weights $(5,1,1,1,5)$ give 011 a bill of **16,561** and 111 a bill of **16,568**. Dividing both totals by 13 converts them into expectations. Exceeding the threshold permits a reversal. It does not force one.
 
+### Does the reversal change which policy maximizes the guarantee?
+
+No. For every set of laws containing the uniform law, each rival's worst score is at most its uniform score. The best rival at equal weights is 011. Its score is strictly below the unrestricted floor of 111.
+
+$$
+\frac{7532}{7709}<\frac{171}{175},\qquad
+171\cdot7709-175\cdot7532=139.
+$$
+
+Thus 111 uniquely maximizes the guarantee even though it loses at some individual laws. With equal reference masses the threshold $223/46$ marks the end of the region where its guarantee equals one. The lower envelope in §17 gives the following values.
+
+| Weight ratio | Worst score of 111 | Rival and upweighted panels |
+| ---: | ---: | --- |
+| 1 | 100% | 111 |
+| 5 | 99.9577% | 011 on Peano and Algebra |
+| 10 | 99.1494% | 011 on Peano and Algebra |
+| 100 | 98.1066% | 011 on Peano and Algebra |
+| 1,000 | 97.9743% | 011 on Peano |
+| 10,000 | 97.7546% | 001 on Algebra |
+
+The [exact arithmetic check](../experiments/robustness.py) verifies the breakpoints, including the final switch near 1,572.85. The runner-up by worst score need not be the rival that determines the minimum ratio on the weakest panel.
+
 ### Changing phase prices
 
 Keep equal panel weights and reprice the recorded traces. Let $b,o>0$ price one setup event and one online event. Integrated pays $273b+7259o$. The limiting rival is 000, at $12956o$. Checking all eight gives a second exact condition for Integrated to remain among the winners,
 
 $$
-\frac{b}{o}\le\frac{5697}{273}\approx20.868.
+\frac{b}{o}\le\frac{5697}{273}=\frac{1899}{91}\approx20.868.
 $$
 
 This calculation holds the policies fixed. It does not allow recompilation or simultaneous weight changes. The two sensitivity bounds refer to separate experiments.
@@ -111,17 +161,38 @@ A fixed program that pays 100 once and one per item scores $m/(100+m)$ against a
 
 In the parity example of §11, early calibration costs 2,604 over 100 tests. Always guessing and correcting costs 3,000. Waiting for the first test's feedback and then calibrating costs 2,609. **396 steps** measure the saving against continued guessing. **5 steps** measure the value of having the information one test earlier. Section 14 adds a selector fee to the eight-policy experiment, which makes the Learner's stable bill 2,605.
 
+### What if knowledge lasts longer at the same question frequencies?
+
+Keep each question marginal uniform over the 90 Peano products. With one setup, 010 pays $1+22.5m$ in expectation and 011 pays $7+20.7m$. The extra six setup steps buy 1.8 per use. Comparing all eight bills makes 010 cheapest for one to three uses and 011 cheapest from use four onwards. The trained library stays fixed during testing.
+
+| Protocol on the Peano grid | Relative score of 111 |
+| --- | ---: |
+| One shared setup across 90 questions | $1870/1909=97.96\%$ |
+| Fresh setup per question, uniform mix | $2115/2799=75.56\%$ |
+| Fresh setup per question, worst mix | $7/22=31.82\%$ |
+
+The first change alters lifetime. The second allows all single-question laws, with the minimum attained at $1\times2$. A bound on the weight ratio cannot determine how long knowledge lasts.
+
 ## 6. Would Shapley values make the decomposition unique?
 
 Yes, for a specified cooperative game and attribution axioms. The [Shapley uniqueness theorem](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf#page=218) concerns credit assigned to an observed set function. In §12, observing only the best subset of each allowed set can erase the sign of the underlying three-way contrast. Attribution cannot recover those missing interventions.
 
-Take the **forced** net gains $G(S)=J_{000}-J_S$ on the pooled panels. The bill includes setup and online adaptation. For each flag, average its marginal contribution over all six orders of the three flags. The resulting credits in steps are
+Take the **forced** net gains $G(S)=J_{000}-J_S$ on the pooled panels. The bill includes setup and online adaptation. For each flag, average its marginal contribution over all six orders of the three flags. Compare this average with the loss when disabling a flag in 111.
 
-| Knowledge | Reasoning | Learning | Total |
-| ---: | ---: | ---: | ---: |
-| $6721/6$ | $7858/6$ | $17965/6$ | $5424$ |
+| Diagnostic, in steps | Knowledge | Reasoning | Learning | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Shapley | $6721/6$ | $7858/6$ | $17965/6$ | 5,424 |
+| Removal from 111 | 177 | 1,012 | 1,952 | 3,141 |
 
-These credits sum to $12956-7532$. Section 14 instead reports ordered gross savings and separates setup and adaptation. The two calculations answer different questions. Even a unique allocation across switches cannot distinguish two internal implementations with identical responses to every permitted intervention.
+The 177 steps are exactly the advantage over 011. Shapley averages the effect of knowledge across different starting points. Section 14 reports ordered gross savings and separately tracks setup and adaptation.
+
+**Are the remaining 2,283 steps redundant?** The number combines effects of both signs. In the expansion $G(S)=\sum_{T\subseteq S}d_T$, the three pair coefficients are $-488,-1977,-686$ and the triple coefficient is $434$. The sum of removal losses counts each term once per participating flag. Consequently
+
+$$
+5424-3141=488+1977+686-2(434)=2283.
+$$
+
+The intervention table cannot identify redundant instructions or shared information without additional tests.
 
 ## 7. Should one failure erase all credit?
 
@@ -134,33 +205,39 @@ $$
 
 The sum counts the time before success on each run, capped at the deadline. A failure consumes the full allowance even if the solver gives up early. For example, if successes arrive at step 10 and the deadline is 100, success rates of 99% and 50% yield expected losses of 10.9 and 55. Report $F_A$ alongside any relative score. If every agent fails by the deadline, all capped bills equal $H$ and their ratios misleadingly equal one.
 
-**Recovery of the original optimum.** Consider deterministic programs on finitely many worlds, each with probability at least $\mu_{\min}>0$. Suppose the original all-correct optimum is $0<j<\infty$. If $H>j/\mu_{\min}$, the minimum capped cost is exactly $j$, even when failing programs can compete. A single world taking at least $H$ contributes more than $j$ to the expectation. Every other program succeeds everywhere without clipping. The original optimum is still feasible.
+For runtime-only bills with timeouts this is [PAR1](https://d-nb.info/1218398523/34#page=16). PAR10 charges ten times the timeout. [Hoos and Stützle](https://www.cs.ubc.ca/~hoos/Publ/ijcai99ws.html) study runtime distributions. MPI can include private instructions and verification. A run finishing exactly at the cap costs as much as a failure, another reason to report the success curve.
 
-This argument uses a uniform lower bound on the probability of a failed or clipped path. With arbitrary randomization, a small failure probability can escape that bound. For partial answer quality one can separately track expected best verified utility by budget. The recovery proof here covers binary verification.
-
-## 8. What would a broader definition require?
-
-One candidate object is a family of success curves. For a program fixed before the experiment, write
+**How large must the cap be?** Let the all-correct infimum be $0<j<\infty$. For deterministic programs on finitely many worlds with minimum mass $p>0$ and a cost floor $c\ge0$ for successes, the capped infimum equals $j$ whenever
 
 $$
-\mathcal I_A(\mathcal T,\mathcal U,b,h)
-=\Pr\bigl(T_A\le b\mid h,\mathcal T,\mathcal U\bigr).
+H\ge c+\frac{j-c}{p}.
 $$
 
-Here $h$ is the training history, and $T_A$ includes its acquisition cost when the full bill is scored. To isolate transfer, compare controlled histories on a common test law and report the training bill separately. The conditional curve alone cannot establish a causal effect of training.
+Any program hitting the cap costs at least $c+p(H-c)$ in expectation. Otherwise it completes everywhere and pays at least $j$. Approaching the hard infimum gives the opposite inequality. Equality suffices for the value. A program failing on one least-mass world and paying $c$ elsewhere can tie at equality and beat a constant-cost $j$ solver below it. For $p=0.01,c=1,j=2$ the sharp threshold is 101. Ignoring the cost floor gives 200.
 
-A scalar score summarizes part of that family. Two choices remain open. Which task transformations preserve the comparisons we care about? Which changes of representation, pricing and prior knowledge are admissible? A theory of reductions between tasks could help constrain both choices.
+## 8. Do the best capped bills converge on infinitely many worlds?
+
+**Not in general.** Give world $k\ge1$ probability $2^{-k}$. One program always costs 2. Each other program $P_k$ fails on world $k$ and costs 1 elsewhere. For $H\ge1$ it pays $1+(H-1)2^{-k}$. Taking the infimum over programs first gives 1 at every deadline. Every fixed failing program's bill diverges, and the all-correct optimum is 2.
+
+**A sufficient condition from paid setup.** Suppose every failing program fails with positive probability. Require a deterministic setup lower bound $B_a\le T_a$ and only finitely many candidates at or below each setup budget $b<j$. Theorem 20.1 then gives
+
+$$
+\lim_{H\to\infty}\inf_a\mathbb E\min(T_a,H)=j.
+$$
+
+For $H>b$ only programs with $B_a\le b$ can stay at or below $b$. Each of these finitely many programs eventually exceeds $b$ by monotone convergence. Take the largest threshold, then let $b$ approach $j$. A positive minimum price per symbol of a full private description over a finite alphabet suffices. An instruction carrying an arbitrarily large literal for free may violate this condition.
+
+There may be no finite horizon attaining the limit. In the same geometric environment, one always-correct policy with runtime $k$ has mean 2 and capped mean $2-2^{1-H}$ at every positive integer $H$. Failing only on a null world would also escape an expectation-based test. The recovery theorem concerns a fixed law.
 
 ### Reproduction and proof boundary
 
-Run `python3 scripts/check.py` from the repository root. The check regenerates the benchmark, verifies the numerical claims against the CSV and asks Lean to compare the data with the constants in the [formal supplement](../proofs/MPI/Robustness.lean).
+Run `python3 scripts/check.py` from the repository root. It regenerates the CSV, checks the arithmetic and passes the numerical inputs to Lean. Run `python3 experiments/robustness.py` for the curve and reuse checks alone.
 
-| Question | Lean declarations in namespace MPIRobustness |
+| Question | Proof file and selected declarations |
 | --- | --- |
-| 2 | exact_invariance, reversal |
-| 3 | mixture_floor, panel_floor |
-| 4 | box_exact, panel_radius, explicit_flip, price_radius, tie_fragility |
-| 6 | pooled_credit |
-| 7 | deadline_identity, recover_optimum |
+| 2–4 | [Robustness](../proofs/MPI/Robustness.lean) · exact_invariance, mixture_floor, panel_radius, explicit_flip, price_radius |
+| 2–6 | [CredalAudit](../proofs/MPI/CredalAudit.lean) · column_scale, score_test, split_panel, uniform_maximin, peano_crossing, signed_contrasts |
+| 6–7 | [Robustness](../proofs/MPI/Robustness.lean) · pooled_credit, deadline_identity |
+| 7–8 | [Deadline](../proofs/MPI/Deadline.lean) · recover_at_boundary, sharp, finite_setup_limit |
 
-Lean checks the discrete versions. Rational mixtures can be represented by repeating panels. The recovery lemma uses a cutoff larger than the total hard bill on an expanded equal-mass list, a sufficient condition that can be stronger than the bound above. The general real-valued inequalities, limiting arguments and the interpretation of the experiments are given in prose. The original 15-module artifact remains available at the fixed snapshot above.
+Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](mpi-v0.11.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.

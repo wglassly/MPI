@@ -1,8 +1,8 @@
-# Proof index for MPI v0.1
+# Proof index for MPI v0.11
 
-[Paper](../paper/mpi-v0.1.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
+[Paper](../paper/mpi-v0.11.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
 
-Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. The only nontrivial module chain is `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`.
+Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
 ## Reading guide
 
@@ -24,7 +24,7 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 | §§10–12 | [TransferLearning](MPI/TransferLearning.lean) | `Transfer.no_update`, `Transfer.amortization_only`, `QuotientRisk.lossless`, `QuotientRisk.menu`, `Calibration.same_key`, `Calibration.full_range`, `Calibration.economics`. The calibrated and uncalibrated star models have different key definitions. |
 | §§10–12, 15 | [MechanismAudit](MPI/MechanismAudit.lean) | `Envelope.identification`, `Contrast.same_observation`, `Continuing.costs`, `Matched.tie`, `Matched.best_eight`, `Matched.components`, `Matched.heldout`, `Mechanism.two_binary_steps`, `Synthesis.reduction`. Signed gains, matched policies and a bounded verifier. |
 
-## Supplement to the review Q&A
+## Robustness, reuse and deadlines
 
 [Robustness.lean](MPI/Robustness.lean) extends the original 15 modules. It imports Std only. All names below use the namespace `MPIRobustness`.
 
@@ -36,7 +36,17 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 | 6 | `pooled_credit` | Checks six times the Shapley credits of the forced net-gain table. |
 | 7 | `deadline_identity`, `recover_optimum` | Integer times and unit-mass runs. The cap in the recovery lemma exceeds the total hard bill. |
 
-The [check script](../scripts/check.py) builds temporary Lean examples directly from the archived CSV. These certify equality of the integrated row, all eight cost rows, the setup and online bills, and the six-order credit sums with their formal counterparts. Python checks the data pipeline separately.
+The [check script](../scripts/check.py) builds temporary Lean examples directly from the archived CSV. These certify equality of the integrated row, all eight cost rows, the setup and online bills, and the six-order credit sums with their formal counterparts. The check also compares the Peano affine table at 0, 1 and 90 uses against the setup and online columns. Zero is an intercept check only. The minimum theorem assumes a positive integer horizon.
+
+| Paper | Lean declarations | Exact scope |
+| --- | --- | --- |
+| §16 | [MPICredalAudit](MPI/CredalAudit.lean) · `score_test`, `split_panel`, `column_scale` | The threshold test for a rival uses integer weights and costs with the reference masses folded in. A split into copies preserves the threshold when their positive masses sum to the old mass. Positive column scaling preserves each endpoint comparison. |
+| §17 | [MPICredalAudit](MPI/CredalAudit.lean) · `strict_separation`, `uniform_maximin` | A lower bound for 111 at all nonnegative weight vectors and a uniform witness against each other policy. Use five entries and nonzero total mass when interpreting ratios. |
+| §18 | [MPICredalAudit](MPI/CredalAudit.lean) · `peano_crossing`, `signed_contrasts` | The minimum of the eight Peano lines at all positive integer horizons, scaled by 90. Removal costs and signed interaction coefficients on the forced table. |
+| §19 | [MPIDeadline](MPI/Deadline.lean) · `mass_bound`, `recover_at_boundary`, `sharp` | Repeated worlds with integral masses. Equality at the threshold suffices. The sharpness witness pays strictly below the hard optimum under a smaller cap. |
+| §20 | [MPIDeadline](MPI/Deadline.lean) · `common_cut`, `finite_setup_limit` | Uniform cutoff over the affordable candidates, assuming a finite list at every strict sublevel, individual eventual bounds and approximation from above. |
+
+The [arithmetic audit](../experiments/robustness.py) checks the signs of the envelope polynomials and all 32 weight corners against every rival at selected rational radii. The paper proves why the branches cover all real radii. The probability arguments, infinite example and real-valued limits use ordinary mathematics. Lean does not import a measure theory library.
 
 ## Exact benchmark declarations
 

@@ -1,6 +1,6 @@
 # Reproducing the numerical results
 
-[Manuscript](../paper/mpi-v0.1.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
+[Manuscript](../paper/mpi-v0.11.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
 
 Use Python 3.10 or later with assertions enabled. Run commands from the repository root. No external data, network access or third-party Python packages are needed. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 
@@ -11,6 +11,7 @@ Use Python 3.10 or later with assertions enabled. Run commands from the reposito
 | `python3 experiments/proof_frontier.py` | Tiny instances of the length-frontier obstruction and coordinate-query examples. The parametric proofs are in Lean. |
 | `python3 experiments/transfer_audit.py` | All 4,850 held-out edges with 608,384 local assignments integrated exactly, small quotient tests and interaction identities. |
 | `python3 experiments/krl_bench.py --out /tmp/mpi-krl.csv` | Five task panels and the matched workload. Also exercises the shifted formula, optional envelopes, feedback changes, tied workloads and blind probes. |
+| `python3 experiments/robustness.py` | Scores for all eight policies, exact coefficients and crossings of the §17 envelope, phase prices, Shapley and removal effects, and Peano reinitialization. |
 | `python3 scripts/check.py --experiments-only` | Regenerates a temporary CSV, checks equality to the archive, verifies accounting and runs the primary experiments. |
 
 The extended run includes [arithmetic rewrite paths](pa_geodesics.py), [a bit-volume machine](pa_meter.py), [logic costs](proof_cost.py), [passive and active evidence](discovery.py) and [incidence-based transfer](hidden_geometry.py). The exact invocation for each is in [check.py](../scripts/check.py). The extended rewrite audit uses cap 4. The optional larger enumeration described in the source takes longer.
@@ -47,3 +48,9 @@ Each row is an aggregate for one forced configuration. The `b` prefix protects l
 | D3_G, D3_V | Three-way contrasts of the raw and optional tables. Each is constant within its panel. |
 
 The aggregate in §14 first sums each configuration over the five panels. The minimum of those sums is 7,532. Summing the panel minima instead gives 7,481, which would allow different configurations in different panels. Reordering the three attribution steps redistributes the signed savings while keeping their sum fixed.
+
+## Sensitivity checks in v0.11
+
+The [new check](robustness.py) reads the same 48 rows. The five reset panels determine the mixture results. The Matched pair is used only to test adding a sixth episode. For each trial weight ratio the script compares the closed formula with all 32 corner weights and eight competitor rows. It checks the branch coefficients and signs with exact fractions.
+
+The reuse experiment first invokes the Peano simulator separately on all 90 products and each of the eight configurations. From each single-question bill it removes setup, sums the execution costs and compares the result with the panel's online column. For m uses, 90 times the expected cost equals 90 times setup plus m times that column. These affine bills require the original test-time rule that temporary lemmas expire after each question.
