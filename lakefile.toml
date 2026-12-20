@@ -1,0 +1,10 @@
+name = "mpi"
+version = "0.1.0"
+defaultTargets = ["MPI"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "MPI"
+srcDir = "proofs"

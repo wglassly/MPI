@@ -1,0 +1,8 @@
+.lake/
+__pycache__/
+*.pyc
+.DS_Store
+paper/*.aux
+paper/*.out
+paper/*.log
+paper/*.synctex.gz
