@@ -39,13 +39,13 @@ The two devices attain both endpoints on every prefix. For $c,d>0$ the envelope 
 
 ## How much prior knowledge does efficient reuse require?
 
-Three research notes extend the setup and reuse model in §§26–30. The v0.3 paper and its Lean audit stay fixed.
+Three research notes extend the setup and reuse model in §§26–30. The v0.3 manuscript stays fixed. Seven new Lean modules cover the pilot threshold under explicit cost hypotheses.
 
 | Note | Question | Result |
 | --- | --- | --- |
 | [01 · Compositional queries](paper/MPI-Grammar.tex) | How many values must be learned? | For a known family of interactions of maximum order $r$, a causal learner and a converse agree to leading order $m^\alpha(\log m)^{r-1}$ under the independent word grammar. |
 | [02 · Arithmetic and memory](paper/MPI-Compute.tex) | How much work remains once the parts are known? | For two independently drawn words and one scalar per word, the exact expected arithmetic optimum is the priced number of distinct pairs. It exceeds the order of a whole-score query bill by a logarithmic factor. |
-| [03 · Learning the source](paper/MPI-Unknown-Grammar.md) | Can a single rule match the best preparation policy for an unknown grammar? | With a fixed alphabet, positive probability floor and a fixed early discount, uniform matching requires and suffices that $N_m/(\log m)^2\to\infty$ pilot samples be available. |
+| [03 · Learning the source](paper/MPI-Unknown-Grammar.md) | Can a single rule match the best preparation policy for an unknown grammar? | With a fixed alphabet, positive probability floor and a fixed early discount, uniform matching holds exactly when the available pilot count satisfies $N_m/(\log m)^2\to\infty$. |
 
 In Note 02, $y_{uv}$ is the sum of the fitted means of two disjoint data blocks. Write $w_j$ for the smaller of the early price and the probability that index $j$ occurs, $D$ for the sum of $w_j$ over pairs, and $h_i$ for the sample count of block $i$. Even programs that never explicitly compute a mean obey
 
@@ -56,6 +56,10 @@ $
 The proof cuts the computation graph at every gate producing a score. It then counts the remaining scalar combinations without charging the score gates twice. A separate reset-machine result includes memory traffic. It gives a sharp first correction to one read per request when sample counts grow at least quadratically under the specified block design.
 
 [Reproduction guide](experiments/README.md#grammar-research-notes) · [Arithmetic ledger](results/paid_grammar.csv) · [Neural experiment](results/neural_exchange.csv) · [Pilot cost](results/pilot_threshold.csv)
+
+[The Lean theorem](proofs/MPI/PilotWord.lean) proves the equivalence for any experiment satisfying the finite cost interface. The [proof guide](paper/MPI-Pilot-Proof.md) identifies each hypothesis and the remaining hand proof for the real-input machine.
+
+[Shared rules and transfer](paper/MPI-Shared-Words.md) addresses the free-word limitation. Knowing a letter-composition rule changes the unit-price query optimum from polynomial growth to a constant at fixed alphabet size. A separate shared-matrix experiment compares aligned training, shuffled labels and a zero predictor on unseen long words. It reports first-pass exactness, adaptation steps and total FLOPs. The independent per-word experiment above measures the scheduling of fixed work.
 
 ## What the score means
 
@@ -87,7 +91,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 2,810 theorem declarations including generated auxiliaries in 30 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,084 theorem declarations including generated auxiliaries in 37 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

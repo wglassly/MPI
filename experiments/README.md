@@ -6,7 +6,7 @@ Use Python 3.10 or later with assertions enabled. Run commands from the reposito
 
 ## Grammar research notes
 
-These checks are separate from the v0.3 release audit. They run locally on generated data. The only optional packages are NumPy for neural training and Node.js for the two-law calculation. Keep Python assertions enabled.
+Run `python3 scripts/check_notes.py` for the supplement tables. This is separate from the release checker. It needs NumPy and Node.js. Keep Python assertions enabled. The frozen neural ledgers used NumPy 2.3.5. Floating-point kernels on other platforms can affect a stopping decision.
 
 | Command from the repository root | Scope |
 | --- | --- |
@@ -15,6 +15,7 @@ These checks are separate from the v0.3 release audit. They run locally on gener
 | `python3 experiments/paid_grammar.py --out paid-run.csv` | Execute 18 configurations on 12 streams each. Compare numerically with [paid_grammar.csv](../results/paid_grammar.csv). |
 | `python3 experiments/neural_exchange.py --out neural-run.csv` | Fit small ReLU networks from a common initialization. Reproduce the rounded [neural table](../results/neural_exchange.csv) from a more detailed ledger. The reported run used NumPy 2.3.5. |
 | `node experiments/pilot_threshold.js > pilot-run.csv` | [Note 03](../paper/MPI-Unknown-Grammar.md). Evaluate the Bayes risk at 18 horizon and pilot-count combinations. Compare numerically with [pilot_threshold.csv](../results/pilot_threshold.csv). |
+| `python3 experiments/shared_words.py --out shared-run.csv` | [Shared transfer](../paper/MPI-Shared-Words.md) with and without singleton training labels. Check all [18 rows](../results/shared_words.csv) including the zero and shuffle controls. |
 
 For typeset copies of the first two notes, compile `MPI-Grammar.tex` and `MPI-Compute.tex` in `paper/` with a full XeLaTeX distribution. Only the source is included for these supplements. The third note is readable directly on GitHub.
 
@@ -24,7 +25,7 @@ For typeset copies of the first two notes, compile `MPI-Grammar.tex` and `MPI-Co
 
 **Neural.** Every key has a separate 5–8–1 ReLU network. A support set contains 16 rows, or 96 for words longer than three letters in the length condition. A calibration batch of 512 fits per size is disjoint from the 12 evaluation seeds. The four schedules within each condition must give exactly the same predictions on all requested pairs. FLOPs count the executed training steps, the held-out forward pass and one sum per materialized pair. Cache traffic, setup, comparisons and validation are outside this meter. This tests moving the same work between phases. It leaves the learning rule fixed.
 
-The checked-in neural CSV transcribes the rounded table from Note 02. The reproduction script reports raw FLOPs, split into training and scoring. Divide `pred_online` and the sum of `online_fit` and `online_score` by a million to compare with the table. The exchange rate divides mean online work saved from the price-one baseline by mean unweighted early work. A zero denominator leaves the rate blank. The paired standard error divides the sample standard deviation of savings minus estimated rate times early work by the square root of the seed count and by mean early work. It conditions on calibration. Differences in floating-point libraries can affect stopping near a threshold.
+The short neural CSV transcribes the rounded table from Note 02. The [full ledger](../results/neural_ledger.csv) also records the split by training and scoring. The reproduction script reports raw FLOPs, split into training and scoring. Divide `pred_online` and the sum of `online_fit` and `online_score` by a million to compare with the table. The exchange rate divides mean online work saved from the price-one baseline by mean unweighted early work. A zero denominator leaves the rate blank. The paired standard error divides the sample standard deviation of savings minus estimated rate times early work by the square root of the seed count and by mean early work. It conditions on calibration. Differences in floating-point libraries can affect stopping near a threshold.
 
 **Unknown source.** Two laws share the conditional distribution of letters. The number of continuations in the pilot sample determines their likelihood ratio. The executable compares the binomial shortcut with direct small sums. The table gives the mean excess bill under an equal prior, including a column with pilot fees. It evaluates a fixed pilot count rather than an optimal stopping rule.
 

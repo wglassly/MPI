@@ -2,6 +2,10 @@
 
 **MPI · Research note 03 · 21 December 2026**
 
+[Lean proof and scope](MPI-Pilot-Proof.md) · [Formal entry point](../proofs/MPI/PilotWord.lean)
+
+The formal proof uses independent pilot blocks per position and an explicit uniform source with a nearby perturbation. Its conclusion is conditional on the finite cost hypotheses in `WordCosts`. The bridge from exact real-input programs and the complete-word extension below are hand arguments.
+
 A source parameter error of size $\delta$ can change the probability of a word of length $n$ by a factor exponential in $n\delta$. The words that determine the preparation decision have length of order $\log m$. This gives a statistical threshold for the cost of ignorance.
 
 **Result.** For $m$ requests, let $N_m$ be the number of independent pilot samples available before preparation. Under the contract below, one policy matches the known-law optimum uniformly over the source class **if and only if**

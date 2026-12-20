@@ -4,9 +4,15 @@
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
+## Pilot threshold supplement
+
+[Proof guide and scope](../paper/MPI-Pilot-Proof.md) · [Entry point](MPI/PilotWord.lean) · [Word model](../paper/MPI-Unknown-Grammar.md)
+
+`Pilot.Profile.pilot_iff` proves uniform matching iff the available pilots divided by squared log horizon diverge, conditional on `Pilot.Profile.WordCosts`. The hypothesis specifies the known-source bill, the position-sampling implementation and the price of wrong gate decisions. The proof includes the moment calculation, activation comparison, two-source testing, layer construction and both asymptotic quantifier orders. The general real-machine instantiation and the complete-word pilot extension remain hand arguments. The check targets these theorem names explicitly and audits all imported declarations.
+
 ## Cost comparisons and incomplete records
 
-The current build checks 30 substantive modules. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 37 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

@@ -9,6 +9,11 @@ open Lean
 run_cmd do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let targets := [``Pilot.Profile.pilot_iff, ``Pilot.Blocks.regret,
+    ``Pilot.Experiment.uniform_threshold, ``Pilot.Layer.Model.word_threshold]
+  for target in targets do
+    unless (env.find? target).any (fun k => k matches .thmInfo _) do
+      throwError "missing theorem {target}"
   let mut total := 0
   let mut modules := 0
   for name in env.header.moduleNames, data in env.header.moduleData do
@@ -25,5 +30,5 @@ run_cmd do
       modules := modules + 1
       total := total + count
       logInfo m!"{name}  {count}"
-  unless modules == 30 do throwError "expected 30 modules, found {modules}"
+  unless modules == 37 do throwError "expected 37 modules, found {modules}"
   logInfo m!"PASS  {modules} modules, {total} theorem declarations including generated auxiliaries"
