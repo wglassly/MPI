@@ -1,12 +1,20 @@
 # Measuring Problem-Solving Intelligence
 
-**haodi li and GPT** · Working paper · v0.11 · 21 December 2026
+**haodi li and GPT** · Working paper · v0.12 · 21 December 2026
 
-[Read the paper](paper/mpi-v0.11.pdf) · [Questions and answers](paper/QA.md) · [LaTeX source](paper/mpi-v0.11.tex) · [Proof index](proofs/README.md) · [Experimental protocol](experiments/README.md) · [All results](results/krl.csv)
+[Read the paper](paper/mpi-v0.12.pdf) · [Questions and answers](paper/QA.md) · [LaTeX source](paper/mpi-v0.12.tex) · [Proof index](proofs/README.md) · [Experimental protocol](experiments/README.md) · [All results](results/krl.csv)
 
 How can we tell whether a solver recalled a rule, discovered it, or spent more work applying elementary steps? We compare programs fixed before a hidden task is sampled. A declared machine prices setup, evidence, computation, verification and persistent updates. One payment can support several later uses.
 
-## What changes in v0.11
+## What changes in v0.12
+
+Can all two-site tests agree while a three-site task costs much more? **Theorem 21.1** gives two tensor supplies that realize exactly the same matrices at every budget. With $n$ copies of each supply, sharing one $15n$-bit label at three sites costs zero new bits for one supply and at least $4n+1$ for the other. The gap per copy can grow arbitrarily large as the local dimension increases.
+
+Doubling the second supply closes the gap on that task. The copy limit matters when comparing these resources with reusable proofs. [Sections 21–22](paper/mpi-v0.12.pdf#page=21) give the exact proof and an extension using arithmetic tensor geometry. [Q&A 9](paper/QA.md#9-can-every-pair-of-outputs-miss-a-cost-gap) explains the access rule. [Lean](proofs/MPI/ATGSeparation.lean) checks the exact result and the transfer from a wire bound. The analytic two-error estimate is external.
+
+The [v0.11 paper](paper/mpi-v0.11.pdf) and [its Q&A](https://github.com/wglassly/MPI/blob/b30187797f4d567363b0e5674ae387582feea604/paper/QA.md) remain available. Sections 1–20 retain their numbering.
+
+## Results from v0.11
 
 The score compares the expected cost of one fixed policy with the least expected cost under the same contract. A policy can score highly by reuse, by choosing among installed methods or by learning. Distinguishing these explanations takes additional experiments.
 
@@ -39,7 +47,7 @@ The last three columns are gross savings in a specified intervention order. We s
 - **Learning and transfer.** A history summary preserves ideal decision cost exactly when each fiber admits a common optimal action. Paired controls distinguish transfer from amortization and adaptation after feedback.
 - **Identification.** Optional optimization can hide even the sign of a raw three-way interaction. The finite intervention profiles depend on order, prices and the strategy class. Completeness and irreducibility of knowledge, reasoning and learning remain open.
 
-## Reproduce v0.11
+## Reproduce v0.12
 
 Use Lean 4.19.0 with Lake and Python 3.10 or later. The Lean project has no external packages. The Python scripts use the standard library. An existing elan installation reads the pinned toolchain.
 
@@ -57,16 +65,16 @@ lake env lean -DwarningAsError=true scripts/Audit.lean
 python3 scripts/check.py --experiments-only
 ```
 
-The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 18 substantive modules and checks every imported theorem, including generated auxiliaries. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
+The [audit](scripts/Audit.lean) checks the transitive axioms of all theorem declarations imported from MPI. With the pinned toolchain it visits 19 substantive modules and checks 2,057 theorem declarations, including generated auxiliaries. The [proof index](proofs/README.md) distinguishes mathematical claims from checks of finite implementations.
 
 ## Manuscript and citation
 
-The 23-page [paper](paper/mpi-v0.11.pdf) is accompanied by a single editable source file. With a full TeX installation run the following commands from the repository root.
+The 25-page [paper](paper/mpi-v0.12.pdf) is accompanied by a single editable source file. With a full TeX installation run the following commands from the repository root.
 
 ```sh
 cd paper
-xelatex -halt-on-error mpi-v0.11.tex
-xelatex -halt-on-error mpi-v0.11.tex
+xelatex -halt-on-error mpi-v0.12.tex
+xelatex -halt-on-error mpi-v0.12.tex
 ```
 
 The revised PDF was typeset with Tectonic and a reduced offline font bundle. Full TeX distributions use their standard Latin Modern fonts. Line breaks may vary. See [citation metadata](CITATION.cff).

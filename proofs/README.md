@@ -1,6 +1,6 @@
-# Proof index for MPI v0.11
+# Proof index for MPI v0.12
 
-[Paper](../paper/mpi-v0.11.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
+[Paper](../paper/mpi-v0.12.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
@@ -47,6 +47,17 @@ The [check script](../scripts/check.py) builds temporary Lean examples directly 
 | §20 | [MPIDeadline](MPI/Deadline.lean) · `common_cut`, `finite_setup_limit` | Uniform cutoff over the affordable candidates, assuming a finite list at every strict sublevel, individual eventual bounds and approximation from above. |
 
 The [arithmetic audit](../experiments/robustness.py) checks the signs of the envelope polynomials and all 32 weight corners against every rival at selected rational radii. The paper proves why the branches cover all real radii. The probability arguments, infinite example and real-valued limits use ordinary mathematics. Lean does not import a measure theory library.
+
+## Two-site and three-site outputs
+
+[ATGSeparation.lean](MPI/ATGSeparation.lean) imports only Std. All declarations below are in `ATGSeparation`. The width argument of `sparse` is one less than the local dimension $d$. The number of supplied copies is fixed for each test.
+
+| Paper | Entry points | What Lean checks |
+| --- | --- | --- |
+| §21 | `pair_iff`, `all_pairs`, `finite_tests` | Exact feasibility at each capacity, attained minima and equal savings for finite matrices. The characterization uses factorization through a bounded dimension. |
+| §§21–22 | `diagonal_bound`, `price_bound`, `half_bound`, `unbounded` | Mixed-direction slice elimination, the integer bound $d^n \le 216^n b^2$ on added capacity $b$, and the gap above $kn$ bits at every positive batch size. |
+| §22.1 | `concrete`, `int_test`, `mod_two_test`, `supply_control` | Integer and binary-field instances, the 16-bit example and the free construction using twice as many copies. |
+| §22.2 | `sparse_wires`, `diagonal_certificate`, `transfer` | Expansion into wire products and a conditional bound for sums. The exact diagonal certificate is proved internally. The analytic two-error estimate from ATG is outside Lean. |
 
 ## Exact benchmark declarations
 

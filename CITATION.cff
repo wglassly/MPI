@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the working paper and the artifact version used."
 title: "Measuring Problem-Solving Intelligence"
 type: software
-version: "0.11"
+version: "0.12"
 date-released: 2026-12-21
 authors:
   - family-names: "li"
@@ -17,5 +17,5 @@ preferred-citation:
       given-names: "haodi"
     - name: "GPT"
   year: 2026
-  version: "0.11"
-  url: "https://github.com/wglassly/MPI/blob/main/paper/mpi-v0.11.pdf"
+  version: "0.12"
+  url: "https://github.com/wglassly/MPI/blob/main/paper/mpi-v0.12.pdf"

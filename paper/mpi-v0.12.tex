@@ -1,0 +1,830 @@
+% MPI v0.12. Self-contained LaTeX source. Build twice with a standard engine.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb,xcolor,geometry}
+\geometry{left=26mm,right=26mm,top=26mm,bottom=25mm,headheight=15pt,headsep=13pt,footskip=28pt}
+\definecolor{navy}{RGB}{21,43,68}
+\definecolor{sea}{RGB}{0,103,105}
+\definecolor{muted}{RGB}{75,92,109}
+\definecolor{wash}{RGB}{234,243,243}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 0.5pt minus 0.4pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+% Fallback for reduced offline XeTeX bundles on macOS.
+\ifdefined\XeTeXversion
+\IfFileExists{lmroman10-italic.otf}{}{%
+\DeclareFontFamily{TU}{mpirm}{}
+\DeclareFontShape{TU}{mpirm}{m}{n}{<-> "[lmroman10-regular]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{b}{n}{<-> "[lmroman10-bold]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{bx}{n}{<->ssub*mpirm/b/n}{}
+\DeclareFontShape{TU}{mpirm}{m}{it}{<-> "[Times New Roman Italic.ttf]:mapping=tex-text;"}{}
+\DeclareFontFamily{TU}{mpiss}{}
+\DeclareFontShape{TU}{mpiss}{m}{n}{<-> "[Arial.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{b}{n}{<-> "[Arial Bold.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{bx}{n}{<->ssub*mpiss/b/n}{}
+\DeclareFontFamily{TU}{mpitt}{}
+\DeclareFontShape{TU}{mpitt}{m}{n}{<-> "[Courier New.ttf]"}{}
+\renewcommand{\rmdefault}{mpirm}
+\renewcommand{\sfdefault}{mpiss}
+\renewcommand{\ttdefault}{mpitt}
+}
+\fi
+\makeatletter
+\def\ps@mpi{\def\@oddhead{\sffamily\small\color{muted}%
+{\bfseries\color{sea}MPI}\quad Measuring Problem-Solving Intelligence\hfil
+Research paper\quad v0.12}%
+\def\@oddfoot{\sffamily\small\color{muted}haodi li\enspace / \enspace GPT\hfil
+21 December 2026\enspace $\cdot$\enspace {\color{navy}\bfseries\thepage}}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\def\ps@cover{\ps@mpi\def\@oddhead{}\def\@evenhead{}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1.8ex}{.9ex}{\sffamily\Large\bfseries\color{navy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.3ex}{.5ex}{\sffamily\large\bfseries\color{sea}}}
+\makeatother
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\pagestyle{mpi}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{prop}[theorem]{Proposition}
+\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\unskip\nobreak\hfill$\rule{5pt}{5pt}$\par}
+\newcommand{\tagline}[1]{\par{\sffamily\bfseries\small\color{sea}#1}\par}
+\newcommand{\unit}[1]{\texttt{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\argmin}{\mathop{\rm arg\,min}}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\sep}{\par\smallskip{\color{sea}\hrule height 0.75pt}\smallskip}
+\newcommand{\annot}[1]{\par\smallskip{\small\color{muted}#1\par}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small #1}}\par\smallskip}
+\begin{document}
+\thispagestyle{cover}
+\ifdefined\XeTeXversion
+\special{pdf:docinfo << /Title (Measuring Problem-Solving Intelligence) /Author (haodi li and GPT) /Subject (Proof cost, discovery, and transfer under a shared budget. MPI v0.12) >>}
+\fi
+\tagline{MPI \quad / \quad WORKING PAPER \quad / \quad VERSION 0.12}
+\vspace{9pt}
+{\sffamily\bfseries\fontsize{26}{30}\selectfont\color{navy}Measuring Problem-Solving\\[2pt] Intelligence\par}
+{\sffamily\large\color{sea}Proof cost, discovery, and transfer under a shared budget\par}
+\vspace{6pt}
+{\large haodi li \quad and \quad GPT}\hfill{\small 21 December 2026}
+\sep
+\tagline{ABSTRACT}
+How close is a solver to the cheapest admissible way of completing a task? We compare uniform programs by charging once for private setup and then for evidence, reasoning, verification and persistent updates. The resulting score measures behavior under a declared contract. Different histories of learning and precomputation can yield the same cost. We characterize lossless summaries of experience, separate discovery from delivery at a fixed program interface, and show which module effects remain identifiable after optional optimization.
+
+A signed cost test gives exact score guarantees as task weights vary. One policy maximizes the worst score on five panels yet loses under some mixtures. The cheapest Peano policy changes on the fourth use of a library. For deadline costs we give a sharp finite threshold and a sufficient condition for convergence on infinite families.
+
+In a tensor experiment, two supplies agree on every two-site test at every budget. Their savings on a three-site task can differ by arbitrarily many bits per copy. Doubling the weaker supply closes this gap.
+\sep
+\section{Three questions about one solution}
+Let $f$ map an input to a valid answer. We can ask how many bits describe $f$, how much work a given implementation performs, and how much evidence and computation it takes to acquire an effective implementation. A student who recalls the arithmetic-series formula and a student who derives it can hand in the same six-operation circuit. An execution trace that begins at deployment erases their difference.
+
+Our unit of comparison is a program chosen before the hidden instance. Its initial resources, observations and opportunities for persistent change enter the experiment. A short proof gives an upper bound on delivery cost. It provides no record of the unsuccessful paths that preceded it. Our diagnostic tests vary the available history or the policy itself to distinguish such cases.
+
+The distinction matters even for a binary answer. Over $\{0,1\}^n$ the first coordinate and parity have equally large fibers. With coordinate queries, one read suffices for the first map. Any unread bit can reverse parity while preserving the transcript. Its exact worst-case cost is $n$ reads. A useful geometry must retain the legal operations.
+
+\annot{\textbf{Artifacts.} The accompanying repository at \texttt{github.com/wglassly/MPI} contains the source, Lean 4 modules, executable experiments and all 48 configuration rows. Section~\ref{sec:scope} states the verification boundary.}
+
+\clearpage
+\section{A common experimental contract}
+\subsection{Tasks and uniformity}
+Fix a machine $\U$, a task family $\T=(X,Y,R,\mu)$ and a program class $\A$. A world $x\sim\mu$ may encode a sequence of tasks. The verifier checks $R(x,y)$ for an answer $y$, possibly with a proof or transcript. Specify what agents can see, ask, retain and retry. Each fixes its program and prior state before the draw. The hard contract requires success in every admissible world. Sections~\ref{sec:profile}--\ref{sec:limit} vary task weights, reuse and deadlines.
+Let $B_A$ be paid setup, including private instructions, tables and training. Let $c_t$ be the cost of each subsequent event on the realized trace. For deterministic setup write
+\[
+ J_A=B_A+\E_\mu\sum_t c_t,\qquad J^*_{\A}=\inf_{A\in\A}J_A,\qquad
+ I_{\A}(A;\T)=\frac{J^*_{\A}}{J_A}.
+\]
+Put random setup inside the expectation. Incorrect or nonterminating programs cost $+\infty$. For $0<J^*_\A<\infty$ the score lies in $[0,1]$, with zero for failure. The infimum need not be attained. Optimizing separately for each hidden $x$ would give the designer information the program must acquire.
+\subsection{What a step measures}
+The machine specifies a public interpreter, representations, operations, memory and verifier. Charge each paid event once. A stored result can feed several successors. New applications, lookups, writes and checks incur their declared costs. Shared setup spans only the specified horizon.
+
+For example, let $c(k,h)$ price moving $k$ bits over $h$ hops. Additivity over widths and routes, with $c(1,1)=1$, gives $c(k,h)=kh$ by induction on natural numbers. Additivity across moves then gives $\sum_i k_i h_i$. Sharing can change this list. Our experiments use explicit event prices.
+\subsection{What a score preserves}
+If translations in both directions preserve information, correctness and sharing and multiply costs by at most $a$ and $b$, applying them to near minimizers gives $J_2^*\le aJ_1^*$ and $J_1^*\le bJ_2^*$. For individual scores we need corresponding implementations.
+
+\begin{prop}[Exact score invariance]
+Match the same menu across machines. Let corresponding bills $x_A,y_A$ be finite, with positive infima $u,v$. The scores agree for every matched pair if and only if $y_A=cx_A$ for a common $c>0$.
+\end{prop}
+\begin{proof}
+Cross-multiply $u/x_A=v/y_A$ to obtain $c=v/u$. Conversely the infimum scales by $c$.
+\end{proof}
+More generally, if $0<l\le y_A/x_A\le h$ for every $A$, then $lu\le v\le hu$ and
+\[
+        (l/h)I_x(A)\le I_y(A)\le\min\{1,(h/l)I_x(A)\}.
+\]
+An additive fee preserves rankings but generally changes scores. For resource vectors $v_A,v_B$, $p\cdot v_A\le p\cdot v_B$ at every strictly positive price vector exactly when $v_A\le v_B$ coordinatewise. Summation proves sufficiency. If a coordinate violates the inequality, a high enough price on it violates the proposed order.
+\clearpage
+\section{Proofs as paid derivations}
+A judgment includes its context and instantiation. An inference with premises $P$ and conclusion $v$ is a directed hyperedge $P\to v$. Axioms have no premises. The fixed rule language determines which instances are legal. An available judgment in $K$ may be returned by a free pointer. Deriving a new instance by applying a stored theorem incurs one event. We assume persistent access to earlier results and unit charges in this section.
+
+\begin{theorem}[Equality of cost spectra]\label{thm:dag}
+For a finite target list $T$, a sequential derivation of cost $m$ from $K$ exists exactly when there is a legal acyclic derivation graph with $m$ paid occurrences, sources in $K$ and outputs $T$. Thus the minimum cost equals the minimum number of paid vertices, also when both feasible sets are empty and the value is $+\infty$.
+\end{theorem}
+\begin{proof}
+Give each paid line a fresh vertex. Point its premise slots to available sources or earlier witnesses. Indices strictly increase along internal edges. Preserve every occurrence, including an unused line, for equality at each budget. Conversely, repeatedly select a vertex with no unprocessed predecessor. Finiteness and acyclicity guarantee a choice. Its premises are available, so appending its rule is legal. Both constructions preserve outputs and count. A minimum graph has no removable unused event.
+\end{proof}
+
+For an effectful computation, include the current store, controller, input position and observation history in a versioned state. Give each transition a control edge from the prior state and references to its data dependencies. Serializing this graph recovers a legal trace at the same cost. Conversely, any legal graph with this control discipline schedules a run. This representation says nothing about whether an arbitrary collection of successful traces can be realized by one uniform controller.
+
+\subsection{Why logical equivalence is too coarse}
+Whenever a calculus admits introduction of the biconditional between two theorems, all provable sentences are equivalent by that test. A difficulty invariant on those classes would be constant on theorems. We retain the \emph{cost} of transport.
+
+Write $H(T\mid K)$ for the minimum new proof cost, and $H(T)=H(T\mid\varnothing)$. In the rest of this section bundles are finite and jointly derivable. Monotonicity and concatenation give
+\[
+ H(T\mid K)\le H(T\mid L)+H(L\mid K),\qquad
+ 0\le G_K(T):=H(T)-H(T\mid K)\le H(K).
+\]
+The first inequality follows by obtaining $L$ from $K$ and replaying the second proof. For the second use the empty context and the option of ignoring $K$. Consequently
+\[
+ \min_K\bigl\{H(K)+H(T\mid K)\bigr\}=H(T).
+\]
+The empty bundle attains equality. An unrestricted optimum already includes the option of building useful subproofs.
+
+The same argument gives a navigation rule. A legal unit step from $K$ to $K'$ reduces $H(T\mid K)$ by at most one. It starts a shortest proof exactly when the decrease is one, since appending an optimal suffix then attains the minimum. This potential characterizes good choices. It may itself be costly to evaluate.
+
+\clearpage
+\section{What knowledge is worth}
+\subsection{The geometry of a library}
+Compare libraries $K,L$ by the worst of the two directed conversion costs
+\[
+ d(K,L)=\max\{H(K\mid L),H(L\mid K)\}.
+\]
+Concatenation gives the triangle inequality. This is a pseudometric on presentations and a metric after identifying libraries convertible at zero cost.
+
+\begin{theorem}[An exact savings profile]\label{thm:profile}
+For the full class of finite derivable bundles,
+\[
+       \sup_T |G_K(T)-G_L(T)|=d(K,L).
+\]
+In fact a maximizing test can be chosen from $\{K,L\}$.
+\end{theorem}
+\begin{proof}
+The difference equals $H(T\mid L)-H(T\mid K)$. Transport from $L$ through $K$ bounds it by $H(K\mid L)$. Exchanging the libraries gives the other bound. Now take $T=K$ and $T=L$ and use the free pointer convention.
+\end{proof}
+This result converts a distance defined by building knowledge into a difference measured by using it. A restricted suite gives only a lower bound. Sections~\ref{sec:pair}--\ref{sec:third} show how much a test can miss when each run receives a fixed supply of a resource.
+
+\subsection{When acquiring a library is optimal}
+For a task family let $j$ be the optimal expected cost. Fix an interface $K$ and let $c$ be the infimum of its build costs, $u$ the infimum of completion costs from it, and $q$ the infimum over whole plans that pass through it. Assume finite values. Every such plan must split into legal pieces with the same total bill. Every legal pair must compose into a plan visiting $K$ at their summed cost. These requirements cover information, controller state, paid assets and any correlations needed by the continuation.
+
+\begin{prop}[Cost of requiring an interface]\label{prop:cut}
+Under these assumptions $q=c+u$. If the initial knowledge can be ignored, then $0\le j-u\le c$. For any actual split with bills $b,v$,
+\[
+       b+v-j=(b-c)+\underbrace{(c+u-j)}_{\text{choice of interface}}+(v-u).
+\]
+All three terms are nonnegative.
+\end{prop}
+\begin{proof}
+Splitting bounds every constrained plan below by $c+u$. Compose pieces within $\epsilon/2$ of their respective infima to prove the reverse bound. Ignoring the library gives $u\le j$, and inclusion gives $j\le q$. Expand and cancel.
+\end{proof}
+There exists an optimal plan visiting $K$ exactly when $q=j$ and both stage infima are attained. If an optimum exists, comparing it to the best bypass distinguishes necessary from replaceable knowledge, provided ties are attained. For an online policy, a single favorable history generally fails the splitting assumption.
+
+\clearpage
+\section{Exact costs in a small arithmetic calculus}
+Write $\bar n=S^n0$. A rewrite can occur at any subterm. The basic rules and allowed library entries are
+\[
+ x+0\to x,\qquad x+S(y)\to S(x+y),\qquad
+ L_j\colon x+\bar j\to S^j x.
+\]
+Each rewrite costs one. A new $L_j$ is installed by proving its open equation using the current library. We allow any finite sequence of such installations before the target. A call matches the entire right operand. Installation itself adds no fee beyond the proof.
+
+\begin{theorem}[Addition with a paid library]\label{thm:add}
+Put $d=\max(\{0\}\cup\{j\le n:L_j\in K\})$. The minimum cost to reduce $\bar a+\bar n$ to $\overline{a+n}$ or to build the open rule $L_n$ by rewriting is
+\[
+                         h_K(n)=n-d+1 .
+\]
+The value holds both for forward rewriting and for the system allowing reverse steps.
+\end{theorem}
+\begin{proof}
+Peel off $n-d$ successors and apply $L_d$, using the zero rule if $d=0$. For the lower bound interpret the free variable as $a$ and let $v$ be numerical evaluation. For terms of value at most $a+n$ define
+\[
+ P(t)=\max\bigl(\{0\}\cup
+ \{1+(v(w)-d)_+ : u+w\text{ occurs in }t,\ v(u)=a\}\bigr).
+\]
+After spending $r$ on installations, each installed $L_j$ with $j\le n$ satisfies $1+(j-d)_+\le r+1$. This holds initially. Assuming it, a step $t\to t'$ obeys $P(t)\le 1+\max\{r,P(t')\}$ in either direction. Ancestor labels are fixed by preservation of value. The successor rule changes its root label by at most one. The zero rule deletes a label of at most one, and a library call deletes a label bounded by the installation invariant. A larger index cannot match at the pivot. Unchanged subterms retain their labels.
+
+Along $m$ steps the bound becomes $P(t_0)\le m+\max\{r,P(t_m)\}$. Applying it to the proof of a new $L_j$ with $j\le n$ gives the invariant at cost $r+m$. This closes the induction. The target starts with potential $n-d+1$ and ends at zero.
+\end{proof}
+
+\subsection{Staged multiplication}
+Require $a\times0\to0$ and $a\times S(b)\to(a\times b)+a$, reducing the inner product first. With $t=h_K(a)$, the exact cost is
+\[
+                      1+b+\min\{bt,t+b\}.
+\]
+The two plans repeat the addition or build $L_a$ and invoke it $b$ times. To reduce the per-call cost to $u<t$ one needs an index $a+1-u$. By Theorem~\ref{thm:add} its construction costs at least $t-u+1$, including any preceding installations. For $b\ge1$ this yields $t-u+1+bu\ge t+b$. At $b=0$ the zero rule suffices.
+
+\clearpage
+\section{Twenty-five exact proof benchmarks}\label{sec:bench}
+Each block uses its own calculus and warm library. Columns give cold and conditional minimum event counts. The difference is the proof value of that library. These counts exclude search for the proof and running a separate verifier.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{\qquad\quad}lrr@{}}
+\hline
+\multicolumn{3}{@{}l}{\textbf{A\quad Numerals, $K=\{L_2\}$}}&
+\multicolumn{3}{l}{\textbf{B\quad Logic, $K=\{P\to Q\}$}}\\
+Target & $H$ & $H_K$ & Target & $H$ & $H_K$\\\hline
+$1+1=2$ &2&2& $T\to P$ &2&2\\
+$2+2=4$ &3&1& $T\to r\land P$ &4&4\\
+$2+3=5$ &4&2& $T\to p\land(q\land r)$ &7&7\\
+$3+2=5$ &3&1& $T\to Q\land r$ &7&5\\
+$5+5=10$ &6&4& $T\to r\land Q$ &7&5\\
+$2\times 2=4$ &8&5& $P\to Q$ &4&0\\
+$5\times 5=25$ &17&15& $T\to T$ &1&1\\
+$2\mid6$ &11&8& $T\to Q$ &5&3\\
+$3\mid6$ &10&8& $T\to p$ &3&3\\
+&&& $T\to Q\land Q$ &6&4\\
+&&& $(q\land r)\to(r\land q)$ &4&4\\\hline
+\multicolumn{6}{@{}l}{\textbf{C\quad One induction per stage, $K=\{Z,W\}$}}\\
+$Z\colon 0+x=x$ &4&0& $x+y=y+x$ &16&6\\
+$W\colon S(x)+y=S(x+y)$ &6&0& $(x+y)+z=x+(y+z)$ &7&7\\
+$1+x=S(x)$ &4&2&&&\\\hline
+\end{tabular}
+\end{center}
+\textbf{A.} Divisibility requires a numeral witness, the corresponding multiplication and one existential introduction. Positive divisors force the witness. For $2\times2$ a literal expansion costs 9. Building $L_2$ once achieves 8. A supplied $L_2$ reduces this to 5 and realizes the full three-step value of the library.
+
+\textbf{B.} Put $P=p\land q$, $Q=q\land p$ and $T=P\land r$. The calculus admits conjunction and implication introduction and elimination, explosion and classical contradiction, with shared scoped judgments. A cold proof of $T\to Q\land r$ obtains $P,r,p,q,Q,Q\land r$ and discharges $T$. In the warm proof one application replaces the three steps obtaining $p,q,Q$. For lower bounds the checker assigns a tag to each inference. For every required tag a modified valuation makes all other rules truth-preserving while falsifying the target and satisfying the sources. A proof missing the tag would contradict soundness under that valuation. Distinct required tags give a count even with arbitrary intermediate formulas.
+
+\textbf{C.} Each stage rewrites both sides forward to a common term, possibly after one induction on an occurring variable. Induction costs one and each forward use of its hypothesis costs one. Only $Z,W$ may be installed in advance. For commutativity a warm proof spends 2 steps at zero, 3 at the successor and 1 on induction. Lean checks smaller budgets by enumerating rewrite positions, induction variables, budget splits and library order. These minima apply to the stated grammars. Unrestricted PA admits additional proof forms.
+
+\clearpage
+\section{Discovery under restricted observations}
+For a finite set $S$ of worlds still compatible with the observations, let $\C(w)$ be the certificates accepted in world $w$. Two sets evolve in opposite directions,
+\[
+       U(S)=\bigcup_{w\in S}\C(w),\qquad
+       I(S)=\bigcap_{w\in S}\C(w).
+\]
+Shrinking $S$ can remove possible answers from $U$ and add guaranteed answers to $I$. A deterministic solver can safely stop exactly when $I(S)$ is nonempty. Let $L(S)$ be the minimum cost in $I(S)$, or infinity if empty. Here the interface charges for queries and delivery alone. The choice of a query and construction of a decision tree are free.
+
+\begin{prop}[Optimal stopping for binary evidence]\label{prop:bell}
+For unit-cost deterministic binary queries with no side effects, the optimal worst-case joint bill satisfies
+\[
+ W(S)=\min\left\{L(S),\ \min_q\bigl(1+\max_{i=0,1}W(S_{q,i})\bigr)\right\}.
+\]
+The inner minimum is over queries with both answer sets nonempty.
+\end{prop}
+\begin{proof}
+Delete nodes with only one possible child. Every remaining query reduces the size of each successor set. A leaf requires a common certificate. Otherwise the first query and its two subtrees incur at least the displayed cost by induction on $|S|$. Conversely, select the minimizing leaf or join two feasible subtrees under their query.
+\end{proof}
+
+\subsection{No decrease in the number of possible answers}
+Take two independent blocks of $m\ge1$ bits. Let $u,v$ be their respective conjunctions. Every two-bit output other than $(u,v)$ is accepted. Read the first block and output $(1-u,0)$. At every point the second block can still have either value. Thus all four outputs remain possible, while two are guaranteed at the end. On the all-ones transcript with fewer than $m$ reads, both blocks have an unread position. Set these positions to the proposed output bits, leaving the transcript unchanged. That output now fails. The exact worst-case query cost is $m$ with zero pruning of possible answers.
+
+\subsection{Equal information, different access costs}
+Even with one correct output, identifying a free ten-bit string needs 10 coordinate reads. Identifying the position of a single one among 1,024 bits needs 1,023 in the worst case. A sequence of zeros leaves two possibilities until then. Both tasks reduce 1,024 worlds to one.
+
+Access to structured queries changes the bound. A fan-in-two Boolean query of depth at most $d$ can depend on at most $2^d$ positions. Along any path of $q$ queries at most $q2^d$ positions are touched. If this is less than $n$, flipping an untouched bit pairs inputs of opposite parity at the leaf. Under the uniform law even the best prediction then succeeds with probability $1/2$. Conversely, balanced parity trees on blocks of size $2^d$ suffice, with free aggregation of query outputs. Exact recovery is possible precisely when $q2^d\ge n$.
+
+\clearpage
+\section{What a length frontier forgets}
+For a finite solvable task let $q_A(w)$ and $p_A(w)$ be query and delivery costs. Compare a separate budget for each resource to a budget for the sum along each path,
+\begin{align*}
+ D(\ell)&=\min_{A:\,\max_w p_A(w)\le\ell}\max_w q_A(w),\\
+ E&=\min_\ell \{D(\ell)+\ell\},&
+ W&=\min_A\max_w\{q_A(w)+p_A(w)\}.
+\end{align*}
+Take minima over the same uniform policies. Empty feasible sets have value infinity.
+
+\begin{theorem}[Separate versus joint budgets]\label{thm:front}
+With nonnegative costs $W\le E\le 2W$. If both charges are at least one on every successful path, $E\le2W-2$. Even the full curve $D$ fails to determine $W$.
+\end{theorem}
+\begin{proof}
+Separate caps bound each path sum. In a policy attaining $W$ each component is at most $W$, or at most $W-1$ under the stronger hypothesis.
+
+For nonidentification fix $k\ge1$. A hidden branch bit $b$ and $2k$ data bits are independently readable. Both certificate types must report $b$ and a prefix of the data. A short certificate costs one node and a long one costs $k+1$ nodes. Labels can store the whole required prefix at fixed width for a given $k$. Required prefix lengths are
+\begin{center}
+\begin{tabular}{@{}crrr@{}}
+\hline
+Branch & Short, both tasks & Long, task A & Long, task B\\\hline
+$0$ & $2k$ & $k$ & $0$\\
+$1$ & $k$ & $0$ & $k$\\\hline
+\end{tabular}
+\end{center}
+Each required bit must be read, since flipping an unread bit leaves the output unchanged. Reading $b$ first and then the chosen prefix attains the bound. Thus in both tasks $D$ is infinite below one, $2k+1$ for $1\le\ell<k+1$ and $k+1$ thereafter. Both have $E=2k+2$. In A, branch zero forces $2k+2$ under either certificate. In B, use long on zero and short on one, each costing $k+2$. Branchwise minima prove $W_A=2k+2$ and $W_B=k+2$. The latter attains the sharpened bound.
+\end{proof}
+
+\subsection{Expected regret with free control}
+Use world masses summing to one. Let $M_s$ be the mass at a node and $V_s$ its optimal remaining cost weighted by this mass. The query slack at an internal node is $M_s+V_{s0}+V_{s1}-V_s$. A leaf delivering $p_s$ has stopping slack $M_sL_s-V_s$ and length slack $M_s(p_s-L_s)$. All three are nonnegative by the expected-cost recursion and feasibility. Summing cancels each nonroot $V_s$ and leaves the policy's expected bill minus $V_{\rm root}$. The first two slacks measure discovery and stopping choices. Charging for the controller introduces an additional constraint.
+
+\clearpage
+\section{Selecting a short proof can cost work}
+Let $d_A,p_A$ be expected costs before and after a chosen boundary, with setup included exactly once. Let $\ell_A$ be the expected minimum length guaranteed by the evidence alone. It ignores whether the installed program can produce the minimizing certificate. Write $F_A=d_A+\ell_A$, $F^*=\inf_A F_A$ and $J^*=\inf_A(d_A+p_A)$. Assume finite infima and $\ell_A\le p_A$.
+
+\begin{theorem}[Selection gap]\label{thm:gap}
+The two natural nonnegative losses obey
+\[
+ (F_A-F^*)+(p_A-\ell_A)=(J_A-J^*)+\Delta,\qquad
+ \Delta=J^*-F^*\ge0.
+\]
+They sum to regret exactly when, for every $\epsilon>0$, one program has both $F_A-F^*<\epsilon$ and $p_A-\ell_A<\epsilon$.
+\end{theorem}
+\begin{proof}
+Expand the left side. Its infimum is $\Delta$. If this is zero, both nonnegative summands are small on the same near-minimizers. Conversely their joint smallness bounds $\Delta$ by $2\epsilon$ for every $\epsilon>0$.
+\end{proof}
+
+\subsection{An unbounded gap}
+A protocol requires logging each of $n$ bits. At each site the read instruction costs one to install and one to execute. Each literal output slot at that site costs one to install. A generic token is always accepted and costs three to deliver. A bit-specific token costs two and must match the bit. Routing is free. After the mandatory read the evidence-only minimum is two.
+
+One slot forces the generic token because the same program must handle both bit values. The site bill is at least $3+3=6$. Two or more slots cost at least $4+2=6$. The generic and two-literal programs attain these bounds. The generic program also attains the relaxed lower bound $3+2=5$. Costs add across sites, so $J^*=6n$, $F^*=5n$ and $\Delta=n$. This obstruction holds for every input distribution under uniform correctness. In particular the generic program is optimal yet pays $n$ above the evidence-only delivery minimum. No nonnegative residual paired with that delivery loss could sum to its zero regret.
+
+\subsection{A nonnegative decomposition at a paid interface}
+Specify a cut $h$ retaining the entire prefix policy, paid assets and state on all reachable histories. Let $d(h)$ be its cost. For legal uniform completions $z$, independently optimize
+\[
+ M(h)=\inf_z p(h,z),\qquad J^*=\inf_h\{d(h)+M(h)\}.
+\]
+The second identity follows by partitioning feasible programs by cut. For a given $(h,z)$,
+\[
+ J_A-J^*=\underbrace{d(h)+M(h)-J^*}_{\text{prefix choice}}
+                +\underbrace{p(h,z)-M(h)}_{\text{completion choice}}.
+\]
+Both gaps are nonnegative by their separate optimization problems. Refining the partition with the same prefix cost can only increase $M$ for the observed program, transferring regret to the first term. Consequently the total is invariant under that refinement while its interpretation depends on the cut.
+
+\clearpage
+\section{Learning as reusable inference}
+\subsection{The control experiment}
+For a fixed program, compare two runs with identical setup, public input, test law and available operations. One uses a control history, the other the aligned training history. Freeze the resulting state and evaluate the same unseen questions, restarting from the corresponding snapshot each time. Let the mean test bills be $C_0$ and $C_+$. Define gross transfer $T=C_0-C_+$ and incremental setup $B$. For $m$ such tests the net saving is $mT-B$. A control that reassigns training labels across episodes can test whether the benefit depends on the evidence. A separate online run keeps test feedback.
+
+A program that spends 100 once and then one per question has score $m/(100+m)$ against a reference costing $m$. The score approaches one without any state change driven by examples. Its paired transfer is zero. The distinction also runs the other way. Positive transfer can be unprofitable at a short horizon.
+
+\subsection{What information must survive?}
+Fix a finite set of histories $H$ with positive weights $\mu_h$ and a finite nonempty set of actions $A$. An action can be a continuation policy that takes a future question as input. Write $r_h(a)$ for conditional expected future cost and $O_h=\argmin_{a\in A}r_h(a)$. For a key $k:H\to Z$ define
+\[
+ R_{\rm full}=\sum_h\mu_h\min_a r_h(a),\qquad
+ R_k=\min_{g:Z\to A}\sum_h\mu_h r_h(g(k(h))).
+\]
+These are ideal decision costs. Constructing the key and decoder can require further work.
+
+\begin{theorem}[Lossless summaries]\label{thm:lossless}
+$R_k=R_{\rm full}$ exactly when every nonempty key fiber $F$ satisfies $\bigcap_{h\in F} O_h\ne\varnothing$. The minimum number of used keys is
+\[
+       \min\{|D|:D\subseteq A,\ D\cap O_h\ne\varnothing\ \text{for every }h\}.
+\]
+\end{theorem}
+\begin{proof}
+Each weighted excess over the historywise minimum is nonnegative. Equality forces every used action to be optimal at every history in its fiber. Conversely choose one common optimizer per fiber. The image of the decoder hits every $O_h$. Given any hitting menu, encode each history by an optimal member in that menu.
+\end{proof}
+When optimizers are unique their equality gives the coarsest lossless partition. Ties can destroy uniqueness. With optimal sets $\{a\},\{a,b\},\{b\}$, either neighbor can share a key with the middle history, but no single key suffices.
+
+For a finite decidable test and a budget, a candidate updater is a witness. Check every required output and the total cost. The same witness solves the corresponding bounded synthesis problem. This reduces such learning to verifiable inference while preserving the distinction between a reusable output and a one-use answer.
+
+\clearpage
+\section{A calibrated transfer experiment}
+Draw independent fair bits $z_0,\ldots,z_{100},d$. An edge label is
+\[
+ y_{ij}=z_i\oplus z_j\oplus d.
+\]
+Training gives the 99 spokes $s_i=y_{0i}$ for $1\le i\le99$. A hundredth observation is either another spoke $y_{0,100}$ or the calibration edge $y_{12}$. The test set contains all unordered pairs among leaves 1 through 99 except $(1,2)$, hence 4,850 unseen questions.
+
+\begin{prop}[Information and memory]\label{prop:star}
+With the extra spoke, any first prediction on any test edge has success probability $1/2$. With calibration every answer is determined. If the history becomes inaccessible after encoding, the minimum fixed-length memory for answering every test edge correctly on the first attempt is 99 bits.
+\end{prop}
+\begin{proof}
+Flip $d$ and every noncentral $z_i$. The uniform law and every spoke are preserved while every leaf label is complemented. Calibration breaks this pairing since
+\[
+        d=s_1\oplus s_2\oplus y_{12},\qquad
+        y_{ij}=s_i\oplus s_j\oplus d.
+\]
+Store $d$ and the 98 differences $s_i\oplus s_3$ for $i\ne3$. Conversely the answers on triangle $(3,4,5)$ recover $d$ by taking their XOR. Every difference is then recoverable from $y_{3i}$ and $d$. All $2^{99}$ keys occur, since $d$ and all spokes can be set arbitrarily. Any collision between different keys would force a wrong first answer on at least one test edge.
+\end{proof}
+
+\subsection{The value of one observation depends on the alternative}
+The following calibration protocol charges 20 per verified submission. An error forces a second submission. A constant guess costs 30 in expectation. Storing 99 spokes costs 99, calibration costs 5, and a calibrated answer costs 5 in addition to submission. The three fixed policies have the following expected bills.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\hline
+Policy & $m\ge1$ tests & $m=100$\\\hline
+Always guess and correct & $30m$ & 3,000\\
+Calibrate during training & $104+25m$ & 2,604\\
+Calibrate after first test feedback & $109+25m$ & 2,609\\\hline
+\end{tabular}
+\end{center}
+Relative to guessing, early calibration saves $5m-104$, positive from test 21 onward. Compared with delaying calibration by one test, it saves exactly 5. In a matched negative control using an independent episode's prediction, first-guess accuracy returns to one half and the extra computation raises the mean cost to 35. Enumerating the relevant independent bits yields 608,384 local assignments. Each edge is averaged separately before averaging across edges. Section~\ref{sec:design} adds a selector fee to this protocol.
+
+\clearpage
+\section{Which interactions are identifiable?}\label{sec:mechanism}
+Let $G(S)$ be the measured net gain when exactly the modules in $S$ are forced on. A second experiment permits the agent to use any subset of $S$ and records only the best gain
+\[
+                     V(S)=\max_{T\subseteq S}G(T).
+\]
+This optimization can erase information even when every allowed set is tested.
+
+\begin{theorem}[Recovery from optional gains]\label{thm:ident}
+Over unrestricted real-valued tables on a finite set of modules, an observed envelope $V$ uniquely determines $G(S)$ if and only if $V(S)>V(T)$ for every proper subset $T$ of $S$.
+\end{theorem}
+\begin{proof}
+A strict increase can only be attained at $S$ itself. Otherwise there is a proper subset $T$ with $V(T)=V(S)$ by monotonicity. Start with $G=V$ and lower the single entry $G(S)$ by any positive amount. The value at $T$ still witnesses the old maximum whenever $S$ was needed. All other maxima are unchanged.
+\end{proof}
+
+\subsection{A sign that cannot be recovered}
+Index knowledge, reasoning and learning by bits $k,r,l$. For any table $f$ define its three-way contrast
+\[
+ D_3 f=f_{111}-f_{110}-f_{101}-f_{011}+f_{100}+f_{010}+f_{001}-f_{000}.
+\]
+Compare $G_1=500krl-99k-5l$ with $G_2=264(kr+kl+rl)-132(k+r+l)$. Define $G_3$ by decreasing the $100$ entry of $G_2$ by 50.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Forced set & $G_1$ & $G_2$ & $G_3$ & Common $V$\\\hline
+$\varnothing$ &0&0&0&0\\
+$K$ & $-99$ & $-132$ & $-182$ &0\\
+$R$ & 0 & $-132$ & $-132$ &0\\
+$L$ & $-5$ & $-132$ & $-132$ &0\\
+$KR$ & $-99$ &0&0&0\\
+$KL$ & $-104$ &0&0&0\\
+$RL$ & $-5$ &0&0&0\\
+$KRL$ &396&396&396&396\\\hline
+$D_3$ &500&0&$-50$&396\\\hline
+\end{tabular}
+\end{center}
+In $G_2$ each pair just breaks even. Allowing all three modules yields a strict profit. The identity $D_3V=D_3G+D_3(V-G)$ separates the raw contrast from selection. A nonzero $D_3G$ rules out an additive sum of functions involving at most two observed flags each, since each such term cancels. It leaves the arity of internal operations unidentified. Two binary gates $u=k\land r$ and $v=u\land l$ give $D_3v=1$. Evidence about internal mechanisms requires further interventions or restrictions on the permitted intermediate states.
+
+\clearpage
+\section{Five finite task families}\label{sec:design}
+Each configuration has three flags in the order $(k,r,l)$. They enable installed knowledge, additional within-task computation, and persistent updates. Memory is $100$, Computation $010$, Learner $001$ and Integrated $111$. We execute all eight configurations. The public machine supplies the primitive menu, control templates and test harness. Each enabled selector costs one. Private tables, generated code, training operations, access and retries are charged as specified below. External assertions audit the simulator. They carry a charge only where the task specifies a verifier operation. An installed formula can make a second branch redundant.
+
+\subsection{Peano multiplication}
+Use all 90 pairs $1\le a\le10$, $2\le b\le10$. Knowledge installs $L_2$. The learner reads the addend from training item $3\times1$ and builds $L_3$. Scanning the existing library costs its size per installation and once per test. The reasoning branch compares $bt$ with $t+b$ when $t=h_K(a)>1$ and $b\ge2$, paying three operations for the comparison and its inputs. A temporary lemma is local to the item. These charges explain why the solver bill can exceed the proof minimum of Section~5.
+
+\subsection{Arithmetic progressions}
+The target is $\sum_{i=0}^{n-1}(a+id)$ for $16\le n\le47$, $a=1+(n\bmod 7)$ and $d=1+(n\bmod5)$. The base procedure adds terms sequentially. Reasoning composes transitions by binary powering. Knowledge provides a six-operation formula. The learner receives ten values at $n=0,\ldots,4$ for $(a,d)=(1,0),(0,1)$. It takes successive differences in each column, fits in the public basis $\binom{n}{j}$ linear in $a,d$, and compiles nonzero coefficients. The solution is
+\[
+             S(n)=an+d\binom{n}{2}.
+\]
+A coefficient check of $S(0)=0$ and $\Delta S(n)=a+nd$ proves the fitted polynomial correct by induction. A shifted training law produces a different circuit that fails the original check. Reading, differencing, checking and installing cost $10+20+10+6$, plus the selector. With the formula preinstalled only the six instructions and selector are needed. Both deployment bills equal $32\cdot6=192$.
+
+\subsection{Hidden relation and rule changes}
+Use 100 distinct held-out pairs from Section~11 with both initial polarities and complementary spoke arrays. Any enabled branch stores 99 spokes. Knowledge installs an eight-entry parity table. Reasoning recomputes the bit from calibration. Learning stores it. With both knowledge and learning, calibration and inference each take four operations instead of five. In the changing environment $d$ flips before trials 41 and 81 while the stored spokes remain fixed. After an error an updating agent may correct its stored bit for two steps. Verification and resubmission each cost 20.
+
+\subsection{An unfamiliar finite algebra}
+Average over all $6!=720$ bijections in a fresh signature. Given five rows, infer the sixth by exclusion and output chains for $f^k(i)$ at all six starts with $2\le k\le7$. Old facts have incompatible names. The baseline scans rows. Reasoning builds a 17-step index per question and learning retains one across questions. Each indexed access and checked edge costs one. Prior knowledge of bijections is shared.
+
+\clearpage
+\section{Results under a fixed intervention order}
+For each configuration let $C_f$ denote the frozen test bill and $C_o$ the bill with online feedback. Each starts from the same post-training state. Only the online bill enters $J=B+C_o$. With arguments written as strings, define the paired savings
+\begin{align*}
+ R&=C_f(000)-C_f(0r0), & K&=C_f(0r0)-C_f(kr0),\\
+ L&=C_f(kr0)-C_f(krl), & U&=C_f(krl)-C_o(krl).
+\end{align*}
+Thus $J=C_f(000)+B-R-K-L-U$. These signed contrasts allocate interactions in the order $R,K,L$. Here $U$ records the additional effect of online adaptation. Alternative orders redistribute the first three terms. Net gain $G$ is the total bill at $000$ less the actual bill. The displayed percentage uses the cheapest of the eight policies within each panel. For the pooled row each policy keeps its flags across all five panels, and we sum its bills before optimizing.
+\begin{center}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\hline
+Panel & Policy & $K$ & $R$ & $L$ & $U$ & $B$ & $J$ & $100 I_{\!8}$\\\hline
+Peano & Memory &882&0&0&0&4&3262&57.33\\
+ & Computation &0&2115&0&0&1&2026&92.30\\
+ & Learner &0&0&1206&0&6&2940&63.61\\
+ & Integrated &108&2115&18&0&10&1909&97.96\\\hline
+Series & Memory &1760&0&0&0&7&199&100.00\\
+ & Computation &0&512&0&0&1&1441&13.81\\
+ & Learner &0&0&1760&0&47&239&83.26\\
+ & Integrated &1248&512&0&0&9&201&99.00\\\hline
+Hidden & Memory &300&0&0&0&108&2808&89.49\\
+ & Computation &0&100&0&0&100&3000&83.77\\
+ & Learner &0&0&500&0&105&2605&96.47\\
+ & Integrated &200&100&300&0&114&2514&99.96\\\hline
+Shift & Memory &$-500$&0&0&0&108&3608&70.87\\
+ & Computation &0&$-700$&0&0&100&3800&67.29\\
+ & Learner &0&0&$-300$&756&105&2649&96.53\\
+ & Integrated &200&$-700$&300&756&114&2558&99.96\\\hline
+Algebra & Memory &0&0&0&0&7&871&39.27\\
+ & Computation &0&$-72$&0&0&1&937&36.50\\
+ & Learner &0&0&540&0&18&342&100.00\\
+ & Integrated &0&$-72$&612&0&26&350&97.71\\\hline
+\textbf{Pooled} & Memory &2442&0&0&0&234&10748&70.08\\
+ & Computation &0&1955&0&0&203&11204&67.23\\
+ & Learner &0&0&3706&756&281&8775&85.83\\
+ & Integrated &1756&1955&1230&756&273&7532&100.00\\\hline
+\end{tabular}
+\end{center}
+\annot{The five panel minima in order are 1,870 ($011$), 199 ($100$), 2,513 ($101$), 2,557 ($101$) and 342 ($001$). A panel-specific choice would cost 7,481 before charging for any routing. The best fixed configuration costs 7,532.}
+
+In Shift, the frozen Learner has 40 first-submission errors and the online Learner has two. The correction saves $38\cdot20-2\cdot2=756$ steps. Its frozen transfer is negative. The raw and optional contrasts $(D_3G,D_3V)$ in panel order are $(720,759)$, $(512,511)$, $(1,0)$, $(-799,0)$ and $(0,0)$. Optimization hides the large change between the two binary environments.
+
+\clearpage
+\section{Equal bills and different policies}
+The question is whether interventions reveal distinctions lost in a scalar comparison. We searched all $\binom{90}{2}=4{,}005$ unordered two-item workloads from the Peano grid. Exactly one tied all four named policies, on $2\times3$ and $3\times8$. The pair was selected after enumeration and contributes no extra weight to the pooled comparison. Each agent pays setup once across the pair.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\hline
+Policy & Setup & $2\times3$ & $3\times8$ & Total & $K$ & $R$ & $L$\\\hline
+Memory &4&8&26&38&20&0&0\\
+Computation &1&13&24&38&0&17&0\\
+Learner &6&14&18&38&0&0&22\\
+Integrated &10&9&19&38&6&17&3\\\hline
+\end{tabular}
+\end{center}
+Configuration $110$ costs 36, so every named policy scores $36/38=94.74\%$ to two decimal places. The base execution bill is 54. For the Learner, $L_3$ cannot shorten addition by two. The first problem costs one scan, four product steps and three additions of cost three, giving $1+4+9=14$. The second costs $1+9+8=18$. Its gross transfer of 22 pays for its six-step setup. No policy was padded to force equality.
+
+\subsection{What the equality does and does not show}
+Across all workloads there were 442 tied policy-pair comparisons. None shared the full $(K,R,L)$ triple. This check alone would be weak evidence for identification. By the accounting identity, different setup bills at equal total cost and equal $U$ force different sums of gross savings. A stronger test must avoid reading setup or module labels.
+
+Let $t(a,b)$ be execution time with training withheld, and $t'(a,b)$ execution time after the designated training item. Reset before each probe and observe only counts. Define
+\[
+  p_K=t(1,1)-t(2,1),\quad p_R=t(9,10)-t(9,9),\quad
+  p_L=t(3,5)-t'(3,5).
+\]
+For the eight policies the flags are recovered by $p_K>0$, $p_R=2$ and $p_L>0$. With $b=1$ the comparison branch is inactive and the warm $L_2$ reverses the sign of the first difference. At addend nine, the temporary lemma makes the marginal cost two. Only persistent training installs $L_3$ on the last probe. The arithmetic is checked for all eight configurations.
+
+\panel{\textbf{Identification boundary.} The probes distinguish the eight specified response functions. Two programs that agree on every allowed probe cannot be separated by this protocol. Interpreting an observed response as an internal mechanism requires a restriction on the candidate programs.}
+
+The same distinction applies to learning. A key can preserve every future optimal decision and still be expensive to construct. Conversely, an inexpensive heuristic can lower a finite-horizon bill while discarding some information. An evaluation must specify which of these properties it measures.
+
+\clearpage
+\section{Task mixtures and the lifetime of a program}\label{sec:profile}
+
+The score in Section~2 compares policies under one law. A claim about performance under a change in that law must specify what is redrawn. A single draw can be a question, a sequence with feedback, or a lifetime of work after one installation. These choices affect the price of reusable knowledge.
+
+\subsection{A family of comparisons}
+Let $t$ index finitely many episode types. Fix the machine, the reset rule, the reuse horizon $m$ and positive reference masses $\pi_t$ summing to one. Let $C_{at}$ be the positive finite expected bill of policy $a$ conditional on $t$. For a deadline $H$, use the expectation of the capped \emph{realized} bill in Section~\ref{sec:deadline}. With no deadline, use the original successful policies. As weights vary, fix the conditional laws and the menu. Assume positive benchmark infima. Define
+\[
+ \Gamma_\rho(\pi)=\left\{\left(\frac{\pi_t u_t}{\sum_s\pi_su_s}\right)_t:
+                         1\le u_t\le\rho\right\},\qquad
+ \mathcal I_a(\rho,m,H;\pi)=\inf_{\mu\in\Gamma_\rho(\pi)}
+       \frac{\inf_b\sum_t\mu_t C_{bt}}{\sum_t\mu_t C_{at}} .
+\]
+A competitor can depend on the law and must choose one policy before the draw. State persists within a sequence exactly as the contract permits. If order affects cost, a sequence is a world and its bill includes the work of adapting. The set of priors follows the idea of Gilboa and Schmeidler \cite{gilboa}. The objective here divides two expected costs and optimizes the benchmark within each law.
+
+\begin{theorem}[Threshold test]\label{thm:box}
+For a proposed score $q$ set $d_t=\pi_t(C_{bt}-qC_{at})$ for each competitor $b$. Then
+\[
+ \mathcal I_a\ge q\quad\Longleftrightarrow\quad
+ \forall b,\qquad \sum_{d_t\ge0}d_t+\rho\sum_{d_t<0}d_t\ge0 .
+\]
+\end{theorem}
+\begin{proof}
+Cross-multiply by the positive denominator and cancel the common normalization. Each term $u_td_t$ is minimized at 1 for $d_t\ge0$ and at $\rho$ otherwise. These endpoints are simultaneously feasible.
+\end{proof}
+
+\textbf{Granularity.} Replace one type by copies with identical conditional bills for every policy and split its reference mass among them. Averaging their multipliers with weights proportional to these masses recovers a multiplier in $[1,\rho]$. Conversely, every original multiplier can be assigned to all its copies. This preserves the score. Changing a reset boundary or adding a distinct task need not.
+
+\textbf{Endpoint.} At $\rho=1$ we recover the reference law. As $\rho\to\infty$ the score decreases to $\min_t\inf_b C_{bt}/C_{at}$. Every rival costs at least this common fraction of the evaluated bill in each column, hence under every mixture. Conversely, concentrate mass on one type and use a competitor approaching its infimum. This reciprocal competitive ratio is invariant under multiplying each column by its own positive factor. At finite $\rho$ the same rescaling generally changes the score unless reference masses are adjusted inversely.
+
+\clearpage
+\section{Winning at every law and maximizing a guarantee}\label{sec:robust}
+
+Use the five original workloads as reset episodes and the eight fixed policies. Give each panel equal reference mass. Let $I_r$ abbreviate the preceding score at $\rho=r$ without a deadline. The relevant bills of $111$ in panel order are $(1909,201,2514,2558,350)$.
+
+\begin{prop}[Two ranking statements]\label{prop:rank}
+Policy $111$ is cheapest, allowing ties, at every admissible law exactly when $r\le223/46$. It uniquely maximizes the worst score over \emph{any} set of panel laws containing the uniform law.
+\end{prop}
+\begin{proof}
+For each rival subtract the $111$ row. Let $P$ sum the positive differences and $N$ sum the magnitudes of the negative differences.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\hline
+Rival &000&001&010&011&100&101&110\\\hline
+$P$ &5424&1251&3672&223&3218&1016&1953\\
+$N$ &0&8&0&46&2&4&1\\\hline
+\end{tabular}
+\end{center}
+Theorem~\ref{thm:box} at $q=1$ requires $P-rN\ge0$ for every row. The binding row is $011$, with differences $(-39,39,92,92,-7)$. At weights $(5,1,1,1,5)$ it costs 16,561 against 16,568 before normalization.
+
+For the second claim, every law gives $111$ at least $342/350=171/175$. Every other policy's worst score is bounded above by its uniform score, at most $7532/7709$. The strict gap follows from $171\cdot7709-175\cdot7532=139$.
+\end{proof}
+
+\subsection{Exact score as the range of weights grows}
+The full curve for $111$ is the lower envelope
+\[
+ I_r(111)=\min\left\{1,\
+ \frac{2213r+5496}{2259r+5273},\
+ \frac{1870r+5839}{1909r+5623},\
+ \frac{342r+8433}{350r+7182}\right\}.
+\]
+For $r\le12$ only $011$ can beat $111$, by the table. For $r\ge12$ the first fraction decreases from $32052/32381<199/201$. Every rival except $011$ and $001$ costs at least $199/201$ of the $111$ bill in every column. For a minimizing ratio below one, raise the weights of columns whose cost ratio is below the minimizing value and leave the others low. For $011$ the only candidates, in increasing order, are Peano and Algebra. For $001$ only Algebra qualifies. This yields the three fractions in display order.
+
+Cross-multiplication gives the successive changes at $223/46$, $16423/41$ and the positive root of $1622r^2-2547673r-5483061=0$, about $1572.85$. The first two fractions coincide at $49/50$ at the second change. The third stays above the first through $r=401$ since their cross-product difference (first minus third) is convex and negative at both ends of $[1,401]$.
+
+\annot{At the unrestricted endpoint the runner-up is $011$ at $199/240$. Adding the selected Matched workload as a sixth type lowers the $111$ floor to $36/38$. Neither comparison identifies a general learning mechanism.}
+
+\clearpage
+\section{Changing the reuse horizon and measuring contributions}\label{sec:reuse}
+
+\subsection{One installation or many}
+Keep the marginal law of every Peano question uniform on the original 90 products. Install once, then solve $m$ questions. Each policy's library stays fixed during testing, and temporary lemmas expire after one question. Linearity of expectation therefore gives $J_a(m)=B_a+m\bar c_a$ without independence.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\hline
+Policy &000&001&010&011&100&101&110&111\\\hline
+Setup $B_a$ &0&6&1&7&4&9&5&10\\
+Mean per question $\bar c_a$ &46&32.6&22.5&20.7&36.2&32.4&21.3&21.1\\\hline
+\end{tabular}
+\end{center}
+For $m=1,2,3$ the cheapest policy is $010$ at $1+22.5m$. For all integer $m\ge4$ it is $011$ at $7+20.7m$. Direct comparison proves the first three cases. At four the latter already wins and has the smallest slope. Six extra steps of setup buy a saving of 1.8 per use.
+
+Across the same 90 products, paying setup every time gives $111$ a pooled score of $2115/2799=75.56\%$. Paying once gives $1870/1909=97.96\%$. Returning to fresh setup and permitting arbitrary weights on single questions yields a floor of $7/22=31.82\%$, attained at $1\times2$. The first comparison changes lifetime. The last compares different laws at unit lifetime.
+
+\panel{The five-panel experiment measures a portfolio with public control templates. Policy $111$ pays $(39,2,1,1,8)$ more than each panel winner. The Peano difference includes three setup steps and 36 online steps. The series solver skips synthesis when it already has the formula. The score describes the implemented choices and their costs. Identifying a mechanism of integration would require further interventions.}
+
+\subsection{Allocation and removal}
+For this calculation use the forced net savings $v(S)=J_{000}-J_S$ pooled over the original five panels. Shapley credit \cite{shapley} averages each marginal across all six orders. Removal measures the increase in cost when disabling one flag in $111$.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Steps & Knowledge & Reasoning & Learning\\\hline
+Mean marginal & $6721/6$ & $7858/6$ & $17965/6$\\
+Loss on removal &177&1012&1952\\\hline
+\end{tabular}
+\end{center}
+Define $d_S=v(S)-\sum_{T\subsetneq S}d_T$. The pair contrasts $d_{KR},d_{KL},d_{RL}$ are $-488,-1977,-686$, and $d_{KRL}=434$. The sum of removal losses counts $d_S$ once for each member of $S$. Consequently
+\[
+ 5424-3141=-\sum_{|S|\ge2}(|S|-1)d_S=3151-2(434)=2283.
+\]
+This difference aggregates interactions of both signs. It gives no direct count of redundant computation. Section~14 separately reports ordered gross savings before setup.
+
+\clearpage
+\section{Success under a deadline}\label{sec:deadline}
+
+Let $T_a$ measure cost through first verified completion of the entire episode, including setup, learning and permitted retries. Put $T_a=\infty$ on failure. With integer costs and a positive integer deadline $H$, define
+\[
+ F_a(s)=\Pr(T_a\le s),\qquad
+ j_H(a)=\E\min(T_a,H)=\sum_{s=0}^{H-1}(1-F_a(s)),\qquad
+ j_H=\inf_a j_H(a).
+\]
+The identity counts the steps before success on each run. For example, with successful runs costing 10 and $H=100$, success probabilities of $0.99$ and $0.50$ yield bills 10.9 and 55. Capping the mean would erase the difference. When runtime is the only price and timeout the only failure, this is PAR1 \cite{lindauer}. PAR10 instead prices timeout at ten times the cutoff. Runtime distributions have long been used to study randomized search \cite{hoos}.
+
+Report $F_a(H)$ with the relative cost score. A solver completing exactly at $H$ and one that always fails both pay $H$. If all competitors miss the deadline, every relative score equals one. The success probabilities expose this degeneracy. This protocol gives graded credit for reliability and speed under binary verification. Partial answer quality requires an additional utility rule.
+
+\subsection{When does truncation preserve the optimum?}
+Fix the law and allow unsuccessful programs to compete at the deadline. Write $j$ for the infimum under the original all-correct contract, with $0<j<\infty$. Keep the same candidate programs at each deadline.
+
+\begin{theorem}[Sharp finite threshold]\label{thm:cap}
+Suppose the programs are deterministic on finitely many worlds of positive mass, the least mass is $p$, and every success costs at least $c\ge0$. Then
+\[
+                  H\ge c+\frac{j-c}{p}\quad\Longrightarrow\quad j_H=j .
+\]
+\end{theorem}
+\begin{proof}
+Every program reaching or exceeding the cap on any world pays at least $c+p(H-c)$ in expectation. Otherwise it completes everywhere before the cap and pays at least $j$. This gives $j_H\ge j$. Truncating all-correct programs approaching $j$ gives $j_H\le j$. At equality a failing program can tie for the minimum.
+\end{proof}
+
+For sharpness, take a program costing $j$ everywhere and one failing on a world of mass $p$ and costing $c$ elsewhere. With this two-program menu the failing program pays $c+p(H-c)<j$ for $c\le H<c+(j-c)/p$. Integral budgets round the sufficient bound up. A known feasible cost can replace $j$ conservatively.
+
+\annot{This is a worst-case threshold from three numbers. For a specific menu, a lower bound on the probability of any nonempty cap event can replace $p$. Arbitrary randomization may destroy the minimum-mass bound even with a single input.}
+
+\clearpage
+\section{Which infinite families admit recovery?}\label{sec:limit}
+
+The limit for a fixed program and the limit after optimizing over programs have different quantifiers. For this section assume every program violating the hard success requirement has positive failure probability. Then $\E\min(T_a,H)$ increases to its hard bill by monotone convergence. A failure confined to a null world would be invisible to this expectation.
+
+\subsection{A counterexample with arbitrarily cheap exceptions}
+Give world $k\ge1$ probability $2^{-k}$. Offer a perfect program costing 2 everywhere and, for every $k$, a program $P_k$ costing 1 except for failure on world $k$. For every $H\ge1$,
+\[
+        j_H(P_k)=1+2^{-k}(H-1),\qquad
+        \lim_{H\to\infty}j_H=1<2=j .
+\]
+At each fixed horizon the infimum approaches 1 as the exceptional world becomes rarer. Each fixed $P_k$ has infinite hard cost. This menu permits infinitely many distinct cheap programs. In particular the example does not charge a growing price for specifying $k$.
+
+\begin{theorem}[Recovery from finite setup sublevels]\label{thm:limit}
+Let $0<j<\infty$. Each program pays a deterministic setup cost $B_a$ with $T_a\ge B_a$. If every failing program has positive failure probability and
+\[
+                   \forall b<j,\qquad |\{a:B_a\le b\}|<\infty ,
+\]
+then $j_H\uparrow j$. The spaces of worlds and programs may both be infinite.
+\end{theorem}
+\begin{proof}
+Fix $b<j$. For $H>b$, a program with $B_a>b$ pays at least $\min(B_a,H)>b$. Each remaining program eventually has capped cost above $b$ by its individual convergence. There are finitely many such programs. Choose the maximum of their thresholds, or zero for an empty set. For all sufficiently large $H$, every bill exceeds $b$, so its infimum is at least $b$. Always $j_H\le j$ by truncation and $j_H$ is nondecreasing. Let $b$ increase to $j$.
+\end{proof}
+
+A finite alphabet and a uniform positive cost per symbol of the entire private program and initial state suffice. This is an extra restriction on the machine. Counting one instruction with an unrestricted free literal can violate it. The proof also works with a deterministic lower bound on random setup if that bound has finite sublevels.
+
+\panel{\textbf{Convergence can remain strict.} A single successful program with $T(k)=k$ on the same geometric law has $j=2$ and $j_H=2-2^{1-H}$ for every positive integer $H$. No finite deadline recovers $j$.}
+
+These are fixed-law results. For a fixed finite menu whose conditional means are all finite, conditional capped costs converge uniformly across finitely many panels. With positive limiting denominators this also yields uniform convergence of the ratios over mixtures. Extending that interchange to unrestricted menus requires separate control of the laws and competitors.
+
+\clearpage
+\section{Can every pair of outputs miss a cost gap?}\label{sec:pair}
+Theorem~\ref{thm:profile} allows the test to ask for a whole library. What if we can test any pair of sites, at any budget, but never all three together? The next experiment fixes the number of available copies. It uses the savings definition of Section~4 with a different rule for access.
+
+\subsection{What the experiment charges}
+Place three sites at the vertices of a unit equilateral triangle. Work over a field. A wire of width $w\ge1$ supplies $\sum_{i=1}^w e_i\otimes e_i$ to two sites. A plan takes the tensor product of the supplied resource and the new wires. Each site may apply any linear map jointly to its local factors at no charge. We require the exact output tensor. The product $b$ of the new widths costs $\lceil\log_2 b\rceil$ bits. With no wires, $b=1$.
+
+A two-site test requests any finite matrix at a chosen pair and contracts the third site to a scalar. A three-site test requests a finite array. For a target $T$ write $H(T\mid P)$ for the least bill with supply $P$, and $G_P(T)=H(T\mid 1)-H(T\mid P)$ for the saving over a scalar start. Each test starts afresh. Keeping a description of $P$ does not generate another independent copy.
+
+Use the pair from \cite[Section 1.2, after Corollary 1.2]{atg}, with $e_0$ distinguished and $e_{ijk}=e_i\otimes e_j\otimes e_k$. For $d\ge2$ put
+\[
+ D_d=\sum_{i=0}^{d-1}e_{iii},\qquad
+ U_d=\sum_{i=1}^{d-1}(e_{0ii}+e_{i0i}+e_{ii0}).
+\]
+For $d\ge3$, $U_d$ is the little Coppersmith--Winograd tensor. Its local dimension is $d$. The Lean function \unit{sparse} takes $d-1$ as its width argument.
+
+\begin{theorem}[Equal pair tests, unbounded joint gap]\label{thm:pair}
+Fix an integer $k\ge0$ and put $d=2^{8+2k}$. For every $n\ge1$, let $K=D_d^{\otimes n}$ and $L=U_d^{\otimes n}$. At every capacity budget the two supplies realize exactly the same two-site outputs. Yet for $T=D_{(d/2)^n}$,
+\[
+ H(T\mid K)=0,\qquad G_K(T)-G_L(T)=H(T\mid L)>kn .
+\]
+Replacing $L$ by $U_d^{\otimes 2n}$ reduces the bill for this same $T$ to zero.
+\end{theorem}
+
+\textbf{Proof for two sites.} At capacity $b\ge1$ any feasible matrix factors through dimension at most $bd^n$. Indeed, cut off the first output. Its original dimension is $d^n$ and only incident wires increase it. For the converse, contract the unused site of $D_d$ against the all-ones row. For $U_d$ take the row $e_0^*+e_1^*$. The first contraction yields the identity. The second yields
+\[
+ \begin{pmatrix}0&1\\1&1\end{pmatrix}\oplus I_{d-2}.
+\]
+The block has determinant $-1$, so a local inverse works even modulo two. Taking $n$ copies and adding a direct width-$b$ wire gives the identity of size $bd^n$. Its local images realize every such factorization. Thus every finite matrix has the same attained minimum and saving under the two supplies. We prove the joint claims next.
+
+\panel{\textbf{Example.} Set $k=4$. Each supply has local dimension $2^{16}$ per copy. For a shared label of $15n$ bits, $K$ pays zero and $L$ pays at least $4n+1$ whole bits. No two-site matrix test distinguishes their costs.}
+
+\clearpage
+\section{The cost of a third output}\label{sec:third}
+\subsection{Exact outputs and the copy count}
+\begin{proof}
+Write $r=(d/2)^n$. Selecting $r$ labels of $K$ gives $D_r$. Starting from a scalar, two width-$r$ wires meeting at a site also suffice. The meeting site keeps equal incoming labels. We can recover a scalar from $L$ by selecting a nonzero entry, so both optima are finite.
+
+A slice is a product of a function of one index and a function of the other two. A diagonal with $r$ nonzero entries requires at least $r$ slices, even with mixed directions. To see this, pick a nonzero slice and call its single factor $f(x)$. Choose $i$ with $f(i)\ne0$. Replace row $x$ by $f(i)$ times row $x$ minus $f(x)$ times row $i$, then delete $i$ in all three indices. The chosen slice vanishes. Each remaining slice is still a slice or zero. The diagonal retains $r-1$ nonzero entries, proving the claim by induction.
+
+Expand $L$ into $3^n$ terms. Each term supplies $n$ wires of width $d-1$. Including purchases of capacity $b$, the product of the three local dimensions is $[b(d-1)^n]^2$, since each wire has two ends. Slice each term along its smallest dimension. Local maps preserve these upper bounds. A successful plan therefore satisfies
+\[
+ r^3\le 3^{3n}b^2(d-1)^{2n},\qquad d^n\le 216^n b^2.
+\]
+Since $d>216\cdot 2^{2k}$, the bill exceeds $kn$ bits. For the last claim restrict one $U_d$ to a width-$(d-1)$ wire on the first pair and a second copy to such a wire on the second pair. Keep equal labels at their common site. Repeating this construction $n$ times supplies $(d-1)^n\ge r$ labels for free. This completes Theorem~\ref{thm:pair}.
+\end{proof}
+
+\subsection{Allowing simultaneous errors}
+Fix even $d\ge 2$ and use $L=U_d^{\otimes n}$ as above. Over the complex numbers allow $Z_n$ to be a sum of $M_n=2^{o(n)}$ local images, each using $L$ and additional capacity at most $b_n$. Identify $D_r$ with $D_{d/2}^{\otimes n}$. Suppose
+\[
+ D_r=Z_n+G_n+E_n,\quad Z_n\in 2^{-a_n}\mathbb Z,\quad G_n\in 2^{q_n}\mathbb Z
+ \quad\text{entrywise},
+\]
+where $a_n\ge0$, $q_n\ge1$ are integers, $a_n/q_n\to0$ and $\|E_n\|_F/\|D_r\|_F\to0$. By the first assertion of \cite[Corollary 1.2]{atg}, the planar spectral value satisfies $\mathcal P(Z_n)\ge\tfrac32\log_2 r-o(n)$. Expanding gives $M_n3^n$ terms, exponentially many, so we use the direct-sum estimate in the proof of that corollary to obtain
+\[
+ \mathcal P(Z_n)\le\log_2[b_n(d-1)^n]+\tfrac32\log_2(M_n3^n).
+\]
+Thus $\log_2 b_n\ge n(\tfrac12\log_2 d-\tfrac32\log_2 6)-o(n)$. The factor $3^n$ accounts for the three choices of wire in every copy of $U_d$.
+
+\annot{\textbf{Proof boundary.} In integer form, a certificate for $Z_n$ says every sum of $\ell$ local images of wire products of capacity at most $w$ satisfies $r^3\le\ell^3 w^2 F$. The Lean theorem \unit{transfer} substitutes $\ell=M_n3^n$ and $w=b_n(d-1)^n$, obtaining $d^n\le216^n b_n^2 M_n^3F$. Slice elimination proves $F=1$ for exact diagonals. The analytic input for $F=2^{o(n)}$ under both errors comes from \cite{atg}.}
+
+\clearpage
+\section{Relation to existing work and open questions}
+\subsection{From geometry to computation}
+Arithmetic tensor geometry \cite{atg} gives the pair in Section~\ref{sec:pair} and compares its cut ranks and spectral values. We compare the full sets of outputs at each budget, give an exact finite separation by slice elimination and construct a two-copy conversion. The extension to simultaneous errors uses the planar spectral bound. The distinction between supplying an object and allowing repeated calls matters here. Section~3 allows a stored judgment to be cited repeatedly. A new independent tensor factor changes the resources in Section~\ref{sec:pair}.
+
+The comparison of proof systems by simulation has a classical formulation in proof complexity \cite{cook}. Here the basic quantities are exact occurrence costs and the marginal effect of a reusable library in a fixed presentation. The decision-tree model \cite{query} supplies a setting where query cost is cleanly separated from computation. Proposition~\ref{prop:bell} is a dynamic programming recursion \cite{bellman}. The length-frontier example isolates the information lost when each of two maxima is taken separately.
+
+\subsection{From information to a usable policy}
+The comparison of experiments by decision value \cite{blackwell} motivates the treatment of a history as evidence for a future choice. Theorem~\ref{thm:lossless} fixes one loss function and one population of histories. Losslessness for this decision problem can be strictly weaker than preserving a full statistical model. The difference is important when memory is scarce.
+
+Formal evaluations of intelligence include reward across environments \cite{legg} and efficiency in acquiring skills given experience and priors \cite{chollet}. Leike and Hutter \cite{leike} show how a choice of universal prior can affect relative performance. We make the reference masses explicit and vary them over a declared range. Our score uses a cost benchmark that depends on the law. The interaction contrast is a coefficient in the standard set-function expansion \cite{mobius}. The optimization envelope adds a separate identification problem.
+
+\subsection{Scope of the proposed measure}
+Three unresolved questions constrain further generalization.
+
+\textbf{Choice of primitives.} The setup-to-online price ratio can rise to $5697/273=1899/91$ before $111$ loses its first place at equal panel weights. At equality $000$ ties it. Allowing recompilation could change that margin. A change of representation can lower the cost of computing a query without changing the sequence of surviving worlds or the length of the delivered proof. A claim that pruning and proof shortening exhaust all gains needs an independent definition of each mechanism.
+
+\textbf{Learning and reasoning.} An updater can be represented as a program that constructs another program. A finite execution of such a system can still be unfolded into paid events. This fact alone supplies no canonical boundary between reasoning and learning. The horizon, retention rule and available interventions determine that boundary.
+
+\textbf{Generalization.} The finite comparisons use designed strategies and known task generators. Independent task generators, varied prices, noisy feedback and transfer to held-out families would test the stability of the distinctions. A universal, irreducible three-part account of intelligence remains open.
+
+\clearpage
+\section{Verification and reproducibility}\label{sec:scope}
+The repository pins Lean 4.19.0 and uses its standard distribution without Mathlib. The aggregate entry point imports 19 modules. The audit traverses theorem declarations, including generated auxiliaries, and allows only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} among their transitive axioms. Assumptions on an abstract cost model remain hypotheses. The proof index lists individual declarations and their hypotheses.
+
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{.21\linewidth}p{.74\linewidth}@{}}
+\hline
+Sections & Lean modules and coverage\\\hline
+2--4 & \unit{BitVolume}, \unit{ProofDag}, \unit{ProofTransport}, \unit{KnowledgeCut}, \unit{KnowledgeValue}, \unit{KnowledgeSelection}. Calibration, sequential and graph costs, transport and selection.\\
+5--6 & \unit{ProofBenchmarks} checks the three tables. \unit{PAMetric}, \unit{PAInduction} and \unit{ConjunctionCost} give supporting results for related calculi.\\
+7--9 & \raggedright\unit{DiscoveryBound}, \unit{ProofBenchmarks}, \unit{VerifiableTasks}. Query bounds, budgets, regret, paid selection and program cuts.\tabularnewline
+10--15 & \raggedright\unit{DiscoveryEvidence}, \unit{TransferLearning}, \unit{MechanismAudit}. Decision keys, calibration, envelope identification and the equal-cost probes.\tabularnewline
+2, 16--18 & \raggedright\unit{Robustness}, \unit{CredalAudit}. Invariance, integer threshold tests, the five-panel guarantee, policy switch and signed effects.\tabularnewline
+19--20 & \raggedright\unit{Robustness}, \unit{Deadline}. Survival identity, discrete threshold and sharpness, and the uniform cutoff over finite setup sublevels.\tabularnewline
+21--22 & \raggedright\unit{ATGSeparation}. Pair feasibility, finite joint gap, doubled supply and transfer from a wire certificate.\tabularnewline\hline
+\end{tabular}
+\end{center}
+Several mathematical statements in the text use ordinary real-valued costs. The corresponding Lean results often use natural counts, signed differences, finite mass lists or abstract ordered scales. The finite checker for learning verifies a supplied updater and budget. It supplies no general procedure for synthesizing an optimal one. Python independently generates the intervention tables, including the enumeration of tied workloads. The simulator and its correspondence to the chosen prices are outside the Lean proof boundary.
+
+The score tests use integer weights. Python checks the rational coefficients, signs and representative corners. Section~\ref{sec:limit} supplies individual convergence for the Lean cutoff argument. Section~\ref{sec:third} invokes the analytic two-error bound externally. The exact tensor proof is independent of that bound.
+
+\textbf{Reproduction.} From the repository root, run \texttt{python3 scripts/check.py} with Python 3.10 or later and Lean on the path. Add \texttt{--extended} for the supporting experiments. The check regenerates the table, compares it with the archived CSV and checks the pooled costs and individual bills of Section~15. The same command checks the Peano coefficients against the formal grid, then runs \unit{experiments/robustness.py}.
+
+\subsection{Reading the results}
+The five panels share one configuration and use separate setup bills. The reuse calculation holds the training example fixed. The mixture calculation holds the per-panel traces fixed. The deadline theorems fix the law. Combining these experiments with a new reset rule, feedback policy or machine requires recomputing the affected bills.
+
+\panel{\textbf{Version 0.12.} Sections 1--20 keep their numbering. Sections 21--22 add the tensor experiment. The repository preserves both earlier papers and the original 48 rows.}
+
+\clearpage
+\begingroup
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}\raggedright
+\setlength{\itemsep}{6pt}\setlength{\parskip}{0pt}
+\bibitem{atg} OpenAI. \emph{Arithmetic tensor geometry}. December 11, 2026 edition, Section 1.2, Theorem 1.1 and Corollary 1.2. \texttt{github.com/openai/math/tree/main/}\allowbreak\texttt{preprints/}\allowbreak\texttt{Arithmetic-tensor-geometry-December-11-2026}.
+\bibitem{cook} S. A. Cook and R. A. Reckhow. The relative efficiency of propositional proof systems. \emph{Journal of Symbolic Logic} 44(1), 36--50, 1979.
+\bibitem{query} H. Buhrman and R. de Wolf. Complexity measures and decision tree complexity: a survey. \emph{Theoretical Computer Science} 288(1), 21--78, 2002.
+\bibitem{bellman} R. Bellman. The theory of dynamic programming. \emph{Bulletin of the American Mathematical Society} 60, 503--515, 1954.
+\bibitem{blackwell} D. Blackwell. Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics} 24(2), 265--272, 1953.
+\bibitem{legg} S. Legg and M. Hutter. Universal intelligence: A definition of machine intelligence. \texttt{arXiv:0712.3329}, 2007.
+\bibitem{chollet} F. Chollet. On the measure of intelligence. \texttt{arXiv:1911.01547}, 2019.
+\bibitem{mobius} M. Grabisch, J.-L. Marichal and M. Roubens. Equivalent representations of set functions. \emph{Mathematics of Operations Research} 25(2), 157--178, 2000.
+\bibitem{gilboa} I. Gilboa and D. Schmeidler. Maxmin expected utility with non-unique prior. \emph{Journal of Mathematical Economics} 18(2), 141--153, 1989. DOI 10.1016/0304-4068(89)90018-9.
+\bibitem{leike} J. Leike and M. Hutter. Bad universal priors and notions of optimality. \emph{Proceedings of Machine Learning Research} 40, 1244--1259, 2015.
+\bibitem{shapley} L. S. Shapley. A value for $n$-person games. In H. W. Kuhn and A. W. Tucker (eds.), \emph{Contributions to the Theory of Games II}, chapter 17. Princeton University Press, 1953. DOI 10.1515/9781400881970-018.
+\bibitem{lindauer} M. Lindauer. \emph{Algorithm Selection, Scheduling and Configuration of Boolean Constraint Solvers}. Doctoral dissertation, University of Potsdam, 2015, Section 1.1.1.
+\bibitem{hoos} H. H. Hoos and T. St\"utzle. Developing new concepts to characterise empirical phenomena. \emph{Workshop on Empirical AI, IJCAI-99}, 1999.
+\end{thebibliography}
+\endgroup
+\end{document}

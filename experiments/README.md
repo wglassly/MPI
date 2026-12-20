@@ -1,6 +1,6 @@
 # Reproducing the numerical results
 
-[Manuscript](../paper/mpi-v0.11.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
+[Manuscript](../paper/mpi-v0.12.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
 
 Use Python 3.10 or later with assertions enabled. Run commands from the repository root. No external data, network access or third-party Python packages are needed. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 

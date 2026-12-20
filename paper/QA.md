@@ -1,8 +1,8 @@
-# MPI v0.11 · Questions about the definition
+# MPI v0.12 · Questions about the definition
 
 **haodi li and GPT** · Technical supplement · 21 December 2026
 
-[Revised paper](mpi-v0.11.pdf) · [Source](mpi-v0.11.tex) · [Fixed v0.1 snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) · [Proof index](../proofs/README.md) · [Experimental data](../results/krl.csv)
+[Revised paper](mpi-v0.12.pdf) · [Source](mpi-v0.12.tex) · [Fixed v0.1 snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) · [Proof index](../proofs/README.md) · [Experimental data](../results/krl.csv)
 
 **What does the score establish?** It tells us how close a program comes to the least expensive way of solving a specified family of tasks. A claim about intelligence across environments needs an account of which environments, resources and programs the comparison covers.
 
@@ -229,7 +229,25 @@ For $H>b$ only programs with $B_a\le b$ can stay at or below $b$. Each of these 
 
 There may be no finite horizon attaining the limit. In the same geometric environment, one always-correct policy with runtime $k$ has mean 2 and capped mean $2-2^{1-H}$ at every positive integer $H$. Failing only on a null world would also escape an expectation-based test. The recovery theorem concerns a fixed law.
 
-### Reproduction and proof boundary
+## 9. Can every pair of outputs miss a cost gap?
+
+**Yes.** Give three sites a fixed supply of a tensor and charge only for additional pairwise wires. A test can ask for any finite matrix at any two sites. Theorem 21.1 gives two supplies with identical answers to every such feasibility test at every budget. A single three-site request separates their optimal bills by an arbitrarily large amount per copy.
+
+Take $d=2^{16}$. The first supply is $n$ copies of the diagonal $D_d$. The second is $n$ copies of the little Coppersmith–Winograd tensor $U_d$ in [§21](mpi-v0.12.pdf#page=21). Each run begins with its own supply. Local linear maps are free. If the new wires have widths $w_i$, the whole-bit cost is $\lceil\log_2\prod_i w_i\rceil$.
+
+| Test | Diagonal supply | Sparse supply |
+| --- | --- | --- |
+| Any two-site matrix at capacity $b\ge 1$ over a field | Feasible exactly up to rank $bd^n$ | Same criterion, including routes through the unused site |
+| One label of $15n$ bits shared by all three sites | 0 new bits | At least $4n+1$ new bits |
+| Same label after doubling the number of supplied copies | 0 new bits | 0 new bits |
+
+**Why do all pair tests tie?** Contracting the third site of either supply can produce the same identity matrix up to an invertible local map. A single direct wire then realizes every allowed factorization. Equal ranks across cuts alone would not establish this.
+
+**Why does doubling work?** One sparse copy supplies a wire between sites A and B. A second supplies a wire between B and C. Site B keeps equal labels, leaving enough shared labels for the target. This construction concerns independent tensor factors. Section 3 allows repeated citations of a stored proof. Transferring the gap to a reusable library would require a rule specifying what each call supplies.
+
+**Where does arithmetic tensor geometry enter?** [Arithmetic tensor geometry, §1.2](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026) supplies the example. Lean proves the exact separation by eliminating slices. For simultaneous norm and divisibility errors, §22 uses the spectral estimate of Corollary 1.2. Lean verifies the transfer from a wire bound, while the analytic estimate is external.
+
+## Reproduction and proof boundary
 
 Run `python3 scripts/check.py` from the repository root. It regenerates the CSV, checks the arithmetic and passes the numerical inputs to Lean. Run `python3 experiments/robustness.py` for the curve and reuse checks alone.
 
@@ -239,5 +257,6 @@ Run `python3 scripts/check.py` from the repository root. It regenerates the CSV,
 | 2–6 | [CredalAudit](../proofs/MPI/CredalAudit.lean) · column_scale, score_test, split_panel, uniform_maximin, peano_crossing, signed_contrasts |
 | 6–7 | [Robustness](../proofs/MPI/Robustness.lean) · pooled_credit, deadline_identity |
 | 7–8 | [Deadline](../proofs/MPI/Deadline.lean) · recover_at_boundary, sharp, finite_setup_limit |
+| 9 | [ATGSeparation](../proofs/MPI/ATGSeparation.lean) · finite_tests, unbounded, transfer, supply_control |
 
-Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](mpi-v0.11.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.
+Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](mpi-v0.12.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.
