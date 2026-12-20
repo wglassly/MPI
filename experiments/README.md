@@ -2,7 +2,31 @@
 
 [Manuscript](../paper/mpi-v0.3.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
 
-Use Python 3.10 or later with assertions enabled. Run commands from the repository root. No external data, network access or third-party Python packages are needed. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
+Use Python 3.10 or later with assertions enabled. Run commands from the repository root. The v0.3 checks need no external data, network access or third-party Python packages. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
+
+## Grammar research notes
+
+These checks are separate from the v0.3 release audit. They run locally on generated data. The only optional packages are NumPy for neural training and Node.js for the two-law calculation. Keep Python assertions enabled.
+
+| Command from the repository root | Scope |
+| --- | --- |
+| `python3 experiments/mpi_grammar.py` | [Note 01](../paper/MPI-Grammar.tex). Nine small decision trees, deterministic frequency sums and streaming checks on permutations of three objects. |
+| `python3 experiments/paid_grammar.py` | [Note 02](../paper/MPI-Compute.tex). Short-word enumeration, threshold sets, gate and memory bounds, and output recomputation. |
+| `python3 experiments/paid_grammar.py --out paid-run.csv` | Execute 18 configurations on 12 streams each. Compare numerically with [paid_grammar.csv](../results/paid_grammar.csv). |
+| `python3 experiments/neural_exchange.py --out neural-run.csv` | Fit small ReLU networks from a common initialization. Reproduce the rounded [neural table](../results/neural_exchange.csv) from a more detailed ledger. The reported run used NumPy 2.3.5. |
+| `node experiments/pilot_threshold.js > pilot-run.csv` | [Note 03](../paper/MPI-Unknown-Grammar.md). Evaluate the Bayes risk at 18 horizon and pilot-count combinations. Compare numerically with [pilot_threshold.csv](../results/pilot_threshold.csv). |
+
+For typeset copies of the first two notes, compile `MPI-Grammar.tex` and `MPI-Compute.tex` in `paper/` with a full XeLaTeX distribution. Only the source is included for these supplements. The third note is readable directly on GitHub.
+
+### How to read the results
+
+**Arithmetic.** The letter probabilities are 1/4, 1/9 and 1/36. The remaining probability 11/18 stops a word. The two sides share a law but have different data. The column `early` reports unweighted preparation gates. The policy expectation is `weighted = price * early + online`. Compare `obs_gate` to `weighted` and `obs_ram` to `ram_ub`. The lower bounds apply to population optima. A sample average can be outside the interval. The file records population predictions and a separate recount from requested sets on the same seeded streams. The recount groups words by length and letter multiplicities. The Python implementation instead groups probability exponents and checks each executed ledger against the distinct keys. Allow two units in the sixth decimal place for rounding.
+
+**Neural.** Every key has a separate 5–8–1 ReLU network. A support set contains 16 rows, or 96 for words longer than three letters in the length condition. A calibration batch of 512 fits per size is disjoint from the 12 evaluation seeds. The four schedules within each condition must give exactly the same predictions on all requested pairs. FLOPs count the executed training steps, the held-out forward pass and one sum per materialized pair. Cache traffic, setup, comparisons and validation are outside this meter. This tests moving the same work between phases. It leaves the learning rule fixed.
+
+The checked-in neural CSV transcribes the rounded table from Note 02. The reproduction script reports raw FLOPs, split into training and scoring. Divide `pred_online` and the sum of `online_fit` and `online_score` by a million to compare with the table. The exchange rate divides mean online work saved from the price-one baseline by mean unweighted early work. A zero denominator leaves the rate blank. The paired standard error divides the sample standard deviation of savings minus estimated rate times early work by the square root of the seed count and by mean early work. It conditions on calibration. Differences in floating-point libraries can affect stopping near a threshold.
+
+**Unknown source.** Two laws share the conditional distribution of letters. The number of continuations in the pilot sample determines their likelihood ratio. The executable compares the binomial shortcut with direct small sums. The table gives the mean excess bill under an equal prior, including a column with pilot fees. It evaluates a fixed pilot count rather than an optimal stopping rule.
 
 ## Primary checks
 

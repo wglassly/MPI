@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb,xcolor,geometry}
+\geometry{left=24mm,right=24mm,top=24mm,bottom=25mm,headheight=15pt,headsep=13pt,footskip=28pt}
+\definecolor{navy}{RGB}{21,43,68}
+\definecolor{sea}{RGB}{0,103,105}
+\definecolor{muted}{RGB}{75,92,109}
+\definecolor{wash}{RGB}{234,243,243}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 0.5pt minus 0.4pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+% Fallback for reduced offline XeTeX bundles on macOS.
+\ifdefined\XeTeXversion
+\IfFileExists{lmroman10-italic.otf}{}{%
+\DeclareFontFamily{TU}{mpirm}{}
+\DeclareFontShape{TU}{mpirm}{m}{n}{<-> "[lmroman10-regular]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{b}{n}{<-> "[lmroman10-bold]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{bx}{n}{<->ssub*mpirm/b/n}{}
+\DeclareFontShape{TU}{mpirm}{m}{it}{<-> "[Times New Roman Italic.ttf]:mapping=tex-text;"}{}
+\DeclareFontFamily{TU}{mpiss}{}
+\DeclareFontShape{TU}{mpiss}{m}{n}{<-> "[Arial.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{b}{n}{<-> "[Arial Bold.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{bx}{n}{<->ssub*mpiss/b/n}{}
+\DeclareFontFamily{TU}{mpitt}{}
+\DeclareFontShape{TU}{mpitt}{m}{n}{<-> "[Courier New.ttf]"}{}
+\renewcommand{\rmdefault}{mpirm}
+\renewcommand{\sfdefault}{mpiss}
+\renewcommand{\ttdefault}{mpitt}
+}
+\fi
+\makeatletter
+\def\ps@mpi{\def\@oddhead{\sffamily\small\color{muted}%
+{\bfseries\color{sea}MPI}\quad Measuring Problem-Solving Intelligence\hfil
+Research note\quad /\quad 01}%
+\def\@oddfoot{\sffamily\small\color{muted}Composition and reuse\hfil
+21 December 2026\enspace $\cdot$\enspace {\color{navy}\bfseries\thepage}}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\def\ps@cover{\ps@mpi\def\@oddhead{}\def\@evenhead{}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1.8ex}{.9ex}{\sffamily\Large\bfseries\color{navy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.3ex}{.5ex}{\sffamily\large\bfseries\color{sea}}}
+\makeatother
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\pagestyle{mpi}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\A}{\mathcal A}
+\newcommand{\I}{\mathcal I}
+\newcommand{\R}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\bb}{\mathbb I}
+\newcommand{\lead}[1]{\par{\bfseries\color{navy}#1}\enspace}
+\newcommand{\topic}[1]{\par{\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\done}{\hfill{\color{sea}\rule{5pt}{5pt}}}
+\newcommand{\theobox}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}%
+\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\newcommand{\Hq}{H}
+\renewcommand{\baselinestretch}{1.105}
+\begin{document}
+\thispagestyle{cover}
+{\sffamily\bfseries\color{sea}MPI \quad / \quad RESEARCH NOTE \quad 01 \hfill 21 DECEMBER 2026}\par
+\vspace{6mm}
+{\sffamily\bfseries\color{navy}\fontsize{24}{28}\selectfont
+The cost of learning a reusable rule\par}
+\vspace{2mm}
+{\large\color{muted}A coding theorem for compositional queries and a preparation budget\par}
+\vspace{3mm}
+
+A learner receives a stream of tuples of words. It can pay to evaluate an unknown function on any tuple. It must return every requested value exactly. How much can an arbitrary algorithm save by learning parts of the function once?
+
+The answer depends on the highest interaction order $r$ needed to reconstruct the function from its restrictions. Even if one paid answer mixes many such parts, we can bound how much this mixing saves. Independent word generation makes the saving lower order. Correlated inputs can keep it as large as the leading term.
+
+\theobox{\textbf{Main result.} Let $J^*_{m,\lambda}$ be the optimal expected bill under the query contract on page 2. For a fixed nonarithmetic word grammar and a known interaction family, write $L_m=Dm^\alpha(\log m)^{r-1}$. Then
+\[
+ J^*_{m,\lambda}
+   = cm + L_m\int_0^\lambda[-\log(1-u)]^{-\alpha}\,du+o(L_m).
+\]
+The grammar fixes $0<\alpha<1$. Its letter probabilities and the number of highest-order interactions determine $D$. One causal algorithm attains the displayed terms. The converse even permits arbitrary coded answers and advance knowledge of the stream \emph{after} preparation.}
+
+\subsection*{Three consequences}
+\lead{What abstraction buys.} With $d$ slots, an agent required to handle all functions pays on the scale $m^\alpha(\log m)^{d-1}$ beyond delivery. Knowing that the function has order $r<d$ removes $d-r$ powers of $\log m$. Requiring correctness on the larger class can destroy this gain even on a constant function.
+
+\lead{What to prepare.} With budget $z L_m$ early queries, the optimal expected number of later queries saved per additional early query, on the limiting frontier, is
+\[
+                    1-\exp(-z^{-1/\alpha}),\qquad z>0 .
+\]
+A near-optimal preparatory transcript must encode nearly all the frequent interactions, up to $o(L_m)$ symbols in an entropy sense.
+
+\lead{What is priced.} This is a theorem about acquiring information from an unknown function. Local computation and retention are free. Training FLOPs, model accuracy and the cost of finding a useful interaction family require separate evidence.
+\clearpage
+
+\section{Tasks defined by function values}
+Fix $d$ input slots, a finite alphabet, and all finite words $\mathcal W$ including the empty word $\epsilon$. Let $G$ be a finite group of size $q\ge2$. Its product may be noncommutative. Fix an order on subsets of $[d]$ by increasing size, breaking ties lexicographically. For $x\in\mathcal W^d$ let $x^A$ keep the slots in $A$ and set all others to $\epsilon$.
+
+\subsection*{A decomposition one can recover from the task}
+For any function $f:\mathcal W^d\to G$, define one coefficient for each subset $A$ and tuple $u$ of nonempty words in those slots. With $x_A=u$, set
+\[
+ X_{A,u}=\left(\prod_{B\subsetneq A}^{\rm ordered}X_{B,u_B}\right)^{-1} f(x^A).
+\]
+The empty coefficient is $f(\epsilon,\ldots,\epsilon)$. The formula implies
+\[
+ f(x)=\prod_{A\subseteq\{j:x_j\ne\epsilon\}}^{\rm ordered}X_{A,x_A}.
+\]
+Indeed the term indexed by the support of $x$ is last. It cancels the preceding product and leaves the required value. Conversely any assignment of the coefficients defines one function, and the recursion recovers the assignment. This is a bijection.
+
+A public downward-closed family $\HH$ of subsets contains $\varnothing$ and has maximum size $1\le r\le d$. In $\F_{\HH}$ all coefficients outside $\HH$ equal the identity. Every other coefficient varies freely. Write $h_j=\#\{A\in\HH:|A|=j\}$. The anchor and order are part of the experiment. For $d=3,r=2$, one can have a baseline, three one-slot functions and three pair functions, each taking arbitrary values on infinitely many arguments.
+
+\subsection*{The price of an observation}
+Choose $f$ before drawing the requests. A query supplies one value $f(v)$ on a tuple chosen by the learner. The only private information about $f$ comes through these answers. Before seeing the independent request stream the learner may make $B$ queries at unit price $0<\lambda\le1$. Later $Q$ queries cost one each. The learner may query a requested tuple, retain anything, and must answer before the next request. Each delivery costs $c\ge0$. Local work, addresses and storage are free.
+\[
+ J^*_{m,\lambda}=cm+\inf_{\text{exact policies}}\sup_{f\in\F_{\HH}}
+                      \E_{S,R}[\lambda B+Q].
+\]
+$S$ denotes the stream, $R$ independent random coins. Require zero error for every admissible $f$ and stream, with a.s.\ termination. The same bounds apply to the MPI expected bill under independent uniform allowed coefficients. A fixed implementation charge of $O(1)$ does not affect the expansion. We assume known source probabilities and horizon for paid preparation.
+\clearpage
+
+\section{A finite bound against coded policies}
+For an index $i=(A,u)$ with $A\in\HH$, call it active at $x$ when $x_A=u$. The empty index is always active. Let $T=T(S)$ be the union of active indices over the stream. Write $b_t$ for the number appearing for the first time on request $t$. Define
+\[
+ a_i=\Prob(i\in T),\quad
+ F_\lambda=\sum_i\min\{\lambda,a_i\},\qquad
+ \Delta=\E_S\sum_{t=1}^m(b_t-1)_+ .
+\]
+These are properties of requests alone. The sum of the $a_i$ is at most $m|\HH|$. This section permits arbitrary dependence between requests, independently of $f$.
+
+\theobox{\textbf{Theorem 1.} For known activation probabilities,
+\[
+     F_\lambda-\Delta\ \le\ J^*_{m,\lambda}-cm\ \le\ F_\lambda .
+\]
+The upper bound uses only complete function evaluations. The lower bound allows each reply to be any one of $q$ symbols encoding information about $f$, with no extra signalling through timing or message length.}
+
+\lead{Construction.} Prepare the finite set $P=\{i:a_i>\lambda\}$. If an index occurs, every restriction to a subset occurs too. Thus $P$ is closed under restriction. Process it in subset order. For each index, query the complete tuple padded by empty words and use the recursion on page 2. On each request acquire every missing active coefficient in that order, then multiply. The bill beyond delivery has expectation
+$\lambda |P|+\sum_{i\notin P}a_i=F_\lambda$ for every function. No future request is needed. At $\lambda=1$ the policy is independent of the horizon and request law.
+
+\lead{Why combined answers cannot save too much.} Give the allowed coefficients the independent uniform law. Measure entropy in base $q$. For a fixed stream $s$, let $Y$ be the vector of required answers. At each time with $b_t>0$, condition on all old coefficients and all but one new coefficient. The remaining independent uniform group element occurs exactly once. Left and right multiplication are bijections, so the answer is uniform even given the previous answers. Consequently
+\[
+ H(Y\mid S=s)\ge\#\{t:b_t>0\},\qquad
+ H(X_{T(s)}\mid Y,S=s)\le |T(s)|-\#\{t:b_t>0\}.
+\]
+The latter difference is exactly the excess counted by $\Delta$ on this stream. It bounds the information lost when the requested products conceal their factors. No premise requires a solver to recover those factors.
+
+\lead{Example.} For an unknown baseline and two one-slot functions, the first request with both words nonempty can involve three fresh coefficients. A single group product carries at most one symbol, leaving an excess of two. When a later request changes only the first word to a new one, its single fresh coefficient is exposed by the answer and the old information. The excess is then zero.
+\clearpage
+
+\section{The converse and the source law}
+\lead{Finishing the converse.} Write $W$ for preparatory replies and $V$ for later replies. Given the coins and the public inputs, an adaptive decision tree has prefix-free terminal transcripts. Hence
+\[
+ b:=\E B\ge H(W\mid R),\qquad \E Q\ge H(V\mid W,S,R)\ge H(Y\mid W,S,R).
+\]
+This remains true if the whole stream is given to the online phase. For a fixed $s$, apply the chain rule to $X_{T(s)},Y$ and use the residual entropy bound on page 3. Enumerate the indices in any fixed order and put
+$d_i=I(X_i;W\mid X_{<i},R)$. Independence and the chain rule give
+\[
+ 0\le d_i\le1,\qquad \sum_i d_i\le H(W\mid R)\le b,
+ \qquad H(X_{T(s)}\mid W,R)\ge\sum_{i\in T(s)}(1-d_i).
+\]
+The last inequality conditions each term on \emph{all} preceding coordinates. The countable bound follows by finite prefixes. Since $(X,W,R)$ is independent of $S$, averaging yields
+\[
+ \lambda b+\E Q\ \ge\ \sum_i \big[\lambda d_i+a_i(1-d_i)\big]
+          +\lambda\Big(b-\sum_i d_i\Big)-\Delta .
+ \tag{1}
+\]
+Each bracket is at least $\min(\lambda,a_i)$. The average over functions bounds the worst case below, proving Theorem 1.\done
+
+\lead{Budget form, without an exchange price.} Sort $a_{(1)}\ge a_{(2)}\ge\cdots$, putting restrictions first at ties. With at most $K$ expected early queries for every function, the optimal expected online count lies in
+\[
+ \left[\sum_{i>K}a_{(i)}-\Delta,\ \sum_{i>K}a_{(i)}\right]
+ \qquad(K\text{ a nonnegative integer}).
+\]
+Indeed $\sum_i a_i d_i\le\sum_{i\le K}a_{(i)}$ since $0\le d_i\le1$ and $\sum_i d_i\le K$. Preparing the first $K$ indices of positive mass, or all if fewer, attains the upper endpoint.
+
+\subsection*{A finite grammar with an infinite vocabulary}
+Each slot independently emits a word. At every step stop with probability $s>0$, or append letter $j$ with probability $p_j>0$ and repeat, with $s+\sum_j p_j=1$. There are at least two letters. Requests are independent across time. Write
+\[
+ p(w)=s\prod_{\ell\in w}p_\ell,\quad
+ P_{A,u}=\prod_{j\in A}p(u_j),\quad a_i=1-(1-P_i)^m .
+\]
+Assume no $h>0$ makes all $\log(1/p_j)$ multiples of $h$. Let
+\[
+ \sum_j p_j^\alpha=1,\qquad
+ \mu=\sum_j p_j^\alpha\log(1/p_j),\qquad
+ D=\frac{h_r s^{r\alpha}}{\alpha(r-1)!\,\mu^r}.
+\]
+The root is unique in $(0,1)$ by monotonicity. Use natural logarithms throughout the source calculations. With rational probabilities and rational $\lambda$, enumeration of the preparation set uses exact comparisons and stops after finitely many words, since every extension decreases mass geometrically.
+\clearpage
+
+\section{Counting interactions from the grammar}
+Let $N_j(x)$ count ordered $j$-tuples of nonempty words with product probability at least $x$, without counting the choice of slots. Let $N(x)=\sum_j h_j N_j(x)$ with $N_0(x)=1$ for $0<x\le1$.
+
+\lead{Lemma 2.} For fixed $j\ge1$, as $x\downarrow0$,
+\[
+ N_j(x)\sim\frac{s^{j\alpha}}{\alpha(j-1)!\mu^j}
+        x^{-\alpha}\big(\log(1/x)\big)^{j-1}.
+\]
+\lead{Proof.} Tilt the letters to probabilities $p_i^\alpha$, with positive step lengths $\ell_i=\log(1/p_i)$. For the resulting step law $M$, set
+$\nu=\sum_{n\ge1}M^{*n}$. A particular word of total length $y$ in these units has tilted mass $e^{-\alpha y}$. Hence for $t=\log(s^j/x)$ the count is exactly
+\[
+ N_j(x)=\int_{[0,t]}e^{\alpha y}\nu^{*j}(dy),\quad
+ g_j(t)=e^{-\alpha t}\int_{[0,t]}e^{\alpha y}\nu^{*j}(dy).
+\]
+The nonarithmetic key renewal theorem applied to $e^{-\alpha t}\bb_{t\ge0}$ gives $g_1(t)\to1/(\alpha\mu)$ [2]. Omitting the zero-step mass changes the result by $e^{-\alpha t}$. The elementary renewal theorem gives $\nu([0,t])/t\to1/\mu$. In particular $\nu(t\,dv)/t$ on $[0,1]$ converges weakly to $dv/\mu$.
+
+For $j\ge2$, $g_j(t)=\int_{[0,t]} g_{j-1}(t-y)\nu(dy)$. If $g_{j-1}(t)\sim C t^{j-2}$, divide by $t^{j-1}$ and integrate first on $y/t\le1-\varepsilon$. The asymptotic is uniform there. The omitted normalized integral is $O(\varepsilon)$ in the limit by local boundedness, the polynomial bound and weak convergence. Sending $\varepsilon$ to zero gives $C/((j-1)\mu)$. Substituting $t$ proves the lemma.\done
+
+\lead{From counts to prices.} Set $L_m=Dm^\alpha(\log m)^{r-1}$. Only the largest $j$ contributes to the leading term of $N$. Layer integration gives
+\[
+ F_\lambda=\int_0^\lambda N\big(1-(1-u)^{1/m}\big)\,du,\qquad
+ \frac{F_\lambda}{L_m}\longrightarrow
+ \Phi(\lambda)=\int_0^\lambda[-\log(1-u)]^{-\alpha}\,du .
+\]
+For $m\ge 3$, the integrand after normalization is bounded by
+$C u^{-\alpha}(1+|\log u|)^{r-1}$, using $1-(1-u)^{1/m}\ge u/m$. This justifies dominated convergence, including $\Phi(1)=\Gamma(1-\alpha)$. Ties change the integrand only on a countable set.
+
+\lead{Why the letter condition matters.} Suppose there are $b\ge2$ equally likely letters, each with probability $p=(1-s)/b$. For one nonempty word, the count is
+\[
+    N_1(x)=\sum_{n=1}^{\lfloor\log(s/x)/\log(1/p)\rfloor} b^n .
+\]
+At $x=sp^n$ and $x=sp^{n+1/2}$ this count is the same, while $x^{\alpha}$ changes by a factor $b^{-1/2}$. Thus $x^\alpha N_1(x)$ has no single limiting constant. The finite bound still applies. A lattice source requires its own asymptotic analysis.
+\clearpage
+
+\section{Why simultaneous first uses are rare}
+\theobox{\textbf{Theorem 3.} In the independent grammar, $\Delta=o(L_m)$. Consequently
+\[
+          J^*_{m,\lambda}=cm+L_m\Phi(\lambda)+o(L_m)
+\]
+for every fixed $0<\lambda\le1$. For $r\ge2$ the gap between the constructive price $F_\lambda$ and the optimum above delivery is $O(m^\alpha(1+\log m)^{r-2})$.}
+
+\lead{Proof.} Charge all lower-order first appearances to the error. Their expected number is $1$ for $r=1$ and $O(m^\alpha(1+\log m)^{r-2})$ otherwise by Lemma 2 and layer integration. Of the remaining simultaneous first appearances, any excess above one is bounded by the number of pairs.
+
+Fix distinct size-$r$ slot sets with $k<r$ common slots. Conditional on the current nonempty words on their union, write $p$ for the product of the common probabilities and $a,b$ for the two private products. Both projected tuples can be new at time $t$ only if the more probable one was absent from the previous $t-1$ requests. Summing this probability over time gives at most
+\[
+       \sum_{t=1}^m(1-pv)^{t-1}\le\min\{m,1/(pv)\},\qquad v=\max(a,b).
+\]
+When $k\ge1$, average over the common words, counting only nonempty realizations. For each fixed private pair the resulting bound is
+\[
+ \frac1v\sum_{\text{common }u}\min\{mv\,p(u),1\}
+       \ \le\ C m^\alpha v^{\alpha-1}(1+\log m)^{k-1}.
+\]
+Here $p(u)$ denotes the common product. For $mv\ge1$, integrate $N_k(z/(mv))$ over $0<z<1$ and apply Lemma 2. For $mv<1$, the sum is at most $mv$. The remaining moment is finite because $v\ge\sqrt{ab}$ and
+\[
+ \sum_{w\ne\epsilon}p(w)^{(1+\alpha)/2}<\infty .
+\]
+Indeed the geometric sum over lengths converges whenever the exponent exceeds $\alpha$.
+
+For $k=0$, choose $1-\alpha<\beta<\min\{1,2(1-\alpha)\}$. Use $\min(m,1/v)\le m^{1-\beta}v^{-\beta}$ and the same argument with exponent $1-\beta/2>\alpha$. This gives $O(m^{1-\beta})=o(m^\alpha)$. There are finitely many pairs, and $k\le r-1$. Theorem 1 now proves the claim.\done
+
+The proof does not assign a polynomial rate to the renewal remainder in $F_\lambda$. The displayed error bound controls the cost of using the constructive policy.
+\clearpage
+
+\section{The preparation frontier and its converse}
+Let $Q_m^*(z)$ be the infimum of worst-case expected online queries subject to worst-case expected preparation count at most $zL_m$. The learner knows $m$, and $z>0$ is fixed.
+
+\theobox{\textbf{Corollary 4.} Define $\lambda_z=1-e^{-z^{-1/\alpha}}$. Then
+\[
+ \frac{Q_m^*(z)}{L_m}\ \longrightarrow\
+ \Psi(z)=\Phi(\lambda_z)-z\lambda_z,\qquad -\Psi'(z)=\lambda_z .
+\]
+For $z=0$ the value is $\Phi(1)$. The derivative prices a marginal early query on the limiting curve.}
+
+\lead{Proof.} For any fixed price $\lambda$, Theorem 3 gives the lower bound $\Phi(\lambda)-z\lambda$ on the limit inferior. The derivative $\Phi'(\lambda)=[-\log(1-\lambda)]^{-\alpha}$ decreases from infinity to zero. Its unique intersection with $z$ yields $\lambda_z$. For this price the number of prepared coefficients is
+\[
+  |P| \sim L_m[-\log(1-\lambda_z)]^{-\alpha}=zL_m ,
+\]
+by Lemma 2 and the threshold formula. Strict versus weak thresholds have the same asymptotic by squeezing between nearby fixed prices. If necessary remove $o(L_m)$ indices in reverse inclusion order to meet the hard integer cap. Each removal adds at most one expected later query. This attains the bound. Differentiating cancels both terms involving $\lambda'_z$. At $z=0$ use the policy with no preparation.\done
+
+\subsection*{What any nearly optimal state must remember}
+Fix $0<\lambda<1$. Let $Z$ be the retained state at the end of preparation, including any retained control information. Condition on the independent coins $R$. Under the uniform coefficient law, any policy within $o(L_m)$ of the optimum satisfies
+\[
+              H(X_P\mid Z,R)+H(Z\mid X_P,R)=o(L_m). \tag{2}
+\]
+Indeed, use $Z$ in place of $W$ in (1), since the continuation sees only $Z,R$ and the requests and later replies. Put $P$ first in the enumeration. The nonnegative slack is at most $o(L_m)$, so
+\[
+ \lambda(b-\textstyle\sum_i d_i)+
+ \sum_i |a_i-\lambda|\cdot|\bb_{i\in P}-d_i|=o(L_m).
+\]
+Away from a fixed $\varepsilon$-band around $\lambda$ this controls unweighted errors. The band contains at most
+$L_m[\Phi'(\lambda-\varepsilon)-\Phi'(\lambda+\varepsilon)+o(1)]$ indices. Send $\varepsilon$ to zero. The first entropy in (2) equals $\sum_{i\in P}(1-d_i)$, and the second is bounded by $b-\sum_{i\in P}d_i$. Both are $o(L_m)$. This specifies the information content, leaving internal encoding and later algorithms open.
+
+\lead{Equal prices.} Without a deadline, any preparation at price one can be deferred to the start of the online phase. There is no intrinsic premium for early learning in that case. The budget frontier instead compares the number of later queries for different amounts of preparation.
+\clearpage
+
+\section{Where separation fails}
+\subsection*{The law of a single slot is insufficient}
+Take $d=2,r=1$, both singleton interactions allowed. First draw the two words independently. Then change only the coupling and draw $(w,w)$ with $w$ from the same grammar. For a nonempty $w$, each request now reveals a product of two coefficients that always occur together. A policy acquiring both separately pays
+\[
+ \lambda+2\sum_{w\ne\epsilon}\min\{\lambda,1-(1-p(w))^m\}.
+\]
+On the diagonal, all the values $f(w,w)$ can be prescribed independently. One can choose the baseline for $w=\epsilon$, set the second family to the identity, and solve for the first. Querying and caching complete diagonal values therefore has exact optimal acquisition cost
+\[
+                      \sum_w\min\{\lambda,1-(1-p(w))^m\}.
+\]
+For the converse place independent uniform labels on the diagonal and apply (1) to those labels, with one active label per request and zero excess. The separate acquisition bill divided by the optimal one tends to \textbf{two}. Independent and diagonal streams have identical one-slot marginals. The joint law determines whether the split is efficient.
+
+\subsection*{The cost of requiring universality}
+Under independent requests let an agent have access only to values $f(v)$ and be required to solve \emph{all} functions. On any particular function it must query every requested tuple at least once, early or late. Otherwise changing just that value preserves the transcript and violates exactness. For randomized agents couple the coins, then use countability of the tuples to remove null events.
+
+Let $\pi_x$ denote the probability of a complete tuple. Even on a constant function the price above delivery is at least
+\[
+       U_\lambda=\sum_x\min\{\lambda,1-(1-\pi_x)^m\}.
+\]
+Indeed the chance of prequerying $x$ is independent of future requests. Charge the early price on this event and the hit probability otherwise. Preparing popular complete tuples attains equality. By Lemma 2 the highest-order term of $U_\lambda$ has $r=d$, $h_d=1$. Relative to the optimum when $\HH$ is known, the resulting ratio of acquisition costs is asymptotic to
+\[
+        \frac{s^{(d-r)\alpha}(r-1)!}
+        {h_r(d-1)!\,\mu^{d-r}}\,(\log m)^{d-r}.
+\]
+This obstruction uses exactness and value queries. An oracle that certifies structural properties, or a contract accepting errors, changes the argument. Delivery at positive cost drives the ratio of \emph{total} bills to one.
+\clearpage
+
+\section{Numerical checks and the finite horizon}
+Take $d=3$, all subsets of size at most $r$, and the letter probabilities
+$(1/4,1/9,1/36)$ with stop probability $11/18$. Thus $\alpha=1/2$ since $1/2+1/3+1/6=1$, and the ratio $\log 4/\log 9$ is irrational. We use $\lambda=1/2$ and omit delivery. No coefficient or exponent is fitted.
+
+\topic{Expected bills computed by grouping equal probabilities}
+\begin{center}
+\small
+\begin{tabular}{crrrrr}
+\hline
+$r$ & $m$ & Lower bound & Factor policy & Whole tuples & Gap bound / $F$\\
+\hline
+1 & $10^4$ & 293.66 & 310.75 & 1,146.56 & 5.50\%\\
+1 & $10^6$ & 3,099.58 & 3,124.94 & 21,710.14 & 0.81\%\\
+1 & $10^9$ & 98,958.65 & 98,996.45 & 1,361,661.28 & 0.04\%\\
+\hline
+2 & $10^4$ & 520.95 & 1,185.29 & 1,146.56 & 56.05\%\\
+2 & $10^6$ & 10,425.16 & 17,338.10 & 21,710.14 & 39.87\%\\
+2 & $10^9$ & 594,477.30 & 814,081.32 & 1,361,661.28 & 26.98\%\\
+\hline
+\end{tabular}
+\end{center}
+Numbers are rounded. The lower column subtracts the computable pair bound on page 6 from $F$. Both upper policies are feasible on the smaller class. At order two and $10^4$ requests, the whole-tuple policy still costs less. Even at $10^9$ requests the finite certificate for order two is wide.
+
+\lead{How the table is calculated.} For $j$ nonempty words, the number of tuples with probability $s^j4^{-a}9^{-b}$ is the coefficient of $x^ay^b$ in
+$[(x+y+xy)/(1-x-y-xy)]^j$. For a full tuple with $j$ nonempty slots, multiply this probability by $s^{d-j}$ and count the choices of slots. The script truncates at $a,b\le120$. Omitted mass for order $j\ge1$ is at most
+$s^j\sum_{n>120}\binom{n-1}{j-1}(1-s)^n$. The resulting omitted contribution to the displayed sums is below $10^{-12}$, separate from rounding. These are numerical evaluations of analytic inequalities, without interval arithmetic.
+
+\topic{Online trials on the six permutations of three objects}
+For each order we used 12 independent pseudorandom seeds with 10,000 requests per seed. The agent received only full evaluations and the declared family. Every delivered answer agreed with the hidden function. Paired seeds use the same requests across orders.
+\begin{center}
+\small
+\begin{tabular}{crrrrr}
+\hline
+$r$ & Early queries & Predicted $F$ & Observed mean & Std.\ error & Mean excess\\
+\hline
+1 & 253 & 310.75 & 308.42 & 4.86 & 13.33\\
+2 & 904 & 1,185.29 & 1,186.50 & 11.85 & 424.50\\
+\hline
+\end{tabular}
+\end{center}
+For each order, $\Delta$ is estimated by counting all but one of the new coefficients at every request that introduces any. The respective analytic upper bounds are $17.09$ and $664.35$. All 240,000 responses were checked against the function. These extra validation queries are outside the learner's transcript.
+
+The trial tests the implementation and its derived expectation. The proof supplies the lower bound. The sample does not measure a language model's training or inference cost.
+\clearpage
+
+\section{What this resolves for MPI}
+\lead{An intrinsic cost under a declared access rule.} The coefficient map is obtained by evaluating restrictions of the task function. The converse imposes no rule that an algorithm must buy each coefficient. The term $\Delta$ quantifies the cost of a possibly wasteful split. The efficiency comparison is informative on $J-cm$, since $J^*/m\to c$ hides the learning term.
+
+\lead{A restricted separation result.} The preparation set and a causal continuation are asymptotically lossless at the scale $L_m$. Equation (2) forces the information in the preparatory state only under the hard product prior. It does not select a unique network, an internal reasoning algorithm, or a unique division into three mechanisms.
+
+\lead{A test with a possible negative result.} For $\alpha=1/2$, the limiting marginal saving is $1-e^{-1/z^2}$. At normalized budgets $z=1$ and $z=2$ this is about $0.632$ and $0.221$. To test transfer, hold the rate of verified completion fixed, vary the budget and independently vary the slot coupling. Record training work, paid labels, storage, test-time computation and exact fallback separately. For an empirical comparison in FLOPs, measure the conversion from labels to work on a disjoint calibration set and freeze it. A nonlinear or unstable conversion would defeat a direct FLOP prediction from this theorem.
+
+\subsection*{Relation to existing results}
+Anchored decompositions have a classical additive formulation [1]. The renewal step and occupancy asymptotics have established predecessors [2,3]. Preparation of the most popular independent views is a known caching result [4]. The issue addressed here is whether these prices still apply when the user asks only for overlapping products of views. The finite residual-entropy bound, its grammar estimate and the state conclusion are the steps to assess for novelty.
+
+{\small
+\lead{[1]} F. Y. Kuo, I. H. Sloan, G. W. Wasilkowski and H. Wo\'zniakowski.
+On decompositions of multivariate functions. \emph{Mathematics of Computation} 79 (2010), 953--966.
+
+\lead{[2]} S. Janson. Renewal theory in analysis of tries and strings.
+arXiv:0912.2174, Appendix A, especially Theorem A.7.
+
+\lead{[3]} A. Gnedin, B. Hansen and J. Pitman. Notes on the occupancy problem with infinitely many boxes. \emph{Probability Surveys} 4 (2007), 146--171. arXiv:math/0701718, Corollary 21.
+
+\lead{[4]} C.-Y. Wang, S. H. Lim and M. Gastpar. Information-theoretic caching.
+arXiv:1504.00553, Proposition 1 and its discussion of simultaneous requests.
+}
+
+\lead{Replication.} Run \texttt{python3 mpi\_grammar.py} with Python 3.10 or newer. The script also solves nine small binary cases by exact decision-tree recursion with foresight after preparation. It checks the inequalities against the optimum in that stronger model. For instance, with two binary slots, order one, two uniform requests and $\lambda=2/3$, the lower bound is $15/16$, the foresight optimum $7/4$ and the factor policy costs $2$.
+\end{document}

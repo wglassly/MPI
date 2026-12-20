@@ -37,6 +37,26 @@ The two devices attain both endpoints on every prefix. For $c,d>0$ the envelope 
 
 **Consumable supplies.** The diagonal and sparse tensors from [Arithmetic tensor geometry](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026) agree on every two-site matrix at every budget. For one copy and $2^q<d$ with integer $q\ge1$, the pair record leaves the interval $[0,q]$ for a shared $q$-bit label. The two supplies cost **0 and exactly $q-1$ extra bits**. [Theorem 12.1](paper/mpi-v0.3.pdf#page=13) combines the standard diagonal slice-rank bound with an explicit matching wire construction. [Lean checks both directions](proofs/MPI/OneCopy.lean). This experiment changes which resources can be copied. No tensor conversion rate enters the persistent observation bound.
 
+## How much prior knowledge does efficient reuse require?
+
+Three research notes extend the setup and reuse model in §§26–30. The v0.3 paper and its Lean audit stay fixed.
+
+| Note | Question | Result |
+| --- | --- | --- |
+| [01 · Compositional queries](paper/MPI-Grammar.tex) | How many values must be learned? | For a known family of interactions of maximum order $r$, a causal learner and a converse agree to leading order $m^\alpha(\log m)^{r-1}$ under the independent word grammar. |
+| [02 · Arithmetic and memory](paper/MPI-Compute.tex) | How much work remains once the parts are known? | For two independently drawn words and one scalar per word, the exact expected arithmetic optimum is the priced number of distinct pairs. It exceeds the order of a whole-score query bill by a logarithmic factor. |
+| [03 · Learning the source](paper/MPI-Unknown-Grammar.md) | Can a single rule match the best preparation policy for an unknown grammar? | With a fixed alphabet, positive probability floor and a fixed early discount, uniform matching requires and suffices that $N_m/(\log m)^2\to\infty$ pilot samples be available. |
+
+In Note 02, $y_{uv}$ is the sum of the fitted means of two disjoint data blocks. Write $w_j$ for the smaller of the early price and the probability that index $j$ occurs, $D$ for the sum of $w_j$ over pairs, and $h_i$ for the sample count of block $i$. Even programs that never explicitly compute a mean obey
+
+$
+D+\sum_i (h_i-2)_+w_i\le A^*\le D+\sum_{i:h_i>1}h_i w_i .
+$
+
+The proof cuts the computation graph at every gate producing a score. It then counts the remaining scalar combinations without charging the score gates twice. A separate reset-machine result includes memory traffic. It gives a sharp first correction to one read per request when sample counts grow at least quadratically under the specified block design.
+
+[Reproduction guide](experiments/README.md#grammar-research-notes) · [Arithmetic ledger](results/paid_grammar.csv) · [Neural experiment](results/neural_exchange.csv) · [Pilot cost](results/pilot_threshold.csv)
+
 ## What the score means
 
 The reported efficiency is the optimal expected bill divided by the actual expected bill, with the same contract and admissible policies. [Proposition 3.1](paper/mpi-v0.3.pdf#page=3) shows that normalization, monotonicity, unit invariance and chaining allow every power $(x/y)^\alpha$ with $\alpha\ge0$. All positive powers agree on rankings. We choose the first power to report the fraction of expenditure required by the benchmark. For nonconstant scores the packet equality is equivalent to choosing this scale.
