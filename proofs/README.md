@@ -1,0 +1,45 @@
+# Proof index for MPI v0.1
+
+[Paper](../paper/mpi-v0.1.pdf) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
+
+Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. The only nontrivial module chain is `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`.
+
+## Reading guide
+
+| Paper | Module | Entry points and scope |
+| --- | --- | --- |
+| §2 | [BitVolume](MPI/BitVolume.lean) | `BitVolume.calibrated`, `BitVolume.unique_bill`, `BitVolume.stable_order`, `BitVolume.ratio_test`. Natural-number rates, explicit additivity and positive prices over finitely many ports. |
+| §3 | [ProofDag](MPI/ProofDag.lean) | `ProofDag.exact_spectrum`, `ProofDag.optimum_iff`, `ProofDag.common_minimum`, `ProofDag.no_junk`. Finite occurrences from an empty context. See KnowledgeCut for supplied sources. |
+| §3 | [ProofTransport](MPI/ProofTransport.lean) | `ProofTransport.iff_collapse`, `ProofTransport.duality`, `ProofTransport.D_triangle`. Transport bounds and collapse under unrestricted logical equivalence. |
+| §§3–4 | [KnowledgeCut](MPI/KnowledgeCut.lean) | `KnowledgeCut.paste`, `KnowledgeCut.split`, `KnowledgeCut.eliminate`, `KnowledgeCut.paid_eliminate`, `LocalRules.unbounded`. Cut hypotheses, fixed call discipline and sensitivity to primitives. |
+| §§3–4 | [KnowledgeValue](MPI/KnowledgeValue.lean) | `KnowledgeValue.dag_minimum`, `KnowledgeValue.bounds`, `KnowledgeValue.gain_isometry`, `KnowledgeValue.optimal_first`, `KnowledgeValue.descent`. Finite derivable target bundles and persistent judgments. |
+| §4 | [KnowledgeSelection](MPI/KnowledgeSelection.lean) | `KnowledgeSelection.Cut.forced_cost`, `KnowledgeSelection.Cut.optimal_via_exact`, `KnowledgeSelection.Cut.three_losses`, `KnowledgeSelection.Cut.trichotomy`. A cut must preserve visits in both directions. Finite greatest lower bounds are distinct from attainment. |
+| §§5–8 | [ProofBenchmarks](MPI/ProofBenchmarks.lean) | Exact proof costs and queries. The detailed entry points appear below. |
+| §§5–6 | [PAMetric](MPI/PAMetric.lean) | `PAMetric.exact_normalization` gives minimal normalization in the module's two rewrite modes. `PAReuse.gap_ten` checks a sharing example. |
+| §6 | [PAInduction](MPI/PAInduction.lean) | `PAInduction.one_iff`, `PAInduction.distance_formula`. A separate metric counting inductions on ordered sum trees with distinct variables. |
+| §6 | [ConjunctionCost](MPI/ConjunctionCost.lean) | `ConjunctionCost.lower`, `ConjunctionCost.check_exact`, `ConjunctionCost.LastSwap.exact_last`. Modified valuations, replay and a family of final transpositions. |
+| §7 | [DiscoveryBound](MPI/DiscoveryBound.lean) | `DiscoveryBound.uniform_half`, `DiscoveryBound.exact_iff`. Adaptive binary queries with depth-bounded fan-in-two gates, and a parity target on distinct bits. |
+| §§2–3, 7–9 | [VerifiableTasks](MPI/VerifiableTasks.lean) | `ChargedRun.run_iff_dag`, `Family.invariant`, `Family.eliminate`, `Binary.reduction`, `Selection.identity`, `Selection.compatibility`, `Selection.two_losses`, `Selection.refine_cut`, `PaidSelector.gap`. Versioned traces and uniform programs, with finite mass lists and natural costs. |
+| §§7, 10–11 | [DiscoveryEvidence](MPI/DiscoveryEvidence.lean) | `DiscoveryEvidence.ceiling`, `DiscoveryEvidence.attainable`, `DiscoveryEvidence.coarsest`, `RelationDiscovery.odd_cycle`. Finite evidence classes, predictive sufficiency and binary relations. |
+| §§10–12 | [TransferLearning](MPI/TransferLearning.lean) | `Transfer.no_update`, `Transfer.amortization_only`, `QuotientRisk.lossless`, `QuotientRisk.menu`, `Calibration.same_key`, `Calibration.full_range`, `Calibration.economics`. The calibrated and uncalibrated star models have different key definitions. |
+| §§10–12, 15 | [MechanismAudit](MPI/MechanismAudit.lean) | `Envelope.identification`, `Contrast.same_observation`, `Continuing.costs`, `Matched.tie`, `Matched.best_eight`, `Matched.components`, `Matched.heldout`, `Mechanism.two_binary_steps`, `Synthesis.reduction`. Signed gains, matched policies and a bounded verifier. |
+
+## Exact benchmark declarations
+
+All five groups below belong to [ProofBenchmarks.lean](MPI/ProofBenchmarks.lean).
+
+| Topic | Declarations |
+| --- | --- |
+| 9 numeral targets | `AdditionExamples.exact_digits`, `AdditionExamples.exact_lemma`, `AdditionExamples.table`, `AdditionExamples.product_exact`, `AdditionExamples.divides_exact`, `AdditionExamples.products` |
+| 11 logic targets | `LogicExamples.verified`, `LogicExamples.cost_K`, `LogicExamples.projection` through `LogicExamples.swap_other_pair` |
+| 5 induction targets | `InductionExamples.zero_left`, `InductionExamples.succ_left`, `InductionExamples.one_left`, `InductionExamples.commutation`, `InductionExamples.association` |
+| Query bounds and stopping | `Pruning.exact`, `SearchFrontier.Avoid.avoids_exact`, `SearchFrontier.Avoid.still_possible`, `SearchFrontier.ten_vs_1023` |
+| Length caps and regret | `SearchFrontier.box_of_path`, `SearchFrontier.box_positive`, `SearchFrontier.identical_frontier`, `SearchFrontier.path_A`, `SearchFrontier.path_B`, `Regret.decomposition` |
+
+## Limits of the checks
+
+- The numerals, natural-deduction formulas and induction rows have explicit proof grammars. A larger calculus would require new lower bounds.
+- Several statements in the paper extend a discrete result by elementary algebra. For example, §9 proves an epsilon criterion for infima in prose. Lean proves the attained version over natural counts. In §12 the formal envelope uses integers. The paper gives the real-valued argument.
+- In §11, `Calibration.same_key` and `Calibration.full_range` give the equivalence and range used in the counting argument. `Star.hundred` separately checks a 100-spoke model without the extra polarity. The finite simulation checks the held-out label experiment.
+- The verified matched workload concerns the encoded policies. Exhaustion of the 4,005 candidate workloads, the five full intervention panels and the Python simulator are computational checks.
+- The audit examines theorem dependencies in the imported modules. It excludes compiler internals from the theorem count. Abstract hypotheses about a model remain explicit parameters of its theorems.

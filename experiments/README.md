@@ -1,0 +1,49 @@
+# Reproducing the numerical results
+
+[Manuscript](../paper/mpi-v0.1.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
+
+Use Python 3.10 or later with assertions enabled. Run commands from the repository root. No external data, network access or third-party Python packages are needed. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
+
+## Primary checks
+
+| Command | What it checks |
+| --- | --- |
+| `python3 experiments/proof_frontier.py` | Tiny instances of the length-frontier obstruction and coordinate-query examples. The parametric proofs are in Lean. |
+| `python3 experiments/transfer_audit.py` | All 4,850 held-out edges with 608,384 local assignments integrated exactly, small quotient tests and interaction identities. |
+| `python3 experiments/krl_bench.py --out /tmp/mpi-krl.csv` | Five task panels and the matched workload. Also exercises the shifted formula, optional envelopes, feedback changes, tied workloads and blind probes. |
+| `python3 scripts/check.py --experiments-only` | Regenerates a temporary CSV, checks equality to the archive, verifies accounting and runs the primary experiments. |
+
+The extended run includes [arithmetic rewrite paths](pa_geodesics.py), [a bit-volume machine](pa_meter.py), [logic costs](proof_cost.py), [passive and active evidence](discovery.py) and [incidence-based transfer](hidden_geometry.py). The exact invocation for each is in [check.py](../scripts/check.py). The extended rewrite audit uses cap 4. The optional larger enumeration described in the source takes longer.
+
+## Experimental contract
+
+In [krl_bench.py](krl_bench.py), the public machine supplies each policy template. A private selector costs one per enabled flag. Its installed assets and training actions are additional. Flags are ordered knowledge, reasoning, learning. All eight combinations are forced separately. A branch may leave an enabled operation unused. The code chooses the branch using the flags and public information. Agent labels appear only in reporting and comparisons.
+
+| Task | Workload | Main comparison |
+| --- | --- | --- |
+| Peano | 90 products on addends 1–10 and multipliers 2–10 | Installed add-two lemma, temporary lemma and an add-three lemma obtained after training on 3 × 1. |
+| Series | 10 training samples and 32 test lengths from 16 through 47 | Load a formula, synthesize a Newton-basis circuit or sum by repeated or binary composition. |
+| Hidden | 99 spokes, one calibration edge, 100 new pairs | Lookup, fresh inference or a retained polarity bit. Two polarities and a complementary pair of spoke arrays are averaged. |
+| Shift | Same questions with reversals before trials 41 and 81 | Compare resetting to a snapshot with retaining feedback. Every unsuccessful submission has to be corrected. |
+| Algebra | All 720 bijections on six symbols, 36 chains per bijection | Compare rule scans, a temporary index and a persistent index in a fresh signature. |
+| Matched | 2 × 3 and 3 × 8 | Selected from all 4,005 unordered pairs. Exclude this extra panel when pooling. |
+
+The calibration accounting in §11 compares three named policies without selector fees. The eight-policy experiment charges the Learner an additional one-step selector, changing its stable cost at 100 tests from 2,604 to 2,605. The aligned and unaligned arms of the transfer audit answer a different question from allowing test-time correction.
+
+## Reading the CSV
+
+Each row is an aggregate for one forced configuration. The `b` prefix protects leading zeros in flags and optimizer labels.
+
+| Field | Meaning |
+| --- | --- |
+| task, agent, flags | Panel, reporting label and three flags in KRL order. Control names the four additional policies. |
+| K, R, L | Signed gross event savings with the reasoning branch added first, then knowledge, then persistent learning. |
+| U | Frozen bill less online bill. Online corrections are charged as they occur. |
+| B | Setup, installed knowledge and training cost. |
+| frozen, online | Alternative test runs from the same initial state. |
+| J | Setup plus online cost. The frozen comparison is excluded from the bill. |
+| J_min, optimizers, I_pct | Per-panel minimum across all eight policies, attaining flags and 100 times the minimum divided by the row cost. |
+| G, V | Cost at 000 less the forced cost, and the maximum forced gain among available subsets. |
+| D3_G, D3_V | Three-way contrasts of the raw and optional tables. Each is constant within its panel. |
+
+The aggregate in §14 first sums each configuration over the five panels. The minimum of those sums is 7,532. Summing the panel minima instead gives 7,481, which would allow different configurations in different panels. Reordering the three attribution steps redistributes the signed savings while keeping their sum fixed.
