@@ -1,22 +1,22 @@
 # Reproducing the numerical results
 
-[Manuscript](../paper/mpi-v0.3.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
+[Manuscript](../paper/mpi.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
 
-Use Python 3.10 or later with assertions enabled. Run commands from the repository root. The v0.3 checks need no external data, network access or third-party Python packages. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
+Use Python 3.10 or later with assertions enabled. Run commands from the repository root. The main checks need no external data, network access or third-party Python packages. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 
 ## Marginal value of a supplied lemma
 
-Run `python3 experiments/opening_ledger.py` to reproduce the [opening table](../paper/mpi-v0.4-draft.pdf#page=4). The script enumerates derivations for one through nine requests. For four requests there are 17 schedules starting empty, including all 16 combinations of calls and expansions after setup. The separate experiment with a supplied lemma has 16 schedules. The script checks the three bills and both efficiencies.
+Run `python3 experiments/opening_ledger.py` to reproduce the [opening table](../paper/mpi.pdf#page=4). The script enumerates derivations for one through nine requests. For four requests there are 17 schedules starting empty, including all 16 combinations of calls and expansions after setup. The separate experiment with a supplied lemma has 16 schedules. The script checks the three bills and both efficiencies.
 
 ## Price curves
 
-Run `python3 experiments/witness_geometry.py` for the [attribution interval](../paper/mpi-v0.4-draft.pdf#page=18) and [price representation](../paper/mpi-v0.4-draft.pdf#page=21). Using exact rational arithmetic, the script checks 768 policy attributions and their one-sided derivatives, 560 affine menus and 704 resource budgets. It includes the two-world examples and the fractional allocation converse. Only the standard library is required.
+Run `python3 experiments/witness_geometry.py` for the [attribution interval](../paper/mpi.pdf#page=18) and [price representation](../paper/mpi.pdf#page=21). Using exact rational arithmetic, the script checks 768 policy attributions and their one-sided derivatives, 560 affine menus and 704 resource budgets. It includes the two-world examples and the fractional allocation converse. Only the standard library is required.
 
-Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi-v0.4-draft.pdf#page=29) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
+Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi.pdf#page=29) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§9–13](../paper/mpi.pdf#page=21).
 
 ## Commitments and shared proofs
 
-Run `python3 experiments/commit_cover.py` to compare breadth-first proof search with exhaustive subset optimization and check greedy upper and dual lower bounds. The standard suite covers all 4,056 coverable incidence tables with one to three items and one to four sets, plus a six-cycle and two disjoint triangles. See [§§34–35](../paper/mpi-research.pdf#page=35).
+Run `python3 experiments/commit_cover.py` to compare breadth-first proof search with exhaustive subset optimization and check greedy upper and dual lower bounds. The standard suite covers all 4,056 coverable incidence tables with one to three items and one to four sets, plus a six-cycle and two disjoint triangles. See [§13](../paper/mpi.pdf#page=32).
 
 ## Grammar research notes
 
@@ -67,13 +67,13 @@ The extended run includes [arithmetic rewrite paths](pa_geodesics.py), [a bit-vo
 
 ## Checking a restricted test menu
 
-[The interval check](test_menu.py) computes shortest paths on a three-state directed graph. It varies two directed costs, the setup charge, the observed state and the observed bill. It enumerates every feasible profile independently of the endpoint formula and compares the resulting set of possible hidden bills with [Theorem 5.1](../paper/mpi-v0.3.pdf#page=5). Of 300 records, 89 identify one bill and 211 leave multiple possibilities.
+[The interval check](test_menu.py) computes shortest paths on a three-state directed graph. It varies two directed costs, the setup charge, the observed state and the observed bill. It enumerates every feasible profile independently of the endpoint formula and compares the resulting set of possible hidden bills with [§15](../paper/mpi.pdf#page=36). Of 300 records, 89 identify one bill and 211 leave multiple possibilities.
 
-The same script applies the three local maps of [Theorem 12.1](../paper/mpi-v0.3.pdf#page=13) to each nonzero coefficient of the sparse tensor times one wire, for 2 through 512 labels in powers of two. It checks the entire output including multiplicities and the slice obstruction one bit below the claimed price. The [Lean proof](../proofs/MPI/OneCopy.lean) covers arbitrary admissible dimensions and routing.
+The same script applies the three local maps of [§16](../paper/mpi.pdf#page=39) to each nonzero coefficient of the sparse tensor times one wire, for 2 through 512 labels in powers of two. It checks the entire output including multiplicities and the slice obstruction one bit below the claimed price. The [Lean proof](../proofs/MPI/OneCopy.lean) covers arbitrary admissible dimensions and routing.
 
 ## Constructing a sufficient key
 
-The [encoder test](encoder_cost.py) first solves the projection and parity tasks for $n=1,\ldots,8$. For the five-action problem of [§10](../paper/mpi-v0.3.pdf#page=10), it enumerates all 31 nonempty action menus at each size $n=3,\ldots,8$. A menu is infeasible if some input has no permitted action.
+The [encoder test](encoder_cost.py) first solves the projection and parity tasks for $n=1,\ldots,8$. For the five-action problem of [§8](../paper/mpi.pdf#page=20), it enumerates all 31 nonempty action menus at each size $n=3,\ldots,8$. A menu is infeasible if some input has no permitted action.
 
 Each adaptive subproblem is a set of histories $S$ consistent with the transcript. Stop for free if the menu contains an action optimal throughout $S$. Otherwise try every coordinate splitting $S$ into nonempty cells $L,R$. The two objectives use independent minimizations.
 
@@ -123,7 +123,7 @@ Each row is an aggregate for one forced configuration. The `b` prefix protects l
 
 The aggregate in §24 first sums each configuration over the five panels. The minimum of those sums is 7,532. Summing the panel minima instead gives 7,481, which would allow different configurations in different panels. Reordering the three attribution steps redistributes the signed savings while keeping their sum fixed.
 
-## Sensitivity checks in v0.11
+## Sensitivity checks
 
 The [new check](robustness.py) reads the same 48 rows. The five reset panels determine the mixture results. The Matched pair is used only to test adding a sixth episode. For each trial weight ratio the script compares the closed formula with all 32 corner weights and eight competitor rows. It checks the branch coefficients and signs with exact fractions.
 

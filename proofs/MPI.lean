@@ -37,3 +37,7 @@ import MPI.CommitCover
 import MPI.PriceCurve
 import MPI.SystemTransfer
 import MPI.Efficiency
+
+import MPI.Calibration
+import MPI.DecisionLoss
+import MPI.ResourceConverse

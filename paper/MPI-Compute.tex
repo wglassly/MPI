@@ -69,7 +69,7 @@ What reuse still costs to compute\par}
 \vspace{2mm}
 {\large\color{muted}A converse for scalar arithmetic, a memory bound and a neural test\par}
 \vspace{2mm}
-{\sffamily\small haodi li and GPT \quad / \quad Supplement to MPI v0.3}\par
+{\sffamily\small Haodi Li \& GPT \quad / \quad Supplement to MPI}\par
 \vspace{2mm}
 
 Knowing every reusable part of an answer can leave a growing bill for combining the parts. Consider two vocabularies. A request $(u,v)$ asks for the sum of two fitted means. Each mean uses a private block of raw observations. One may prepare before seeing the requests, or learn on demand. A response must be an actual scalar.
@@ -318,5 +318,5 @@ Each run uses 65,536 requests. The paired standard error uses the delta method f
 {\small
 The companion \emph{The cost of learning a reusable rule} (MPI Research Note 01), pp.\ 5--6, supplies the word-count argument. Its renewal input is S. Janson, \emph{Renewal theory in analysis of tries and strings}, arXiv:0912.2174, Theorem A.7. For classical occupancy asymptotics see A. Gnedin, B. Hansen and J. Pitman, arXiv:math/0701718, Corollary 21.
 
-See \texttt{experiments/README.md} for commands and meter conventions. \texttt{paid\_grammar.py} uses the Python standard library. \texttt{neural\_exchange.py} uses NumPy. The tables in \texttt{results/} separate forecasts and observations. The neural CSV reports rounded values. The proofs in these two notes are mathematical arguments, outside the v0.3 Lean audit.}
+See \texttt{experiments/README.md} for commands and meter conventions. \texttt{paid\_grammar.py} uses the Python standard library. \texttt{neural\_exchange.py} uses NumPy. The tables in \texttt{results/} separate forecasts and observations. The neural CSV reports rounded values. The proofs in these two notes are mathematical arguments, with finite components checked in the Lean audit.}
 \end{document}

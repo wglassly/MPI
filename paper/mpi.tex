@@ -1,4 +1,4 @@
-% MPI v0.4 review draft. Self-contained LaTeX source. Build twice with a standard engine.
+% MPI. Self-contained LaTeX source. Build twice with a standard engine.
 \documentclass[11pt,a4paper]{article}
 \usepackage{amsmath,amsfonts,amssymb,xcolor,geometry}
 \geometry{left=26mm,right=26mm,top=26mm,bottom=25mm,headheight=15pt,headsep=13pt,footskip=28pt}
@@ -33,8 +33,8 @@
 \makeatletter
 \def\ps@mpi{\def\@oddhead{\sffamily\small\color{muted}%
 {\bfseries\color{sea}MPI}\quad Measuring Problem-Solving Intelligence\hfil
-v0.4}%
-\def\@oddfoot{\sffamily\small\color{muted}haodi li\enspace / \enspace GPT\hfil
+}%
+\def\@oddfoot{\sffamily\small\color{muted}Haodi Li \& GPT\hfil
 21 December 2026\enspace $\cdot$\enspace {\color{navy}\bfseries\thepage}}%
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \def\ps@cover{\ps@mpi\def\@oddhead{}\def\@evenhead{}}
@@ -67,18 +67,18 @@ v0.4}%
 \begin{document}
 \thispagestyle{cover}
 \ifdefined\XeTeXversion
-\special{pdf:docinfo << /Title (Measuring Problem-Solving Intelligence) /Author (haodi li and GPT) /Subject (Operational foundations of resource-relative efficiency) >>}
+\special{pdf:docinfo << /Title (Measuring Problem-Solving Intelligence) /Author (Haodi Li \string& GPT) /Subject (Operational foundations of resource-relative efficiency) >>}
 \fi
 \begin{center}
 {\LARGE\bfseries Measuring Problem-Solving Intelligence\par}
 \vspace{4pt}
 {\large Operational foundations of cost, knowledge value and efficiency\par}
 \vspace{7pt}
-haodi li \qquad GPT\\[2pt]
-{\small 21 December 2026 \quad $\cdot$ \quad v0.4}
+Haodi Li \& GPT\\[2pt]
+{\small 21 December 2026}
 \end{center}
 \begin{abstract}
-We define task difficulty, the marginal value of initial knowledge and program efficiency relative to a common class of admissible computations. The class specifies observable histories, permitted reuse and an acceptance condition. Additive prices convert execution records into costs. We characterize the efficiency scale and decompose losses at prescribed knowledge states. In finite systems we identify the exact range of aggregate decision losses across least favorable laws. As a unit price varies, the minimax cost is the upper envelope of uniquely determined fixed-law curves with nonnegative slope drops. A common compulsory cost can force total efficiency to converge to one while efficiency on the remaining work converges to zero. For independent word requests we obtain asymptotic efficiency one under a fixed nonlattice source. For unknown finite automata we obtain a uniform constant-factor guarantee under priced observations. The two results depend on different forms of information access. We give conditions for their composition and for transfer between computational systems.
+We define task difficulty, the marginal value of initial knowledge and program efficiency relative to a common class of admissible computations. The class specifies observable histories, permitted reuse and an acceptance condition. Additive prices convert execution records into costs. At a complete interface with free disposal and a common continuation problem, the minimum cost of acquiring knowledge equals its value as a gift plus the loss from requiring its acquisition. We also characterize the efficiency scale. In finite systems we identify the exact range of aggregate decision losses across least favorable laws. As a unit price varies, the minimax cost is the upper envelope of uniquely determined fixed-law curves with nonnegative slope drops. A common compulsory cost can force total efficiency to converge to one while efficiency on the remaining work converges to zero. For independent word requests we obtain asymptotic efficiency one under a fixed nonlattice source. For unknown finite automata we obtain a uniform constant-factor guarantee under priced observations. The two results depend on different forms of information access. We give conditions for their composition and for transfer between computational systems.
 \end{abstract}
 
 \section{Foundations of the measurement model}\label{sec:foundation}
@@ -91,7 +91,7 @@ We take a complete episode, including preparation and all subsequent requests, a
 
 We use \emph{problem-solving intelligence} in this operational sense. An evaluation identifies the efficiency of a program on a specified family of tasks. A comparison across families requires a rule for pooling tasks and costs. Such a rule is additional structure, as the calibration result in Section~\ref{sec:cal} makes explicit.
 
-The distinction has mathematical consequences. Theorem~\ref{prop:cut} relates the cost of constructing knowledge to the loss from requiring it. Theorem~\ref{thm:finite} relates efficiency to conditional decisions. Corollary~\ref{cor:identified} identifies the range of attributions. Theorem~\ref{thm:representation} uses the same laws to represent price responses. Theorems~\ref{thm:envelope} and~\ref{thm:mix} distinguish a bound obtained from competing finite automata from an additive cost under separate observation channels. These results refer to a declared task family and resource model throughout.
+Our central identity (Theorem~\ref{prop:cut}) separates the value of a supplied state from the penalty for imposing it on an optimal plan. Theorem~\ref{thm:finite} relates efficiency to conditional decisions. Corollary~\ref{cor:identified} identifies the range of attributions. Theorem~\ref{thm:representation} uses the same laws to represent price responses. Theorems~\ref{thm:envelope} and~\ref{thm:mix} distinguish a bound obtained from competing finite automata from an additive cost under separate observation channels. These results refer to a declared task family and resource model throughout.
 
 \clearpage
 
@@ -316,7 +316,7 @@ Put $g(t)=-\log s(1,e^t)$ for $t\ge0$. Scaling and chaining give $g(t+u)=g(t)+g(
 \subsection{Aggregation over additive components}
 For a collection of components with benchmark costs $x_i$ and actual costs $y_i$, separate optima need not add to the joint optimum. We impose the following calibration only on numerical comparisons for which both costs add.
 \begin{theorem}[Calibration by expenditure shares]\label{thm:calibrated}
-Among nonconstant functions of Proposition~\ref{thm:cal}, the ratio $s(x,y)=x/y$ is the unique scale satisfying
+Among nonconstant scales satisfying normalization, unit invariance and chaining, the ratio $s(x,y)=x/y$ is the unique scale satisfying
 \[
  s\left(\sum_i x_i,\sum_i y_i\right)
   =\sum_i\frac{y_i}{\sum_j y_j}s(x_i,y_i)
@@ -324,13 +324,17 @@ Among nonconstant functions of Proposition~\ref{thm:cal}, the ratio $s(x,y)=x/y$
 for all finite lists with $0<x_i\le y_i<\infty$.
 \end{theorem}
 \begin{proof}
-The ratio satisfies the identity by cancellation. Compare actual costs $(4,4,4)$ with benchmark triples $(1,1,4)$ and $(2,2,2)$. Both benchmark sums are six. Writing $z=s(1,2)=2^{-\alpha}$ gives
+The ratio satisfies the identity by cancellation. Conversely, choose $0<a\le b$ with $t=s(a,b)\ne1$. Fix $0<x\le y$ and put $r=s(x,y)$. The two lists of comparisons
 \[
-  2z^2+1=3z,\qquad (2z-1)(z-1)=0 .
+ ((ax,by),(bx,bx)),\qquad ((ax,bx),(bx,by))
 \]
-Nonconstancy excludes $z=1$. Hence $z=1/2$ and $\alpha=1$.
+have identical totals. Unit invariance and chaining give $s(ax,by)=tr$. Equating the expenditure-weighted sums and cancelling the common denominator gives
+\[
+ by\,tr+bx=bx\,t+by\,r,\qquad b(t-1)(yr-x)=0 .
+\]
+Thus $yr=x$. Two components suffice, even without monotonicity.
 \end{proof}
-The additional condition fixes the interpretation of $1-I$ as the supremal fraction of total cost that could be saved. The analogous statement for $1-I_E$ uses excess costs as weights. The four initial axioms also permit the square, which assigns averages $3/8$ and $1/4$ to the two triples. Taking the ratio of expected costs does not require averaging the ratios on individual worlds. A different optimizer for each hidden world would generally violate the timing of Definition~\ref{def:contract}.
+The additional condition fixes the interpretation of $1-I$ as the supremal fraction of total cost that could be saved. The analogous statement for $1-I_E$ uses excess costs as weights. The square satisfies the initial axioms but assigns different averages to $(1,1,4)$ and $(2,2,2)$ against the same actual costs $(4,4,4)$. Taking the ratio of expected costs does not require averaging the ratios on individual worlds. A different optimizer for each hidden world would generally violate the timing of Definition~\ref{def:contract}.
 
 \clearpage
 
@@ -388,28 +392,32 @@ The empty bundle attains equality. An unrestricted optimum already includes the 
 The same argument gives a navigation rule. A legal unit step from $K$ to $K'$ reduces $H(T\mid K)$ by at most one. It starts a shortest proof exactly when the decrease is one, since appending an optimal suffix then attains the minimum. This potential characterizes good choices. It may itself be costly to evaluate.
 \clearpage
 
-\section{Knowledge value and the decomposition of inefficiency}\label{sec:loss}
-Let $j$ denote the unrestricted infimum expected cost under a fixed law. Prescribing a particular intermediate state can increase this infimum. Supplying the same state at no cost can decrease it. The two comparisons are linked by the cost of acquiring that state.
+\section{Knowledge value and selection loss}\label{sec:loss}
+The cost of acquiring a state $K$ has two components. One measures the savings from receiving $K$ freely. The other measures the penalty for requiring a solver to acquire $K$. Theorem~\ref{prop:cut} identifies the conditions under which their sum recovers the entire acquisition cost.
 
-\subsection{Decomposition at a complete interface}
 \begin{definition}[Complete interface]\label{def:cut}
-Fix a state $K$ at a specified stage, including all information, permissions and correlations required for continuation. Every admissible plan visiting $K$ must split into a legal construction and a legal continuation whose costs sum to the plan cost. Conversely, every such pair must compose into an admissible plan visiting $K$ at that sum. Denote the finite infima for construction, continuation and plans visiting $K$ by $c,u,q$, respectively.
+Under a fixed law let $j$ be the unrestricted infimum cost. A state $K$ at a specified stage is a complete interface if every plan through $K$ splits into a legal construction and continuation at additive cost, and every such pair composes into a legal plan through $K$ at that cost. The state includes the information, permissions and correlations needed to continue. Write $c,u,q$ for the finite infima of construction, continuation and plans through $K$, respectively.
 \end{definition}
-\begin{theorem}[Acquisition, selection and use]\label{prop:cut}
-For a complete interface $q=c+u$. Every plan visiting $K$ with stage costs $b,v$ satisfies
+
+\begin{theorem}[Knowledge value and selection loss]\label{prop:cut}
+At a complete interface $q=c+u$. If supplying $K$ at the original start induces exactly the continuation problem and $K$ may be ignored, then
+\[
+ \boxed{\underbrace{c}_{\text{acquisition cost}}
+       =\underbrace{(j-u)}_{\text{knowledge value }V_K}
+        +\underbrace{(q-j)}_{\text{selection loss}}.}
+\]
+Both terms are nonnegative. In particular $V_K=c$ if and only if $q=j$.
+
+For every plan through a complete interface with stage costs $b,v$, even without free disposal or the supply assumption,
 \begin{equation}\label{eq:split}
  b+v-j=\underbrace{(b-c)}_{\text{construction}}+\underbrace{(q-j)}_{\text{selection}}+\underbrace{(v-u)}_{\text{use}},
 \end{equation}
-with all terms nonnegative. If supplying $K$ at the original start gives exactly the continuation problem and $K$ can be ignored, its value $V_K=j-u$ satisfies
-\[
-             c=V_K+(q-j),\qquad 0\le V_K\le c .
-\]
-In particular $V_K=c$ if and only if requiring $K$ leaves the infimum unchanged.
+with all three terms nonnegative.
 \end{theorem}
 \begin{proof}
-Splitting gives $q\ge c+u$. Composing stages within $\epsilon/2$ of each infimum gives $q\le c+u+\epsilon$ for every $\epsilon>0$. Since $j\le q$, expansion gives (\ref{eq:split}) and the sign of each term. The option to ignore $K$ implies $u\le j$. Substitution of $q=c+u$ proves the remaining claims.
+Splitting gives $q\ge c+u$. Composing stages within $\epsilon/2$ of their respective infima gives $q\le c+u+\epsilon$ for every $\epsilon>0$. Hence $c=q-u$. Restriction gives $q\ge j$ and free disposal gives $u\le j$ under the supply assumption. Inserting $j$ between $q$ and $u$ gives the boxed identity. Finally $b\ge c$ and $v\ge u$. Substituting $q=c+u$ proves (\ref{eq:split}).
 \end{proof}
-An optimal plan through $K$ exists precisely when $q=j$ and both stage infima are attained. For a worst-case objective, additivity must hold for the objective itself. Separate worst cases of two stages need not coincide.
+An optimal plan through $K$ exists exactly when $q=j$ and both stage infima are attained. A worst-case objective must itself be additive at the interface. The worst cases of the stages can differ.
 
 \subsection{The three losses as shares of inefficiency}
 For $J_A=b+v$, $J^*=j$ and $0<E^*\le E_A<\infty$, (\ref{eq:split}) yields
@@ -418,7 +426,7 @@ For $J_A=b+v$, $J^*=j$ and $0<E^*\le E_A<\infty$, (\ref{eq:split}) yields
 \]
 Division by $J_A$ gives the corresponding decomposition of $1-I$. A common compulsory charge cancels from the numerator.
 
-For direct expansion in Table~\ref{tab:opening}, impose the empty library after preparation. Then $b=c=0$, $v=u=q=16$ and $j=11$. All five units are selection loss. This restriction precludes further preparation, so the additional hypothesis for $V_K$ fails. For the installed lemma, $c=3$, $u=8$ and $q=j=11$, hence $V_K=3$. An unrecorded random seed shared between stages can invalidate composition itself.
+For direct expansion in Table~\ref{tab:opening}, impose the empty library after preparation. Then $b=c=0$, $v=u=q=16$ and $j=11$. All five units are selection loss. This restriction precludes further preparation, so the additional hypothesis for $V_K$ fails. For the installed lemma, four requests give $3=3+0$ in the boxed identity. One request gives $j=4$, $u=2$ and $q=5$, hence $3=2+1$.
 \clearpage
 
 \subsection{The geometry of a library}
@@ -1272,7 +1280,7 @@ Only $e_{t,0,t}$ and $e_{a+t,a+t,0}$ survive at that wire label. Each contribute
 \subsection{Efficiency for a single consumable supply}
 Let the agent choose one of the two supplies before a public task $D_r$ and pay a common mandatory access fee $F>0$. The two total scores within that menu are $1$ and $F/(F+q-1)$. At fixed $F$ the second score tends to zero as $q$ increases with $d>2^q$. After removing $F$, the optimal excess is zero. The correct report is the absolute gap $q-1$. A relative excess score would require a positive optimal excess.
 
-The many-copy estimates and the treatment of joint errors are in the technical companion \cite{archive}. This one-copy experiment uses no asymptotic conversion rate.
+The one-copy experiment uses no asymptotic conversion rate or approximation across multiple copies.
 \clearpage
 
 \section{Deadlines and the cost of reliability}\label{sec:deadline}
@@ -1491,7 +1499,7 @@ The measurement model separates three operations on a common set of feasible cos
 \subsection{Principal implications}
 Additivity determines the representation of a specified cost function, whereas the relative prices remain empirical or experimental inputs. Theorem~\ref{thm:calibrated} characterizes the ratio scale by aggregation over additive expenditures. A compulsory charge preserves within-protocol rankings but can eliminate the asymptotic distinction between policies in total efficiency.
 
-The interface and history decompositions answer different attribution problems. Theorem~\ref{prop:cut} allocates excess expenditure to construction, selection and use at a fixed intermediate state. Theorem~\ref{thm:finite} instead measures local losses under a least favorable mixture and the additional cost of evaluating the policy in its own worst case. The set of possible aggregate attributions is a segment (Corollary~\ref{cor:identified}). Its endpoints may differ even at a known optimum.
+Theorem~\ref{prop:cut} identifies the gap between acquisition cost and knowledge value as the selection loss. The same loss appears in the decomposition of excess expenditure into construction, selection and use. Theorem~\ref{thm:finite} instead measures local losses under a least favorable mixture and the additional cost of evaluating the policy in its own worst case. The set of possible aggregate attributions is a segment (Corollary~\ref{cor:identified}). Its endpoints may differ even at a known optimum.
 
 Theorem~\ref{thm:representation} separates the existence of geometric thresholds from their interpretation as resources. Equations~(\ref{eq:two}) connect the latter to actual observations. For compositional queries, simultaneous first uses have lower-order cost and the explicit policy attains asymptotic efficiency one. For automata, the packing and voting bounds give a uniform positive guarantee. For the training experiment, the available comparison gives an upper bound against a larger class.
 
@@ -1499,9 +1507,10 @@ Theorem~\ref{thm:representation} separates the existence of geometric thresholds
 When observations serve several goals, separate lower bounds may count the same cost twice. A general method for extracting tight bounds from the shared derivation structure remains open. The nonconcavity of the packing bound leaves the concavity of the full automaton value undetermined. Efficient attainment of the low-price automaton bound under polynomial local work is also unresolved here. For empirical systems, finite traces alone generally leave both the admissible comparison class and the reliability frontier underdetermined.
 
 \subsection{Verification and scope}
-The reproducible checks use Lean 4.19.0 and Std. The command \unit{python3 scripts/check.py --extended} builds the proofs, audits transitive axioms and runs the experiments. The supplementary calculations use \unit{python3 scripts/check\_notes.py}. The audit permits only \unit{propext}, \unit{Classical.choice} and \unit{Quot.sound}. It covers 63 modules and 3,958 theorem declarations including generated auxiliaries.
+The command \unit{python3 scripts/check.py --extended} checks the Lean proofs and experiments. The axiom audit permits only \unit{propext}, \unit{Classical.choice} and \unit{Quot.sound}. The supplementary calculations use \unit{python3 scripts/check\_notes.py}.
 
-\unit{KnowledgeSelection} verifies interface identities and \unit{Efficiency} checks finite score arithmetic. \unit{PriceCurve} proves the natural-number grid representation from affine supports, its envelope conditional on sharp witnesses, separate resource bounds after clearing denominators and the two-world calculation. The script \unit{witness\_geometry.py} checks rational examples. The real-price representation, witness polytope, minimax argument, analytic word counts and asymptotic DFA bounds have mathematical proofs. The proof index \unit{proofs/README.md} specifies the formal scope. The technical companion \cite{archive} retains the extended models.
+Lean verifies the algebraic calibration argument, the interface identities, the loss decomposition for finite flows and interpolation between given rational witnesses. On the integer price grid it checks representation from affine supports, uniqueness of positive threshold masses and the resource converse for ordered rows. The minimax existence argument, real-price extension and asymptotic estimates have mathematical proofs. The index in \unit{proofs/README.md} records the hypotheses and scope of each formal result.
+
 \clearpage
 
 \begin{thebibliography}{99}\raggedright\small\setlength{\itemsep}{2pt}
@@ -1548,6 +1557,5 @@ The reproducible checks use Lean 4.19.0 and Std. The command \unit{python3 scrip
 \bibitem{colton} S. Colton, A. Bundy and T. Walsh. Automatic concept formation in pure mathematics. \emph{IJCAI}, 1999.
 \bibitem{kaliszyk} C. Kaliszyk and J. Urban. Learning-assisted theorem proving with millions of lemmas. \emph{Journal of Symbolic Computation}, 2015. \unit{arXiv:1402.3578}.
 \bibitem{lord} F. M. Lord. \emph{Applications of Item Response Theory to Practical Testing Problems}. Lawrence Erlbaum Associates, 1980.
-\bibitem{archive} haodi li and GPT. \emph{Measuring Problem-Solving Intelligence}. Companion research edition, \unit{paper/mpi-research.pdf}, revision \unit{1f7365f}.
 \end{thebibliography}
 \end{document}

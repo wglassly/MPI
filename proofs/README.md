@@ -1,33 +1,35 @@
 # Proof index for MPI
 
-[Paper](../paper/mpi-v0.3.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
+[Paper](../paper/mpi.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
 
-Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
+Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. The deadline and audit supplements import `Robustness`.
 
-## Efficiency in the v0.4 review draft
+## Knowledge value, calibration and decision loss
 
-[KnowledgeSelection](MPI/KnowledgeSelection.lean) establishes the interface identities of Theorem 5.2. In namespace `KnowledgeSelection.Cut`, `forced_eq` gives the constrained infimum, `loss_identity` identifies selection loss, and `value_bounds` uses the separate hypothesis `CanIgnore`. The calibration result (Theorem 3.2) and the finite minimax identity (Theorem 7.2) have mathematical proofs in the manuscript.
+- [KnowledgeSelection](MPI/KnowledgeSelection.lean) proves Theorem 5.2 over ordered additive scales. `KnowledgeSelection.Cut.value_selection` derives the acquisition identity, bounds and equality criterion from `Optima`, the forced infimum and `CanIgnore`. The complete state is encoded by `split` and `paste`. The supplied state uses the same continuation menu. `three_losses` does not require disposal.
+- [Calibration](MPI/Calibration.lean) proves the uniqueness direction of Theorem 3.2. `MPI.Calibration.calibrated` uses normalization, scaling, chaining and aggregation of two comparisons. Its conclusion is the division-free equality $y s(x,y)=x$. The scale operations are explicit hypotheses. The real power classification in Proposition 3.1 is separate.
+- [DecisionLoss](MPI/DecisionLoss.lean) proves `Flow.telescope` and `Flow.residual` for finite flows with nonnegative, denominator-cleared charges. A history-action pair contributes its weighted outgoing cost and successor potentials less its departure potential. Balance cancels all interior terms. Identifying the initial potential with the minimax value uses the sharp law constructed in the paper. `interpolate` mixes two certifying laws and their loss numerators at rational weights. Existence of endpoints, the real interval and the derivative characterization remain mathematical proofs.
 
-In [Efficiency](MPI/Efficiency.lean), `MPI.Efficiency.Opening.optimum` proves attainability and minimality of $\min(3m,3+m)$ before the common delivery charge for every number of requests. The service model permits mixtures of three-step expansions and licensed one-step calls. `Opening.four` checks the four-request comparison. The [opening audit](../paper/mpi-v0.4-draft.pdf#page=4) derives these actions from two rewrite rules.
+In [Efficiency](MPI/Efficiency.lean), `MPI.Efficiency.Opening.optimum` proves attainability and minimality of $\min(3m,3+m)$ before the common delivery charge for every number of requests. The service model permits mixtures of three-step expansions and licensed one-step calls. `Opening.four` checks the four-request comparison. The [opening audit](../paper/mpi.pdf#page=4) derives these actions from two rewrite rules.
 
-The same file checks the finite arithmetic for the two scores, including `masking` for every factor, the normalized loss numerator, and the DFA midpoint violation using `PriceCurve.digitRows`. The theorem `no_rows` excludes finite integer rows. The concavity argument for real rows, the asymptotic restart example, the general progress certificate and the reliability frontier are proved in the [draft](../paper/mpi-v0.4-draft.pdf). The deadline cutoff uses [Deadline](MPI/Deadline.lean). The sections referenced below use the earlier editions.
+The same file checks the finite arithmetic for the two scores, including `masking` for every factor, the normalized loss numerator, and the DFA midpoint violation using `PriceCurve.digitRows`. The theorem `no_rows` excludes finite integer rows. The concavity argument for real rows, the asymptotic restart example, the general progress certificate and the reliability frontier are proved in the [paper](../paper/mpi.pdf). The deadline cutoff uses [Deadline](MPI/Deadline.lean). Earlier section numbers in component-level notes refer to the corresponding historical sources in Git.
 
 ## Price curves and system comparisons
 
 In [PriceCurve](MPI/PriceCurve.lean), `discrete_representation` constructs a finite threshold sum plus an affine term for a nondecreasing natural-valued sequence with nonincreasing increments on the entire natural grid. `fixed_law` derives this form from supporting affine costs. `envelope` assumes a sharp witness at each price and allows infinitely many laws. `split_resources` proves the lower bound from the two resource inequalities after clearing denominators. `attribution` checks the two-world arithmetic with integer multiplicities.
 
-The general attribution interval, finite minimax step, real-price representation and uniqueness, fractional converse and asymptotic information condition have mathematical proofs in [the review draft](../paper/mpi-v0.4-draft.pdf#page=18).
+[ResourceConverse](MPI/ResourceConverse.lean) proves `canonical` on the integer grid, including uniqueness of the affine part and the total weight at each positive threshold. For Proposition 9.3, `thresholds_suffice` constructs one allocation in descending threshold order and `resource_iff` proves both directions with integer weights and charges. Rational costs can be scaled to this grid. The real-price representation, real allocation theorem and asymptotic information condition have mathematical proofs in [§§9–10](../paper/mpi.pdf#page=21).
 
 - [PriceCurve](MPI/PriceCurve.lean) imports the original grammar and digit proofs. `marginal` and `response` recover the discrete weighted threshold counts. `grammar` uses `MPI.Code.grammar_converse`. `work` retains wrong-decision penalties. `digit_lower` and `digit_upper` apply the adaptive tree bounds to the same function. `mixed` adds two conditional lower bounds on a product space.
 - [SystemTransfer](MPI/SystemTransfer.lean) checks the finite numerical part of simulation, including event expansion, equivalence, optimal values, uniform relative error (`matching`) and a two-source `counterexample`. Admissibility and information preservation are required of the chosen policy types and translations. The file does not construct a compiler for arbitrary machines.
-- [Sections 36–41](../paper/mpi-research.pdf#page=37) give the reductions to these interfaces. The infinite-source analysis, the mixed-controller conditioning argument, packed DFA envelope, voting algorithm and asymptotic transfers are mathematical proofs. The pilot experiment in the paper specializes Note 03 to one scalar per block.
+- [Sections 9–14](../paper/mpi.pdf#page=21) give the reductions to these interfaces. The infinite-source analysis, the mixed-controller conditioning argument, packed DFA envelope, voting algorithm and asymptotic transfers are mathematical proofs. The pilot experiment in the paper specializes Note 03 to one scalar per block.
 
 ## Necessity and feedback timing
 
 [Experiments and exact optima](../paper/MPI-Necessity.md)
 
 - [CommitTime](MPI/CommitTime.lean) proves the finite regret identity and common-minimizer criterion in `refinement`, the fee bound in `write_window` and the conditional replay inequality in `replay_price`. Row costs include probability weights after clearing denominators.
-- [CommitCover](MPI/CommitCover.lean) proves the exact proof lengths and fair-bit identity in `cover_identity` and `one_bit` using `ProofDag`. The theorems `dual` and `bracket` verify certificates. The complexity classification, greedy guarantee and arbitrary-depth bounds are proved on paper in [§§34–35](../paper/mpi-research.pdf#page=35).
+- [CommitCover](MPI/CommitCover.lean) proves the exact proof lengths and fair-bit identity in `cover_identity` and `one_bit` using `ProofDag`. The theorems `dual` and `bracket` verify certificates. The complexity classification, greedy guarantee and arbitrary-depth bounds are proved on paper in [§13](../paper/mpi.pdf#page=32).
 - [KRLNecessity](MPI/KRLNecessity.lean) proves `MPI.Necessity.necessity` by deleting each permission while retaining the other two. `formula` optimizes all per-tag depths. `replay` checks the old substitution effect and `stable_control` removes the observation deadline.
 - [PricedReuse](MPI/PricedReuse.lean) proves `MPI.Necessity.priced_reuse` and `timing` for a uniform hidden digit controlling the proof requests. `example16` checks the optimum without shared inference. The many-digit asymptotic price theorem remains a hand proof.
 
@@ -61,7 +63,7 @@ The general attribution interval, finite minimax step, real-price representation
 
 ## Cost comparisons and incomplete records
 
-The current build checks 63 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 66 substantive modules. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |
