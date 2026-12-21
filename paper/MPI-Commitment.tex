@@ -36,7 +36,8 @@ If this simulation is available for every prepared policy, take near minimizers 
 \subsection{What is the value of feedback before a commitment?}
 In a fixed information cell let $s$ denote the finer signal, with positive masses $p_s$ summing to one. Take a common finite menu of states $a$. Let $C_s(a)$ include construction, retention and the optimal remaining service cost conditional on $s$. Compare schedules that differ only in whether $s$ is available at commitment. Both know $s$ during continuation. Put $c_s^*=\min_a C_s(a)$.
 
-\begin{theorem}[Value of a later commitment]\label{thm:commit}
+This is the classical expected value of perfect information (EVPI) for the state $s$ \cite{raiffa,howard}. If $s$ reveals only part of the world, it prices that signal after averaging the remaining uncertainty. Here the action is the library installed at the commitment point.
+\begin{theorem}[EVPI at a commitment]\label{thm:commit}
 With the same prices, feasibility and feedback law,
 \[
  \underbrace{\min_a\sum_s p_s C_s(a)}_{J_{\rm early}}
@@ -103,7 +104,7 @@ Both worlds request all item judgments $Q_x$. The second also requests every tok
 
 To apply Theorem~\ref{thm:commit} with a common finite menu, use subsets of the $m$ tokens and $u$ outputs that can be derived together, paying once per selected judgment. Charge $2(u+m)+1$ for a failed plan. Failing in even one world then costs more in expectation than serving both.
 
-\textbf{Computational consequence.} On this explicit family, deciding if the saving is at least $(m-k)/2$ is NP-complete. The reduction from Set Cover \cite{karp} creates one rule per set and per incidence. Instances with uncovered items can be mapped to a fixed no instance. A cover of size at most $k$ certifies the threshold. The same construction makes exact valuation NP-hard for any larger model admitting this restriction. Earlier work proves hardness for small reusable proofs \cite{smallproofs}. The equality here prices a change in the time of disclosure.
+\textbf{Computational consequence.} On this explicit family, deciding if the saving is at least $(m-k)/2$ is NP-complete. The reduction from Set Cover \cite{karp} creates one rule per set and per incidence. Instances with uncovered items can be mapped to a fixed no instance. A cover of size at most $k$ certifies the threshold. The same construction makes exact valuation NP-hard for any larger model admitting this restriction. The first world already contains Set Cover. The bit exposes this existing difficulty in a difference of bills. Earlier work proves hardness for small reusable proofs \cite{smallproofs}. Krause and Guestrin \cite{krause} proved $\mathrm{NP}^{\mathrm{PP}}$-hardness of optimizing information value on polytrees and $\#\mathrm P$-completeness of evaluating a decision-theoretic objective on naive Bayes models. Our calculation isolates disclosure time in a two-level proof system.
 
 \subsection{Equal local counts, different signal values}
 Take six vertices as items and six edges as sets. Every edge serves two items and each item has two possible producers. In a six-cycle, three alternating edges cover all vertices. Two disjoint triangles require two edges each. The pre-signal cost is 12 in both cases. The savings are $3/2$ and $1$ respectively. Local degrees, edge costs and the signal entropy agree.

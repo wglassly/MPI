@@ -4,6 +4,10 @@
 
 Use Python 3.10 or later with assertions enabled. Run commands from the repository root. The v0.3 checks need no external data, network access or third-party Python packages. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 
+## Price curves
+
+Run `python3 experiments/price_curve.py` with the standard library. It checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
+
 ## Commitments and shared proofs
 
 Run `python3 experiments/commit_cover.py` to compare breadth-first proof search with exhaustive subset optimization and check greedy upper and dual lower bounds. The standard suite covers all 4,056 coverable incidence tables with one to three items and one to four sets, plus a six-cycle and two disjoint triangles. See [§§34–35](../paper/mpi-research.pdf#page=35).

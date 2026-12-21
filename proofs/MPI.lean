@@ -34,3 +34,5 @@ import MPI.DFAWitness
 import MPI.PricedReuse
 import MPI.CommitTime
 import MPI.CommitCover
+import MPI.PriceCurve
+import MPI.SystemTransfer

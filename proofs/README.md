@@ -4,6 +4,12 @@
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
+## Price curves and system comparisons
+
+- [PriceCurve](MPI/PriceCurve.lean) imports the original grammar and digit proofs. `marginal` and `response` recover the discrete weighted threshold counts. `grammar` uses `MPI.Code.grammar_converse`. `work` retains wrong-decision penalties. `digit_lower` and `digit_upper` apply the adaptive tree bounds to the same function. `mixed` adds two conditional lower bounds on a product space.
+- [SystemTransfer](MPI/SystemTransfer.lean) checks the finite numerical part of simulation, including event expansion, equivalence, optimal values, uniform relative error (`matching`) and a two-source `counterexample`. Admissibility and information preservation are required of the chosen policy types and translations. The file does not construct a compiler for arbitrary machines.
+- [Sections 36–41](../paper/mpi-research.pdf#page=37) give the reductions to these interfaces. The infinite-source analysis, the mixed-controller conditioning argument, packed DFA envelope, voting algorithm and asymptotic transfers are mathematical proofs. The pilot experiment in the paper specializes Note 03 to one scalar per block.
+
 ## Necessity and feedback timing
 
 [Experiments and exact optima](../paper/MPI-Necessity.md)
@@ -43,7 +49,7 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 ## Cost comparisons and incomplete records
 
-The current build checks 60 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 62 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

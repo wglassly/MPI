@@ -2,7 +2,7 @@
 
 **haodi li and GPT** · Working paper v0.3 · 21 December 2026
 
-[Paper](paper/mpi-v0.3.pdf) · [LaTeX source](paper/mpi-v0.3.tex) · [Questions and answers](paper/QA.md) · [Proof index](proofs/README.md) · [Experiments](experiments/README.md) · [Results](results/krl.csv) · [License](LICENSE)
+[Research draft](paper/mpi-research.pdf) · [v0.3](paper/mpi-v0.3.pdf) · [LaTeX source](paper/mpi-v0.3.tex) · [Questions and answers](paper/QA.md) · [Proof index](proofs/README.md) · [Experiments](experiments/README.md) · [Results](results/krl.csv) · [License](LICENSE)
 
 ## Research branch · What does a failed prediction cost?
 
@@ -16,11 +16,30 @@ The long-horizon cost rises from order $ds\log s$ at equal prices to $ds^2$ at $
 
 [Three deletion tests](paper/MPI-Necessity.md) hold one task law fixed and retain two permissions at a time. Each omission can cost an unbounded factor. [The timing theorem](proofs/MPI/PricedReuse.lean) couples the hidden digit to the requested proof and prices the moment at which feedback becomes usable.
 
+## How the models fit together
+
+For a chosen system, specify observable histories, permissible commits, reuse and event prices. Separate the compulsory charge before comparing excess costs. [Sections 36–41](paper/mpi-research.pdf#page=37) derive a common price curve and identify which conclusions transfer to another system.
+
+$$
+H(x)=\sum_i w_i\min(x,z_i).
+$$
+
+| Contract | Variable price and alternative | What the curve determines |
+| --- | --- | --- |
+| [Grammar queries](paper/MPI-Grammar.tex) | Early price versus probability of ever needing a coefficient | Upper bound and lower bound within the simultaneous first-use correction |
+| [Scalar work](paper/MPI-Compute.tex) | Early price versus block or pair activation probability | Exact pair bill for one scalar per block, weighted gate bounds for larger blocks |
+| [Verified DFA](paper/MPI-DFA-Prices.md) | Failure price in purchase units versus remaining candidate count | Exact Bayes cost per digit with weight $1/b$. A maximum over packed digit families recovers the minimax order. |
+| [Unknown grammar](paper/MPI-Unknown-Grammar.md) | The source determines the thresholds before they can be estimated | Uniformly matching the oracle is stronger than matching its growth rate. |
+
+[Section 39](paper/mpi-research.pdf#page=40) gives a joint stream theorem for independent hidden inputs with separate paid channels and an example of double counting with a shared hidden bit. [Sections 40–41](paper/mpi-research.pdf#page=41) prove transfer of growth orders under uniform mutual constant-cost simulation. In Note 03 with one scalar per block, repricing early work from half price to full price preserves these orders and eliminates the need for pilots. Uniform distortion tending to one in both directions up to a common change of units suffices to transfer the pilot threshold.
+
+[Section source](paper/MPI-Systems.tex) · [Formal scope](proofs/README.md#price-curves-and-system-comparisons) · [Numerical checks](experiments/price_curve.py)
+
 ## When is it worth waiting for feedback?
 
-The [research draft, §§31–35](paper/mpi-research.pdf#page=32) specifies the derivation rules, observable history and lifetime of each commitment. If preparation can be replayed with unchanged continuation and a write fee at most $w$, a fixed relative price $0<\lambda\le 1$ gives $J_{RL}\le J_{KRL}/\lambda+w$. For a common finite menu, seeing a signal before commitment saves zero exactly when all positive-probability outcomes have a common optimal action.
+The [research draft, §§31–35](paper/mpi-research.pdf#page=32) specifies the derivation rules, observable history and lifetime of each commitment. If preparation can be replayed with unchanged continuation and a write fee at most $w$, a fixed relative price $0<\lambda\le 1$ gives $J_{RL}\le J_{KRL}/\lambda+w$. The classical [value of information](https://doi.org/10.1109/TSSC.1966.300074) vanishes for a common finite menu exactly when all positive-probability outcomes have a common optimal action. A late seal and one write with the same information, options and lifetime differ by at most the installation fee.
 
-With shared derivations, even one fair bit can be hard to price. A depth-two system built from $m$ sets with minimum cover size $\tau$ saves exactly $(m-\tau)/2$ when the bit arrives before sealing. The draft gives checkable upper and lower bounds.
+The [complexity of information value](https://doi.org/10.1613/jair.2737) has been studied in graphical models. Here the difficulty already occurs in optimizing a proof for one world. A depth-two system built from $m$ sets with minimum cover size $\tau$ saves exactly $(m-\tau)/2$ when the bit arrives before sealing. The draft gives checkable upper and lower bounds.
 
 [Section source](paper/MPI-Commitment.tex) · [Lean coverage](proofs/README.md#necessity-and-feedback-timing) · [Exhaustive check](experiments/commit_cover.py). Run `python3 scripts/build_research.py` with XeLaTeX to build the integrated draft from the unchanged v0.3 source.
 
@@ -123,7 +142,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,875 theorem declarations including generated auxiliaries in 60 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,906 theorem declarations including generated auxiliaries in 62 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 
