@@ -4,7 +4,7 @@
 
 [Lean proof and scope](MPI-Pilot-Proof.md) · [Formal entry point](../proofs/MPI/PilotWord.lean)
 
-The formal proof uses independent pilot blocks per position and an explicit uniform source with a nearby perturbation. Its conclusion is conditional on the finite cost hypotheses in `WordCosts`. Lean also proves the complete-word extension under a finite simulation inequality. Instantiating both interfaces for arbitrary exact real programs remains a hand argument.
+The formal proof uses independent pilot blocks per position and an explicit uniform source with a nearby perturbation. Its conclusion is conditional on the finite cost hypotheses in `WordCosts`. Lean also proves the complete-word extension under a finite simulation inequality. The [finite converse proofs](MPI-Finite-Proofs.md) derive the scalar-path penalty below. Instantiating both interfaces for arbitrary exact real programs remains a hand argument.
 
 A source parameter error of size $\delta$ can change the probability of a word of length $n$ by a factor exponential in $n\delta$. The words that determine the preparation decision have length of order $\log m$. This gives a statistical threshold for the cost of ignorance.
 

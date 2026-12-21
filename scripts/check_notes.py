@@ -68,3 +68,11 @@ if __name__ == "__main__":
                            cwd=ROOT,check=True)
         match(read(output),"pilot_threshold.csv",18)
         match(run(tmp,"shared_words"),"shared_words.csv",18)
+        subprocess.run([sys.executable,"experiments/verified_dfa.py"],cwd=ROOT,check=True)
+        prices, figure = tmp/"shared_prices.csv", tmp/"shared_prices.svg"
+        subprocess.run([sys.executable,"experiments/price_shared.py","--out",str(prices),
+                        "--svg",str(figure)],cwd=ROOT,check=True)
+        match(read(prices),prices.name,64)
+        for path in (prices,figure):
+            assert path.read_bytes() == (ROOT/"results"/path.name).read_bytes(), path
+        print("PASS price boundaries and chart")

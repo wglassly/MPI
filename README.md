@@ -39,7 +39,7 @@ The two devices attain both endpoints on every prefix. For $c,d>0$ the envelope 
 
 ## How much prior knowledge does efficient reuse require?
 
-Three research notes extend the setup and reuse model in §§26–30. The v0.3 manuscript stays fixed. Eight new Lean modules cover the pilot threshold under explicit cost hypotheses.
+Three research notes extend the setup and reuse model in §§26–30. The v0.3 manuscript stays fixed. The [finite converse guide](paper/MPI-Finite-Proofs.md) covers two new Lean proofs for the query and scalar models. The pilot equivalence has separate finite cost hypotheses.
 
 | Note | Question | Result |
 | --- | --- | --- |
@@ -49,9 +49,9 @@ Three research notes extend the setup and reuse model in §§26–30. The v0.3 m
 
 In Note 02, $y_{uv}$ is the sum of the fitted means of two disjoint data blocks. Write $w_j$ for the smaller of the early price and the probability that index $j$ occurs, $D$ for the sum of $w_j$ over pairs, and $h_i$ for the sample count of block $i$. Even programs that never explicitly compute a mean obey
 
-$
+$$
 D+\sum_i (h_i-2)_+w_i\le A^*\le D+\sum_{i:h_i>1}h_i w_i .
-$
+$$
 
 The proof cuts the computation graph at every gate producing a score. It then counts the remaining scalar combinations without charging the score gates twice. A separate reset-machine result includes memory traffic. It gives a sharp first correction to one read per request when sample counts grow at least quadratically under the specified block design.
 
@@ -59,7 +59,9 @@ The proof cuts the computation graph at every gate producing a score. It then co
 
 [The Lean theorem](proofs/MPI/PilotWord.lean) proves the equivalence for any experiment satisfying the finite cost interface. The [proof guide](paper/MPI-Pilot-Proof.md) identifies each hypothesis and the remaining hand proof for the real-input machine.
 
-[Shared rules and transfer](paper/MPI-Shared-Words.md) addresses the free-word limitation. Knowing a letter-composition rule changes the unit-price query optimum from polynomial growth to a constant at fixed alphabet size. A separate shared-matrix experiment compares aligned training, shuffled labels and a zero predictor on unseen long words. It reports first-pass exactness, adaptation steps and total FLOPs. The independent per-word experiment above measures the scheduling of fixed work.
+**Can a learner discover a simple rule?** With a local verifier and a unit fee for a rejection or purchased value, the [unknown-size learner](paper/MPI-Verified-Learning.md) has tight worst-case excess $\Theta(\min\{m,ds\log s\})$ on binary machines with at most $s$ states and $d$ letters. The compulsory checks cost $mv$ separately. A polynomial-work alternative makes at most $s-1$ mistakes using additional paid queries. The proof and [finite tests](experiments/verified_dfa.py) specify the two contracts.
+
+**When does shared training pay?** Training on words of lengths 2–3 gives 79.224% first-pass exactness at lengths 7–9, versus 0.033% with labels shuffled within length. The [label-price and reuse chart](paper/MPI-Shared-Words.md#label-price-and-reuse) charges training, support and verification. Free support and checks favor direct fallback at every horizon. At 200 FLOPs per support example, five examples per training matrix and free checks, the two shared policies recover their costs at 60 and 18 streams respectively, without and with singleton labels.
 
 ## What the score means
 
@@ -91,7 +93,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,105 theorem declarations including generated auxiliaries in 38 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,269 theorem declarations including generated auxiliaries in 45 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

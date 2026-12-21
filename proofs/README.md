@@ -4,6 +4,13 @@
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
+## Finite converse supplement
+
+[Guide to the two finite models](../paper/MPI-Finite-Proofs.md)
+
+- [MPI.Code.grammar_converse](MPI/Residual.lean) proves the coded lower bound, including the residual symbols. [QueryTree](MPI/QueryTree.lean), [CodedConverse](MPI/CodedConverse.lean) and [CodeMass](MPI/CodeMass.lean) supply trie restriction, price aggregation and the variable-length code inequality.
+- [MPI.Cut.scalar_regret](MPI/ScalarPath.lean) derives the missing and excess gate penalties from symbolic paths. [GateCut](MPI/GateCut.lean) proves the disjoint charges, and [FinitePrice](MPI/FinitePrice.lean) prices them over any finite stream list.
+
 ## Pilot threshold supplement
 
 [Proof guide and scope](../paper/MPI-Pilot-Proof.md) · [Entry point](MPI/PilotWord.lean) · [Word model](../paper/MPI-Unknown-Grammar.md)
@@ -12,7 +19,7 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 ## Cost comparisons and incomplete records
 
-The current build checks 38 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 45 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

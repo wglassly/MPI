@@ -16,6 +16,8 @@ Run `python3 scripts/check_notes.py` for the supplement tables. This is separate
 | `python3 experiments/neural_exchange.py --out neural-run.csv` | Fit small ReLU networks from a common initialization. Reproduce the rounded [neural table](../results/neural_exchange.csv) from a more detailed ledger. The reported run used NumPy 2.3.5. |
 | `node experiments/pilot_threshold.js > pilot-run.csv` | [Note 03](../paper/MPI-Unknown-Grammar.md). Evaluate the Bayes risk at 18 horizon and pilot-count combinations. Compare numerically with [pilot_threshold.csv](../results/pilot_threshold.csv). |
 | `python3 experiments/shared_words.py --out shared-run.csv` | [Shared transfer](../paper/MPI-Shared-Words.md) with and without singleton training labels. Check all [18 rows](../results/shared_words.csv) including the zero and shuffle controls. |
+| `python3 experiments/price_shared.py --out prices.csv --svg prices.svg` | Reprice the frozen seed means. Verify the [64 crossings](../results/shared_prices.csv) including limits and [both plots](../results/shared_prices.svg). |
+| `python3 experiments/verified_dfa.py` | [Unknown rule](../paper/MPI-Verified-Learning.md). Check the online learners, failure bounds and selector witnesses with no state count supplied to either learner. |
 
 For typeset copies of the first two notes, compile `MPI-Grammar.tex` and `MPI-Compute.tex` in `paper/` with a full XeLaTeX distribution. Only the source is included for these supplements. The third note is readable directly on GitHub.
 

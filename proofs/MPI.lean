@@ -24,3 +24,6 @@ import MPI.MPIPooled
 import MPI.TestMenu
 import MPI.MPIReusableSharp
 import MPI.PilotComplete
+
+import MPI.ScalarPath
+import MPI.Residual
