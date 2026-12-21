@@ -10,7 +10,9 @@ Run `python3 experiments/opening_ledger.py` to reproduce the [opening table](../
 
 ## Price curves
 
-Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi-v0.4-draft.pdf#page=26) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
+Run `python3 experiments/witness_geometry.py` for the [attribution interval](../paper/mpi-v0.4-draft.pdf#page=18) and [price representation](../paper/mpi-v0.4-draft.pdf#page=21). Using exact rational arithmetic, the script checks 768 policy attributions and their one-sided derivatives, 560 affine menus and 704 resource budgets. It includes the two-world examples and the fractional allocation converse. Only the standard library is required.
+
+Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi-v0.4-draft.pdf#page=29) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
 
 ## Commitments and shared proofs
 

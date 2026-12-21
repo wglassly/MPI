@@ -14,9 +14,9 @@ The [opening example](paper/mpi-v0.4-draft.pdf#page=4) distinguishes a reduction
 
 - [§§2–3](paper/mpi-v0.4-draft.pdf#page=6) distinguish total efficiency $I=J^*/J_A$ and excess efficiency $I_E=(J^*-c_0)/(J_A-c_0)$ on their positive domains. Aggregation by expenditure shares selects the first power among nonconstant scales when the two costs are additive.
 - [§§4–6](paper/mpi-v0.4-draft.pdf#page=9) give a decomposition at a complete interface, a conversion distance for reusable knowledge and a simultaneous separation of three permissions.
-- [§7](paper/mpi-v0.4-draft.pdf#page=15) derives a local certificate and an exact finite minimax loss identity under perfect recall and the stated policy closure assumptions.
-- [§§8–13](paper/mpi-v0.4-draft.pdf#page=18) distinguish representation size from acquisition cost, derive price bounds for word grammars and automata, and specify when observation costs compose.
-- [§§14–20](paper/mpi-v0.4-draft.pdf#page=31) treat translation, restricted tests, consumable resources, reliability, experiments and evidentiary limits.
+- [§7](paper/mpi-v0.4-draft.pdf#page=15) derives a local certificate and an exact finite minimax loss identity under perfect recall and the stated policy closure assumptions. [Corollary 7.3](paper/mpi-v0.4-draft.pdf#page=18) identifies all attainable aggregate loss pairs across least favorable laws.
+- [§§8–13](paper/mpi-v0.4-draft.pdf#page=19) distinguish representation size from acquisition cost, derive price bounds for word grammars and automata, and specify when observation costs compose.
+- [§§14–20](paper/mpi-v0.4-draft.pdf#page=34) treat translation, restricted tests, consumable resources, reliability, experiments and evidentiary limits.
 
 Build the standalone review draft by running `xelatex mpi-v0.4-draft.tex` twice in `paper/`. The older research edition remains the technical companion. The section numbers below refer to that edition or to the named release.
 
@@ -34,7 +34,16 @@ The long-horizon cost rises from order $ds\log s$ at equal prices to $ds^2$ at $
 
 ## How the models fit together
 
-For a chosen system, specify observable histories, permissible commits, reuse and event prices. Separate the compulsory charge before comparing excess costs. [Sections 36–41](paper/mpi-research.pdf#page=37) derive a common price curve and identify which conclusions transfer to another system.
+For a chosen system, specify observable histories, permissible commits, reuse and event prices. Separate the compulsory charge before comparing excess costs. Under the finite protocol of [Theorem 9.1](paper/mpi-v0.4-draft.pdf#page=21), change only the nonnegative unit price of one event. For each fixed law the intercept, terminal slope, positive breakpoints and slope drops determine a unique representation.
+
+$$
+D_\nu(x)=a_\nu+b_\nu x+\sum_i w_{\nu i}\min(x,z_{\nu i}),\qquad
+V_U(x)=\max_{\nu\in\operatorname{conv}(\mathcal P)}D_\nu(x).
+$$
+
+The laws attaining this maximum give the attribution interval at that price. Even two worlds and two actions can require a continuum of maximizing laws as prices vary. [Exact examples](experiments/witness_geometry.py) illustrate both effects.
+
+To derive thresholds from operations, [Propositions 9.2–9.3](paper/mpi-v0.4-draft.pdf#page=23) separate bounds on the repriced quantity and the remaining expenditure. For finite rows, an unconstrained fractional allocation exists exactly when the corresponding scalar bound holds at every price. Grammar transcripts and digit tests supply allocations with a direct interpretation. [Corollary 10.3](paper/mpi-v0.4-draft.pdf#page=26) constrains even coded preparation in every asymptotically efficient grammar policy. The following comparisons use the threshold sum
 
 $$
 H(x)=\sum_i w_i\min(x,z_i).
@@ -158,7 +167,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,933 theorem declarations including generated auxiliaries in 63 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,958 theorem declarations including generated auxiliaries in 63 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

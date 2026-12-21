@@ -13,6 +13,8 @@ run_cmd do
     ``MPI.Efficiency.masking, ``MPI.Efficiency.loss, ``MPI.Efficiency.no_rows,
     ``MPI.SystemTransfer.event, ``MPI.SystemTransfer.trans, ``MPI.SystemTransfer.optimum,
     ``MPI.SystemTransfer.matching, ``MPI.SystemTransfer.counterexample,
+    ``MPI.PriceCurve.discrete_representation, ``MPI.PriceCurve.fixed_law,
+    ``MPI.PriceCurve.envelope, ``MPI.PriceCurve.attribution, ``MPI.PriceCurve.split_resources,
     ``MPI.PriceCurve.grammar, ``MPI.PriceCurve.work, ``MPI.PriceCurve.response,
     ``MPI.PriceCurve.digit_lower, ``MPI.PriceCurve.digit_upper, ``MPI.PriceCurve.mixed,
     ``MPI.CommitTime.refinement, ``MPI.CommitTime.write_window,

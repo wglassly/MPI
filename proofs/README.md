@@ -14,6 +14,10 @@ The same file checks the finite arithmetic for the two scores, including `maskin
 
 ## Price curves and system comparisons
 
+In [PriceCurve](MPI/PriceCurve.lean), `discrete_representation` constructs a finite threshold sum plus an affine term for a nondecreasing natural-valued sequence with nonincreasing increments on the entire natural grid. `fixed_law` derives this form from supporting affine costs. `envelope` assumes a sharp witness at each price and allows infinitely many laws. `split_resources` proves the lower bound from the two resource inequalities after clearing denominators. `attribution` checks the two-world arithmetic with integer multiplicities.
+
+The general attribution interval, finite minimax step, real-price representation and uniqueness, fractional converse and asymptotic information condition have mathematical proofs in [the review draft](../paper/mpi-v0.4-draft.pdf#page=18).
+
 - [PriceCurve](MPI/PriceCurve.lean) imports the original grammar and digit proofs. `marginal` and `response` recover the discrete weighted threshold counts. `grammar` uses `MPI.Code.grammar_converse`. `work` retains wrong-decision penalties. `digit_lower` and `digit_upper` apply the adaptive tree bounds to the same function. `mixed` adds two conditional lower bounds on a product space.
 - [SystemTransfer](MPI/SystemTransfer.lean) checks the finite numerical part of simulation, including event expansion, equivalence, optimal values, uniform relative error (`matching`) and a two-source `counterexample`. Admissibility and information preservation are required of the chosen policy types and translations. The file does not construct a compiler for arbitrary machines.
 - [Sections 36–41](../paper/mpi-research.pdf#page=37) give the reductions to these interfaces. The infinite-source analysis, the mixed-controller conditioning argument, packed DFA envelope, voting algorithm and asymptotic transfers are mathematical proofs. The pilot experiment in the paper specializes Note 03 to one scalar per block.
