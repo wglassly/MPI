@@ -20,6 +20,12 @@ $$
 
 A lemma worth its entire acquisition cost can be required without increasing the optimum. For one request in the opening example the split is $3=2+1$. For four it is $3=3+0$. [Lean proof](proofs/MPI/KnowledgeSelection.lean) · `KnowledgeSelection.Cut.value_selection`
 
+## Research supplement · KRL completeness
+
+[The behavioral criterion](paper/MPI-KRL-Completeness.md) characterizes deterministic finite KRL controllers from their answers alone. The relevant input coordinates must fit in one finite set and histories must induce only finitely many distinct future response laws. [Lean proof](proofs/MPI/KRLHistory.lean)
+
+[Two program translations](proofs/MPI/KRLCompiler.lean) preserve the full set of attainable bills under a meter recording work and writes separately. Charging for the delay of the first write can change the optimum from $2$ to $2+p$. [Cost theorem](proofs/MPI/KRLCompleteness.lean) · [Boundary](proofs/MPI/KRLBoundary.lean)
+
 ## Main results
 
 - [§§2–3](paper/mpi.pdf#page=6) distinguish total efficiency $I=J^*/J_A$ and excess efficiency $I_E=(J^*-c_0)/(J_A-c_0)$ on their positive domains. Aggregation by expenditure shares selects the first power among nonconstant scales when the two costs are additive.
@@ -124,7 +130,7 @@ xelatex -halt-on-error mpi.tex
 xelatex -halt-on-error mpi.tex
 ```
 
-The [audit](scripts/Audit.lean) checks 4,017 theorem declarations including generated auxiliaries in 66 modules. The [proof index](proofs/README.md) distinguishes the finite and algebraic results checked by Lean from mathematical proofs in the paper.
+The [audit](scripts/Audit.lean) checks 4,238 theorem declarations including generated auxiliaries in 71 modules. The [proof index](proofs/README.md) distinguishes the finite and algebraic results checked by Lean from mathematical proofs in the paper.
 
 ## License and citation
 

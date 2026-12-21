@@ -14,6 +14,16 @@ In [Efficiency](MPI/Efficiency.lean), `MPI.Efficiency.Opening.optimum` proves at
 
 The same file checks the finite arithmetic for the two scores, including `masking` for every factor, the normalized loss numerator, and the DFA midpoint violation using `PriceCurve.digitRows`. The theorem `no_rows` excludes finite integer rows. The concavity argument for real rows, the asymptotic restart example, the general progress certificate and the reliability frontier are proved in the [paper](../paper/mpi.pdf). The deadline cutoff uses [Deadline](MPI/Deadline.lean). Earlier section numbers in component-level notes refer to the corresponding historical sources in Git.
 
+## KRL completeness for finite controllers
+
+[Research supplement](../paper/MPI-KRL-Completeness.md) · Namespace `MPI.KRLCompiler`
+
+- [KRLHistory](MPI/KRLHistory.lean) proves `History.history_iff` using residuals of the external answer law. `History.capacity` bounds their number and `History.adaptive` covers feedback chosen from earlier answers. The existence construction uses classical choice.
+- [KRLLocality](MPI/KRLLocality.lean) proves `finite_support_iff` and `mutable_iff` for single-block state transitions. `table_correct` and `table_size` count the work, writes and leaves of explicit tabulation.
+- [KRLCompiler](MPI/KRLCompiler.lean) proves `compile_correct` and `reverse_correct` for arbitrary input and initial state. They preserve both ordered event projections, including repeated writes.
+- [KRLCompleteness](MPI/KRLCompleteness.lean) proves `completeness`, `spectrum`, `optimum` and `unit_transfer` across all scenarios. The admissibility predicate and tariff can use the entire behavior.
+- [KRLBoundary](MPI/KRLBoundary.lean) proves `infinite_writes` and `Order.order_gap`. Observing the physical interleaving of events can destroy equality of the optima.
+
 ## Price curves and system comparisons
 
 In [PriceCurve](MPI/PriceCurve.lean), `discrete_representation` constructs a finite threshold sum plus an affine term for a nondecreasing natural-valued sequence with nonincreasing increments on the entire natural grid. `fixed_law` derives this form from supporting affine costs. `envelope` assumes a sharp witness at each price and allows infinitely many laws. `split_resources` proves the lower bound from the two resource inequalities after clearing denominators. `attribution` checks the two-world arithmetic with integer multiplicities.
@@ -63,7 +73,7 @@ In [PriceCurve](MPI/PriceCurve.lean), `discrete_representation` constructs a fin
 
 ## Cost comparisons and incomplete records
 
-The current build checks 66 substantive modules. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 71 substantive modules. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

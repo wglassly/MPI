@@ -41,3 +41,9 @@ import MPI.Efficiency
 import MPI.Calibration
 import MPI.DecisionLoss
 import MPI.ResourceConverse
+
+import MPI.KRLCompiler
+import MPI.KRLLocality
+import MPI.KRLCompleteness
+import MPI.KRLBoundary
+import MPI.KRLHistory

@@ -27,6 +27,15 @@ run_cmd do
     ``MPI.Necessity.timing, ``MPI.Necessity.priced_reuse, ``MPI.Necessity.example16,
     ``MPI.Necessity.necessity, ``MPI.Necessity.bills, ``MPI.Necessity.formula,
     ``MPI.Necessity.stable_control, ``MPI.Necessity.replay,
+    ``MPI.KRLCompiler.compile_correct, ``MPI.KRLCompiler.reverse_correct,
+    ``MPI.KRLCompiler.finite_support_iff, ``MPI.KRLCompiler.mutable_iff,
+    ``MPI.KRLCompiler.table_correct, ``MPI.KRLCompiler.table_size,
+    ``MPI.KRLCompiler.compile_all, ``MPI.KRLCompiler.reverse_all,
+    ``MPI.KRLCompiler.completeness, ``MPI.KRLCompiler.spectrum,
+    ``MPI.KRLCompiler.optimum, ``MPI.KRLCompiler.unit_transfer,
+    ``MPI.KRLCompiler.History.capacity, ``MPI.KRLCompiler.History.history_iff,
+    ``MPI.KRLCompiler.History.adaptive,
+    ``MPI.KRLCompiler.infinite_writes, ``MPI.KRLCompiler.Order.order_gap,
     ``MPI.KRL.separation, ``MPI.Optional.separation, ``MPI.Optional.paid_endpoint,
     ``MPI.Feedback.probe_bound, ``MPI.Optional.lower, ``MPI.DFA.upper, ``MPI.DFA.lower, ``MPI.DFA.halving_bound,
     ``MPI.DFA.Decoder.decoder_bound, ``MPI.DFA.Decoder.one_bit,
@@ -54,5 +63,5 @@ run_cmd do
       modules := modules + 1
       total := total + count
       logInfo m!"{name}  {count}"
-  unless modules == 66 do throwError "expected 66 modules, found {modules}"
+  unless modules == 71 do throwError "expected 71 modules, found {modules}"
   logInfo m!"PASS  {modules} modules, {total} theorem declarations including generated auxiliaries"

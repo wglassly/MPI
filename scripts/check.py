@@ -127,6 +127,7 @@ if __name__ == "__main__":
     if not args.experiments_only:
         run("lake","build")
         run("lake","env","lean","-DwarningAsError=true","scripts/Audit.lean")
+        run("lake","env","lean","-DwarningAsError=true","scripts/KRLExamples.lean")
     panels(not args.experiments_only)
     exp("robustness")
     exp("proof_frontier")
