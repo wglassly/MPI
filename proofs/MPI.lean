@@ -47,3 +47,4 @@ import MPI.KRLLocality
 import MPI.KRLCompleteness
 import MPI.KRLBoundary
 import MPI.KRLHistory
+import MPI.KRLInterface

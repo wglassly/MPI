@@ -36,6 +36,27 @@ run_cmd do
     ``MPI.KRLCompiler.History.capacity, ``MPI.KRLCompiler.History.history_iff,
     ``MPI.KRLCompiler.History.adaptive,
     ``MPI.KRLCompiler.infinite_writes, ``MPI.KRLCompiler.Order.order_gap,
+    ``MPI.KRLCompiler.Machine.complete,
+    ``MPI.KRLCompiler.Machine.forward,
+    ``MPI.KRLCompiler.Machine.backward,
+    ``MPI.KRLCompiler.Machine.original_network,
+    ``MPI.KRLCompiler.Machine.original_program,
+    ``MPI.KRLCompiler.Machine.forms_iff,
+    ``MPI.KRLCompiler.Machine.history_iff,
+    ``MPI.KRLCompiler.Machine.mutable_history,
+    ``MPI.KRLCompiler.Machine.finite_features,
+    ``MPI.KRLCompiler.Machine.fits_iff,
+    ``MPI.KRLCompiler.Machine.linear_bound,
+    ``MPI.KRLCompiler.Machine.no_share,
+    ``MPI.KRLCompiler.Machine.power_bound,
+    ``MPI.KRLCompiler.Machine.preparation,
+    ``MPI.KRLCompiler.Machine.fast_bound,
+    ``MPI.KRLCompiler.Machine.slow_bound,
+    ``MPI.KRLCompiler.Machine.deletion_bounds,
+    ``MPI.KRLCompiler.Machine.same_optimum,
+    ``MPI.KRLCompiler.Machine.attained,
+    ``MPI.KRLCompiler.Machine.unified,
+    ``MPI.KRLCompiler.Machine.budget_iff,
     ``MPI.KRL.separation, ``MPI.Optional.separation, ``MPI.Optional.paid_endpoint,
     ``MPI.Feedback.probe_bound, ``MPI.Optional.lower, ``MPI.DFA.upper, ``MPI.DFA.lower, ``MPI.DFA.halving_bound,
     ``MPI.DFA.Decoder.decoder_bound, ``MPI.DFA.Decoder.one_bit,
@@ -63,5 +84,5 @@ run_cmd do
       modules := modules + 1
       total := total + count
       logInfo m!"{name}  {count}"
-  unless modules == 71 do throwError "expected 71 modules, found {modules}"
+  unless modules == 77 do throwError "expected 77 modules, found {modules}"
   logInfo m!"PASS  {modules} modules, {total} theorem declarations including generated auxiliaries"

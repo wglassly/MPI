@@ -2,6 +2,8 @@
 
 [Deletion theorem](../proofs/MPI/KRLNecessity.lean) · [Priced feedback](../proofs/MPI/PricedReuse.lean) · [Finite checks](../experiments/krl_necessity.py) · [Earlier sufficiency result](MPI-Separation.md)
 
+The [unified additive theorem](MPI-KRL-Unified.md) gives a separate numerical task with the same simultaneous deletion property and a completeness proof for the very same machine. The certificate costs below belong to the tagged experiment.
+
 **Result.** For every integer factor $f\ge0$ there is one task law with a positive full bill and
 
 $$

@@ -20,6 +20,14 @@ $$
 
 A lemma worth its entire acquisition cost can be required without increasing the optimum. For one request in the opening example the split is $3=2+1$. For four it is $3=3+0$. [Lean proof](proofs/MPI/KnowledgeSelection.lean) · `KnowledgeSelection.Cut.value_selection`
 
+## Research result · Completeness and necessity in one machine
+
+[The unified theorem](paper/MPI-KRL-Unified.md) uses only addition, zero and tests for nonzero. For every integer factor $f\ge1$, a single task family admits a controller within $f$ times the unrestricted optimum **if and only if all three permissions are available**. All seven restricted classes can still solve the task. At $n=16$ the full program spends 67 units. Deleting preparation, within-round sharing or persistent updating costs at least 256, 32,768 or 272 units respectively.
+
+The [behavioral criterion](proofs/MPI/KRLForms.lean) uses finite families of linear forms selected by zero patterns. [Compilation](proofs/MPI/KRLMachine.lean) preserves legality and cost under each permission set. [Lean statement](proofs/MPI/KRLUnified.lean) · `MPI.KRLCompiler.Machine.budget_iff`
+
+The paper and its tagged proof experiment remain available below. This research supplement counts operations on unbounded naturals at unit price.
+
 ## Research supplement · KRL completeness
 
 [The behavioral criterion](paper/MPI-KRL-Completeness.md) characterizes deterministic finite KRL controllers from their answers alone. The relevant input coordinates must fit in one finite set and histories must induce only finitely many distinct future response laws. [Lean proof](proofs/MPI/KRLHistory.lean)
@@ -130,7 +138,7 @@ xelatex -halt-on-error mpi.tex
 xelatex -halt-on-error mpi.tex
 ```
 
-The [audit](scripts/Audit.lean) checks 4,238 theorem declarations including generated auxiliaries in 71 modules. The [proof index](proofs/README.md) distinguishes the finite and algebraic results checked by Lean from mathematical proofs in the paper.
+The [audit](scripts/Audit.lean) checks 4,462 theorem declarations including generated auxiliaries in 77 modules. The [proof index](proofs/README.md) distinguishes the finite and algebraic results checked by Lean from mathematical proofs in the paper.
 
 ## License and citation
 

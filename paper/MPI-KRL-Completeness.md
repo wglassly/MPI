@@ -2,6 +2,8 @@
 
 **Haodi Li & GPT** · Research supplement to [§§4, 6 and 14](mpi.pdf)
 
+The [unified additive theorem](MPI-KRL-Unified.md) proves the behavioral criterion, mask-preserving compilation and simultaneous necessity in one model. The Boolean result below is recovered by erasing producer numbers at the NAND interpretation.
+
 A controller can prepare state before demand (K), share the result of a gate within a round (R), and commit updates for future rounds (L). This note proves two statements with different quantifiers.
 
 1. **Behavior.** A deterministic response law on all finite histories admits a single finite KRL controller exactly when it has finitely many distinct future response laws and a uniformly finite set of relevant input coordinates.

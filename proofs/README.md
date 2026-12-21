@@ -14,6 +14,17 @@ In [Efficiency](MPI/Efficiency.lean), `MPI.Efficiency.Opening.optimum` proves at
 
 The same file checks the finite arithmetic for the two scores, including `masking` for every factor, the normalized loss numerator, and the DFA midpoint violation using `PriceCurve.digitRows`. The theorem `no_rows` excludes finite integer rows. The concavity argument for real rows, the asymptotic restart example, the general progress certificate and the reliability frontier are proved in the [paper](../paper/mpi.pdf). The deadline cutoff uses [Deadline](MPI/Deadline.lean). Earlier section numbers in component-level notes refer to the corresponding historical sources in Git.
 
+## KRL completeness and necessity in the same additive machine
+
+[Unified research supplement](../paper/MPI-KRL-Unified.md) · Namespace `MPI.KRLCompiler.Machine`
+
+- [KRLMachine](MPI/KRLMachine.lean) reuses the original syntax and translators. `complete` preserves legal block meanings for every mask, with gate identities retained through aliases.
+- [KRLForms](MPI/KRLForms.lean) proves `forms_iff`, `history_iff` and `mutable_history` by symbolic evaluation and synthesis of nonnegative linear forms on zero patterns.
+- [KRLWork](MPI/KRLWork.lean) proves the modular growth bound and the linear bound under single use. These hold on every executed branch.
+- [KRLTask](MPI/KRLTask.lean) defines the input protocol and tariff. `fast_bound` verifies a full controller and `slow_bound` a witness for every mask.
+- [KRLUnified](MPI/KRLUnified.lean) proves common attainment, `deletion_bounds`, `unified` and `budget_iff`. Only elementary arithmetic inequalities are used from the older certificate construction.
+- [KRLInterface](MPI/KRLInterface.lean) proves finite feature support, `fits_iff` and recovery of the Boolean semantics by erasure. [KRLExamples](../scripts/KRLExamples.lean) checks aliasing, the full budget and a single-use program.
+
 ## KRL completeness for finite controllers
 
 [Research supplement](../paper/MPI-KRL-Completeness.md) · Namespace `MPI.KRLCompiler`
@@ -73,7 +84,7 @@ In [PriceCurve](MPI/PriceCurve.lean), `discrete_representation` constructs a fin
 
 ## Cost comparisons and incomplete records
 
-The current build checks 71 substantive modules. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 77 substantive modules. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |
