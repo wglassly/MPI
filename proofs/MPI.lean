@@ -29,3 +29,5 @@ import MPI.ScalarPath
 import MPI.Residual
 import MPI.DFAContract
 import MPI.DFAPrice
+import MPI.KRLSeparation
+import MPI.DFAWitness

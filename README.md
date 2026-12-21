@@ -65,6 +65,12 @@ The proof cuts the computation graph at every gate producing a score. It then co
 
 **When does shared training pay?** Training on words of lengths 2–3 gives 79.224% first-pass exactness at lengths 7–9, versus 0.033% with labels shuffled within length. The [label-price and reuse chart](paper/MPI-Shared-Words.md#label-price-and-reuse) charges training, support and verification. Free support and checks favor direct fallback at every horizon. At 200 FLOPs per support example, five examples per training matrix and free checks, the two shared policies recover their costs at 60 and 18 streams respectively, without and with singleton labels.
 
+## Can each mechanism save an unbounded factor?
+
+[Two separation theorems](paper/MPI-Separation.md) hold the requests fixed. For $n$ deliveries of judgment $n$, the single rule $(i,i)\to i+1$ costs $n2^n$ in total with separate proof trees and a fresh start each time. Preparing once, sharing within each proof, or installing the first result gives $2^n-1+n$, $n(n+1)$, or $2^n+n$ respectively. [Lean proves all three ratios unbounded on one family](proofs/MPI/KRLSeparation.lean).
+
+For a known cap of $s$ states on $D$ letters, request all $m$ words of length at most $s-2$. Purchasing labels alone costs exactly $m$ in the worst case. With optional checks at price $v$ between zero and one and a unit failure fee, the acquisition bill is $\Theta(mv+Ds\log s)$. [The finite bounds](proofs/MPI/DFAWitness.lean) allow arbitrary paid probes. The local computation used by the upper bound is free in this model.
+
 ## What the score means
 
 The reported efficiency is the optimal expected bill divided by the actual expected bill, with the same contract and admissible policies. [Proposition 3.1](paper/mpi-v0.3.pdf#page=3) shows that normalization, monotonicity, unit invariance and chaining allow every power $(x/y)^\alpha$ with $\alpha\ge0$. All positive powers agree on rankings. We choose the first power to report the fraction of expenditure required by the benchmark. For nonconstant scores the packet equality is equivalent to choosing this scale.
@@ -95,7 +101,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,532 theorem declarations including generated auxiliaries in 52 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,717 theorem declarations including generated auxiliaries in 56 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 
