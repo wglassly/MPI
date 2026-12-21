@@ -16,6 +16,14 @@ The long-horizon cost rises from order $ds\log s$ at equal prices to $ds^2$ at $
 
 [Three deletion tests](paper/MPI-Necessity.md) hold one task law fixed and retain two permissions at a time. Each omission can cost an unbounded factor. [The timing theorem](proofs/MPI/PricedReuse.lean) couples the hidden digit to the requested proof and prices the moment at which feedback becomes usable.
 
+## When is it worth waiting for feedback?
+
+The [research draft, §§31–35](paper/mpi-research.pdf#page=32) specifies the derivation rules, observable history and lifetime of each commitment. If preparation can be replayed with unchanged continuation and a write fee at most $w$, a fixed relative price $0<\lambda\le 1$ gives $J_{RL}\le J_{KRL}/\lambda+w$. For a common finite menu, seeing a signal before commitment saves zero exactly when all positive-probability outcomes have a common optimal action.
+
+With shared derivations, even one fair bit can be hard to price. A depth-two system built from $m$ sets with minimum cover size $\tau$ saves exactly $(m-\tau)/2$ when the bit arrives before sealing. The draft gives checkable upper and lower bounds.
+
+[Section source](paper/MPI-Commitment.tex) · [Lean coverage](proofs/README.md#necessity-and-feedback-timing) · [Exhaustive check](experiments/commit_cover.py). Run `python3 scripts/build_research.py` with XeLaTeX to build the integrated draft from the unchanged v0.3 source.
+
 ## Working paper v0.3
 
 **If two programs cost the same on every short test, how different can their costs be on a longer one?** Choose a program before the hidden task is drawn. Charge setup, observations, computation, verification and updates once each. Specify what survives between requests.
@@ -115,7 +123,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,840 theorem declarations including generated auxiliaries in 58 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,875 theorem declarations including generated auxiliaries in 60 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

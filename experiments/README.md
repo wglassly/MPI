@@ -4,6 +4,10 @@
 
 Use Python 3.10 or later with assertions enabled. Run commands from the repository root. The v0.3 checks need no external data, network access or third-party Python packages. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 
+## Commitments and shared proofs
+
+Run `python3 experiments/commit_cover.py` to compare breadth-first proof search with exhaustive subset optimization and check greedy upper and dual lower bounds. The standard suite covers all 4,056 coverable incidence tables with one to three items and one to four sets, plus a six-cycle and two disjoint triangles. See [§§34–35](../paper/mpi-research.pdf#page=35).
+
 ## Grammar research notes
 
 Run `python3 scripts/check_notes.py` for the supplement tables. This is separate from the release checker. It needs NumPy and Node.js. Keep Python assertions enabled. The frozen neural ledgers used NumPy 2.3.5. Floating-point kernels on other platforms can affect a stopping decision.

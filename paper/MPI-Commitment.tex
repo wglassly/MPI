@@ -1,0 +1,138 @@
+% Included in the research edition, immediately after section 30.
+\division{VII\quad Reuse, information and commitment}
+\section{When can a solver use what it knows?}\label{sec:commit}
+A fact has a lifetime. A decision has an information set. A solver can use a fact only while it is available, and can choose which facts to keep only from what it has observed. These restrictions answer different questions. A repeated subproof can save work even if the solver never learns anything about the world.
+
+\subsection{Three parts of the contract}
+Fix a directed derivation hypergraph as in Section 14. A rule has a list of premise slots, an output and an event price. The list preserves repeated uses. An execution selects occurrences and links their inputs to earlier outputs. The graph specifies which steps are valid.
+
+At each decision time $t$, specify the observable history $H_t$. Two worlds with the same history and the same private tape require the same decision. This is the finite information restriction of Witsenhausen \cite{wits}. With perfect recall the fields $\mathcal F_t=\sigma(H_t)$ form a filtration. If the contract erases memory, use the actual retained history at each decision. Allowing a controller to remember erased values would change the experiment.
+
+A commitment makes a selected value available over a declared interval. Its contents must be a function of the available history. Record the permitted writes and reads, their prices, and when the value expires. A reference used in a proof must also obey the lifetime of its producer.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.15\linewidth}p{.36\linewidth}p{.39\linewidth}@{}}
+\hline
+Permission & Information at the decision & Scope of the result\\\hline
+K, preparation & Before the relevant demand is revealed, including any pilot data & Initial persistent state, charged at preparation prices\\
+R, sharing & Earlier lines of the current proof & A single occurrence can feed several premise slots before reset\\
+L, updating & After service feedback or an observed demand & A paid write can change the state seen by future requests\\\hline
+\end{tabular}
+\end{center}
+The same event can play different roles relative to different demands. A learned lemma is part of the initial knowledge of the next task. We charge its creation once. K denotes the permission to prepare. The resulting knowledge is the actual retained state. Its advantage depends on what can be reproduced later.
+
+\panel{\textbf{A control with no information change.} Fix a public depth $n$ and the rule $(i,i)\to i+1$ with free source 0. Two subtrees give $W_0(n)=2^n-1$ paid occurrences by induction. Sharing gives $W_1(n)=n$, since one paid line raises the largest known level by at most one. Every decision can be made before execution. The difference comes entirely from the lifetime and reuse of intermediate results.}
+\clearpage
+
+\section{The price of an earlier decision}\label{sec:refine}
+\subsection{When can preparation be replayed?}
+Suppose a prepared policy pays $\lambda B$ for work that can be repeated at the first request for $B$, with $0<\lambda\le1$. Replaying must reproduce the same usable state and observation law, respect deadlines and leave the same continuation bill $C$. Installation costs at most $w$. Take expectations under this coupling. For the optimal cold solver with online writes,
+\[
+ J_{RL}\le B+C+w
+ =\lambda^{-1}(\lambda B+C)-(\lambda^{-1}-1)C+w .
+\]
+If this simulation is available for every prepared policy, take near minimizers to get $J_{RL}\le J_{KRL}/\lambda+w$. Thus a fixed positive discount alone cannot yield an unbounded ratio when $w/J_{KRL}$ stays bounded. The absolute saving may grow. A vanishing relative price can give an unbounded ratio even with the same information. For a known chain of depth $n$ and two deliveries, let a step cost one early and $n$ late. With shared proofs the prepared bill is $n+2$. The cold bill with one write is $n^2+3$ for $n\ge2$.
+
+\subsection{What is the value of feedback before a commitment?}
+In a fixed information cell let $s$ denote the finer signal, with positive masses $p_s$ summing to one. Take a common finite menu of states $a$. Let $C_s(a)$ include construction, retention and the optimal remaining service cost conditional on $s$. Compare schedules that differ only in whether $s$ is available at commitment. Both know $s$ during continuation. Put $c_s^*=\min_a C_s(a)$.
+
+\begin{theorem}[Value of a later commitment]\label{thm:commit}
+With the same prices, feasibility and feedback law,
+\[
+ \underbrace{\min_a\sum_s p_s C_s(a)}_{J_{\rm early}}
+ -\underbrace{\sum_s p_s c_s^*}_{J_{\rm late}}
+ =\min_a\sum_s p_s\big(C_s(a)-c_s^*\big).
+\]
+The saving vanishes exactly when the conditional minimizing sets have a common member.
+\end{theorem}
+\begin{proof}
+Subtract the constant second term inside the minimum. Every regret is nonnegative. A minimizing action has zero total regret precisely when it minimizes each positive-mass row.
+\end{proof}
+A one-shot online writer using the same information, menu, service window and expiry can imitate a late seal. If each action incurs a nonnegative surcharge and the optimal late plan can be installed for expected surcharge at most $w$, then
+\[
+ J_{\rm late}\le J_{\rm writer}\le J_{\rm late}+w.
+\]
+The first inequality drops the surcharge. The second uses the imitating plan. Extra observations, repeated writes or an intervening deadline can invalidate this comparison. In particular, with a fee $w$ an optional write need not pay when the remaining reuse is small.
+\clearpage
+
+\section{What separable proofs cost}\label{sec:depth}
+Choose one of $N$ independent proof tags uniformly, then request its depth-$n$ judgment $q\ge2$ times. Each tag has the two-slot rule of Section~\ref{sec:commit} and no rule links tags. A delivery costs one. Write $R,L\in\{0,1\}$ for the sharing and update permissions. Before the draw a solver with K may prepare any one prefix per tag. A cold run with L may install the completed endpoint after any delivery for one extra event. Define
+\[
+ S_{R,L}(d,q)=q+
+ \begin{cases}
+ qW_R(d),&L=0,\\
+ \min\{qW_R(d),W_R(d)+1\},&L=1 .
+ \end{cases}
+\]
+If the solver ever installs, doing so after the first derivation saves every intervening rebuild. Let $A_K=\{0,\ldots,n\}$ with preparation and $\{0\}$ without it. The first delivery also requires a bit obtainable for an optimal charge $\kappa$ independent of the tag. Its acquisition and certificate work use disjoint events and their optimal policies can run together. Then
+\[
+ \boxed{J^*=\kappa+\min_{a\in A_K}
+       \big\{N W_R(a)+S_{R,L}(n-a,q)\big\}.}
+\]
+Indeed, arbitrary depths $a_i$ give the average of the bracket evaluated at $a_i$. Each term is at least its minimum. Using the same minimizing depth for every tag attains it.
+
+\subsection{Three deletion tests}
+Take $N=n^2$, $q=n\ge4$. A snapshot available only during preparation reports the parity of $n^2$ hidden coordinates for one read. Later each coordinate costs one read. Flipping any unread bit proves that a cold exact solver must read them all. The same task law gives
+\begin{center}
+\small
+\begin{tabular}{@{}llr@{}}
+\hline
+Permissions & Optimal bill or lower bound & Exact at $n=16$\\\hline
+K, R, L & $2n+2$ & 34\\
+R, L & $n^2+2n+1$ & 289\\
+K, L & $\ge n^2+n+1$ & 7,953\\
+K, R & $n^2+n+1$ & 273\\\hline
+\end{tabular}
+\end{center}
+For shared proofs, each positive prefix costs at least $n^2$ across the library. With reset, an extra level saves just $n$ online. Without R a zero prefix costs $2^n+n$ in service and a positive prefix already costs $n^2$ before delivery. Since $2^n\ge n^2$, setting $n=2f+4$ makes each deletion cost strictly more than $f$ times the full bill. If the snapshot persists, removing K costs zero extra with R and L available.
+
+\panel{\textbf{A timing check.} With K and R but no L, disclosing the tag before sealing the library changes the proof and delivery bill from $qn+q$ to $n+q$ when $N\ge qn$. Disclosing it at the first request and allowing one persistent write instead costs $n+q+1$. For $q=n=16$ the two savings are 240 and 239.}
+\clearpage
+
+\section{How hard is it to value one bit?}\label{sec:bitcover}
+A single intermediate result can serve several goals. The overlap pattern now affects which library is best. Computing the optimal execution bill can be difficult even when the information structure has just two worlds. We distinguish the optimal bill from the computational work of finding it.
+
+\begin{theorem}[A fair binary signal]\label{thm:fairbit}
+Let $m$ sets cover a universe of $u$ items and let $\tau$ be the minimum cover size. There is an acyclic unit-price derivation system of depth two with one fair signal for which the saving from seeing the signal before sealing a proof is exactly $(m-\tau)/2$.
+\end{theorem}
+\begin{proof}
+Give each set $i$ a nullary rule producing a token $P_i$. For each membership $x\in S_i$ add the unary rule $P_i\to Q_x$. Each occurrence costs one. No further derivations are allowed after sealing. Returning an already certified answer is free.
+
+Both worlds request all item judgments $Q_x$. The second also requests every token. In the first world any derivation must contain at least $u$ item occurrences. Its set tokens cover every item, so at least $\tau$ token occurrences are needed. A minimum cover followed by one rule per item attains $u+\tau$. The second world forces all $m$ tokens, and $u+m$ suffices. Without the bit a single proof must serve both worlds, so it also costs $u+m$. The difference from the average of the two informed optima is $(m-\tau)/2$.
+\end{proof}
+
+To apply Theorem~\ref{thm:commit} with a common finite menu, use subsets of the $m$ tokens and $u$ outputs that can be derived together, paying once per selected judgment. Charge $2(u+m)+1$ for a failed plan. Failing in even one world then costs more in expectation than serving both.
+
+\textbf{Computational consequence.} On this explicit family, deciding if the saving is at least $(m-k)/2$ is NP-complete. The reduction from Set Cover \cite{karp} creates one rule per set and per incidence. Instances with uncovered items can be mapped to a fixed no instance. A cover of size at most $k$ certifies the threshold. The same construction makes exact valuation NP-hard for any larger model admitting this restriction. Earlier work proves hardness for small reusable proofs \cite{smallproofs}. The equality here prices a change in the time of disclosure.
+
+\subsection{Equal local counts, different signal values}
+Take six vertices as items and six edges as sets. Every edge serves two items and each item has two possible producers. In a six-cycle, three alternating edges cover all vertices. Two disjoint triangles require two edges each. The pre-signal cost is 12 in both cases. The savings are $3/2$ and $1$ respectively. Local degrees, edge costs and the signal entropy agree.
+
+\panel{\textbf{Scope.} A proof of optimal size is a certificate in the chosen calculus. The solver may have to search to find it. Adding this work to the bill requires a machine and an algorithm, as in Section 20. The binary example uses a hard seal. An online solver still allowed to derive every missing token at unit price could simply wait.}
+\clearpage
+
+\section{Bounds when proofs overlap}\label{sec:commitbounds}
+For the incidence system in Section~\ref{sec:bitcover}, give set $i$ cost $c_i>0$. Allow a separate fallback for item $x$ at price $h_x$ by adjoining the singleton set $\{x\}$ at that price. Keep the $u$ mandatory output events separate. Let $\tau_c$ be the minimum cover cost including the added choices.
+
+\subsection{Two checkable certificates}
+A list $P$ covering all items gives an upper bound. Assign nonnegative weights $z_x$ to items. If every set, including each fallback, satisfies $\sum_{x\in S_i}z_x\le c_i$, then
+\[
+ L=\sum_x z_x\ \le\ \tau_c\ \le\ \sum_{i\in P}c_i=U.
+\]
+To prove the first inequality, charge each covered item to one of its chosen producers. The total charge to each producer is at most its cost. In the original unit-price bit experiment with the original sets, the saving $\Delta$ satisfies
+\[
+ \max\{0,(m-U)/2\}\le\Delta\le(m-L)/2 .
+\]
+This is an additive interval. A multiplicative guarantee on the bill alone can say little about a small difference of bills.
+
+A feasible pair is easy to produce. Repeatedly choose a set with minimum cost per newly covered item. Charge that unit price to each new item. For a fixed set of size $d$, just before its $j$th item is covered it offers at least $d-j+1$ still uncovered items, counting simultaneous ties in any order. Thus the total charged to the set is at most $c_i H_d$, where $H_d=\sum_{k=1}^d 1/k$. Divide every item charge by the largest actual ratio of total charges on a set to its cost. For a nonempty universe this gives a feasible lower certificate and a factor at most $H_{\max_i |S_i|}$, the classical greedy bound \cite{chvatal}.
+
+\subsection{A bound beyond the two-level case}
+For any finite explicit acyclic rule system with nonnegative costs and free reuse, order the judgments topologically. Set $D(v)=0$ for sources and take
+\[
+ D(v)=\min_{e:P\to v}\{c_e+\max_{p\in P}D(p)\}
+\]
+for other vertices, with the empty maximum zero and the empty minimum infinite. Every proof pays for a most expensive prerequisite path, so $\max_{v\in T}D(v)$ is a lower bound. For an upper bound, select one attaining rule per reachable vertex and collect the union of the rules needed by targets $T$. Their topological order is legal. Sum their costs once each. This pair needs no assumption of disjoint subproofs.
+
+\annot{Lean checks the finite regret identity, write comparison, replay inequality, deletion optima, two-level proof reduction and weighted certificates. The NP classification, harmonic estimate and arbitrary-depth path bound are mathematical arguments.}
+\clearpage

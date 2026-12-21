@@ -8,6 +8,8 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 [Experiments and exact optima](../paper/MPI-Necessity.md)
 
+- [CommitTime](MPI/CommitTime.lean) proves the finite regret identity and common-minimizer criterion in `refinement`, the fee bound in `write_window` and the conditional replay inequality in `replay_price`. Row costs include probability weights after clearing denominators.
+- [CommitCover](MPI/CommitCover.lean) proves the exact proof lengths and fair-bit identity in `cover_identity` and `one_bit` using `ProofDag`. The theorems `dual` and `bracket` verify certificates. The complexity classification, greedy guarantee and arbitrary-depth bounds are proved on paper in [§§34–35](../paper/mpi-research.pdf#page=35).
 - [KRLNecessity](MPI/KRLNecessity.lean) proves `MPI.Necessity.necessity` by deleting each permission while retaining the other two. `formula` optimizes all per-tag depths. `replay` checks the old substitution effect and `stable_control` removes the observation deadline.
 - [PricedReuse](MPI/PricedReuse.lean) proves `MPI.Necessity.priced_reuse` and `timing` for a uniform hidden digit controlling the proof requests. `example16` checks the optimum without shared inference. The many-digit asymptotic price theorem remains a hand proof.
 
@@ -41,7 +43,7 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 ## Cost comparisons and incomplete records
 
-The current build checks 58 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 60 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

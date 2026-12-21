@@ -135,6 +135,7 @@ if __name__ == "__main__":
     exp("encoder_cost")
     exp("test_menu")
     exp("krl_necessity")
+    exp("commit_cover")
     if args.extended:
         exp("discovery")
         exp("hidden_geometry")

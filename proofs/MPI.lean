@@ -32,3 +32,5 @@ import MPI.DFAPrice
 import MPI.KRLSeparation
 import MPI.DFAWitness
 import MPI.PricedReuse
+import MPI.CommitTime
+import MPI.CommitCover
