@@ -6,7 +6,7 @@ Use Python 3.10 or later with assertions enabled. Run commands from the reposito
 
 ## Price curves
 
-Run `python3 experiments/price_curve.py` with the standard library. It checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
+Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi-v0.4-draft.pdf#page=21) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
 
 ## Commitments and shared proofs
 

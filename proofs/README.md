@@ -1,8 +1,12 @@
-# Proof index for MPI v0.3
+# Proof index for MPI
 
 [Paper](../paper/mpi-v0.3.pdf) · [Review Q&A](../paper/QA.md) · [Aggregate import](MPI.lean) · [Axiom audit](../scripts/Audit.lean)
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
+
+## Efficiency in the v0.4 review draft
+
+[Efficiency](MPI/Efficiency.lean) checks the finite arithmetic for the two scores, including `masking` for every factor, the normalized loss numerator, and the DFA midpoint violation using `PriceCurve.digitRows`. The theorem `no_rows` excludes finite integer rows. The concavity argument for real rows, the asymptotic restart example, the general progress certificate and the reliability frontier are proved in the [draft](../paper/mpi-v0.4-draft.pdf). The deadline cutoff uses [Deadline](MPI/Deadline.lean). The sections referenced below use the earlier editions.
 
 ## Price curves and system comparisons
 
@@ -49,7 +53,7 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 ## Cost comparisons and incomplete records
 
-The current build checks 62 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 63 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

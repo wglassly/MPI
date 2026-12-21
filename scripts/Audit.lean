@@ -9,7 +9,8 @@ open Lean
 run_cmd do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  let targets := [``MPI.SystemTransfer.event, ``MPI.SystemTransfer.trans, ``MPI.SystemTransfer.optimum,
+  let targets := [``MPI.Efficiency.masking, ``MPI.Efficiency.loss, ``MPI.Efficiency.no_rows,
+    ``MPI.SystemTransfer.event, ``MPI.SystemTransfer.trans, ``MPI.SystemTransfer.optimum,
     ``MPI.SystemTransfer.matching, ``MPI.SystemTransfer.counterexample,
     ``MPI.PriceCurve.grammar, ``MPI.PriceCurve.work, ``MPI.PriceCurve.response,
     ``MPI.PriceCurve.digit_lower, ``MPI.PriceCurve.digit_upper, ``MPI.PriceCurve.mixed,
@@ -46,5 +47,5 @@ run_cmd do
       modules := modules + 1
       total := total + count
       logInfo m!"{name}  {count}"
-  unless modules == 62 do throwError "expected 62 modules, found {modules}"
+  unless modules == 63 do throwError "expected 63 modules, found {modules}"
   logInfo m!"PASS  {modules} modules, {total} theorem declarations including generated auxiliaries"

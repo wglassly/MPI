@@ -1,8 +1,18 @@
 # Measuring Problem-Solving Intelligence
 
-**haodi li and GPT** · Working paper v0.3 · 21 December 2026
+**haodi li and GPT** · v0.4 review draft · 21 December 2026
 
-[Research draft](paper/mpi-research.pdf) · [v0.3](paper/mpi-v0.3.pdf) · [LaTeX source](paper/mpi-v0.3.tex) · [Questions and answers](paper/QA.md) · [Proof index](proofs/README.md) · [Experiments](experiments/README.md) · [Results](results/krl.csv) · [License](LICENSE)
+[v0.4 review PDF](paper/mpi-v0.4-draft.pdf) · [Source](paper/mpi-v0.4-draft.tex) · [中文导读](paper/outline-v0.4.zh.md) · [Technical companion](paper/mpi-research.pdf) · [v0.3](paper/mpi-v0.3.pdf) · [v0.3 source](paper/mpi-v0.3.tex) · [Questions and answers](paper/QA.md) · [Proof index](proofs/README.md) · [Experiments](experiments/README.md) · [Results](results/krl.csv) · [License](LICENSE)
+
+## How much could a better strategy save?
+
+The [review draft](paper/mpi-v0.4-draft.pdf) separates total efficiency $I=J^*/J_A$ from efficiency above a declared compulsory charge $I_E=(J^*-c_0)/(J_A-c_0)$ when both excesses are positive. A legal solver can approach one on the first measure and zero on the second. In §11 an automaton learner repeatedly discards its candidate set.
+
+- [§§2–7](paper/mpi-v0.4-draft.pdf#page=2) turn cost bounds into score intervals and split inefficiency into building, selecting and using knowledge.
+- [§§9–13](paper/mpi-v0.4-draft.pdf#page=15) separate a single concave curve from the maximum of competing witnesses. With 64 states, two letters and 64 requests the packed DFA bound has values 48, 48 and 50 at prices 5, 6 and 7. Concavity of the full minimax optimum remains open.
+- [§§14–19](paper/mpi-v0.4-draft.pdf#page=26) treat a change of primitives, incomplete tests, consumable supplies, reliability, experiments and related work.
+
+Build the standalone review draft by running `xelatex mpi-v0.4-draft.tex` twice in `paper/`. The older research edition remains the technical companion. The section numbers below refer to that edition or to the named release.
 
 ## Research branch · What does a failed prediction cost?
 
@@ -142,7 +152,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,906 theorem declarations including generated auxiliaries in 62 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,923 theorem declarations including generated auxiliaries in 63 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

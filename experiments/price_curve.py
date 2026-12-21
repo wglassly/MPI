@@ -41,6 +41,26 @@ def digits():
     return count
 
 
+def midpoint():
+    """Compute all radices from the schedule, in exact purchase units."""
+    s, d, m = 64, 2, 64
+    a = (s//8).bit_length()-1
+    rows = []
+    for h in range(1, a+1):
+        b = 2**h
+        remaining = m
+        row = []
+        for _ in range(d * (2**a) * (a//h)):
+            t = min(remaining, b//2)
+            remaining -= t
+            row.extend((Fraction(1, b), j) for j in range(b-t+1, b+1))
+        rows.append(row)
+    grid = [[curve(row, r) for row in rows] for r in (5, 6, 7)]
+    assert grid == [[48, 28, 40], [48, 28, 46], [48, 28, 50]]
+    left, mid, right = map(max, grid)
+    assert 2*mid < left+right
+
+
 def packing():
     # Compute the entire family of radix choices, without choosing h from r.
     count = 0
@@ -64,4 +84,5 @@ def packing():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    print("PASS price curves:", grammar(), "grammar,", digits(), "digit,", packing(), "DFA packings")
+    midpoint()
+    print("PASS midpoint and price curves:", grammar(), "grammar,", digits(), "digit,", packing(), "DFA packings")
