@@ -27,3 +27,5 @@ import MPI.PilotComplete
 
 import MPI.ScalarPath
 import MPI.Residual
+import MPI.DFAContract
+import MPI.DFAPrice

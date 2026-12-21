@@ -4,6 +4,14 @@
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
+## Verified finite automata
+
+[Formal game and scope](../paper/MPI-Verified-Learning.md#lean-verification) · [Price-sensitive result](../paper/MPI-DFA-Prices.md)
+
+- [MPI.DFA.upper and MPI.DFA.lower](MPI/DFAContract.lean) use the same paid-probe and failure meter. [DFAVote](MPI/DFAVote.lean) and [DFAHalving](MPI/DFAHalving.lean) construct and bound a single size-blind policy.
+- [DFADecoder](MPI/DFADecoder.lean) implements the selector with a bank of shift states. [DFAGame](MPI/DFAGame.lean) treats arbitrary adaptive purchases. [DFALower](MPI/DFALower.lean) selects a common hard table before a finite lottery is sampled.
+- [MPI.DFA.Price.digit and MPI.DFA.Price.attain](MPI/DFAPrice.lean) bound the total charge across equiprobable values of a digit and attain the bound for a stream of distinct tests. The general weighted construction and the computational complexity argument are in the note.
+
 ## Finite converse supplement
 
 [Guide to the two finite models](../paper/MPI-Finite-Proofs.md)
@@ -19,7 +27,7 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 ## Cost comparisons and incomplete records
 
-The current build checks 45 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 52 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

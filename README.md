@@ -59,7 +59,9 @@ The proof cuts the computation graph at every gate producing a score. It then co
 
 [The Lean theorem](proofs/MPI/PilotWord.lean) proves the equivalence for any experiment satisfying the finite cost interface. The [proof guide](paper/MPI-Pilot-Proof.md) identifies each hypothesis and the remaining hand proof for the real-input machine.
 
-**Can a learner discover a simple rule?** With a local verifier and a unit fee for a rejection or purchased value, the [unknown-size learner](paper/MPI-Verified-Learning.md) has tight worst-case excess $\Theta(\min\{m,ds\log s\})$ on binary machines with at most $s$ states and $d$ letters. The compulsory checks cost $mv$ separately. A polynomial-work alternative makes at most $s-1$ mistakes using additional paid queries. The proof and [finite tests](experiments/verified_dfa.py) specify the two contracts.
+**Can a learner discover a simple rule?** With a local verifier and a unit fee for a rejection or purchased value, the [unknown-size learner](paper/MPI-Verified-Learning.md) has tight worst-case excess $\Theta(\min\{m,ds\log s\})$ on binary machines with at most $s$ states and $d$ letters. The compulsory checks cost $mv$ separately. A polynomial-work alternative makes at most $s-1$ mistakes using additional paid queries. [Lean verifies both finite bounds](proofs/MPI/DFAContract.lean) and the [implementation checks](experiments/verified_dfa.py) cover both learners.
+
+**When are quadratic costs inevitable?** At failure price $r$ times the price of a query, $1\le r\le s$, the worst excess in query units is $\Theta(\min\{m,dsr\log s/\log(1+r)\})$ for $s\ge16$. The [price theorem](paper/MPI-DFA-Prices.md) derives this law with free local computation. At equal prices, proving a quadratic information lower bound for all polynomial-time policies at fixed alphabet would imply $\mathrm P\ne\mathrm{NP}$. The [one-digit optimum](proofs/MPI/DFAPrice.lean) is in Lean. The weighted law and the complexity implication are hand proofs.
 
 **When does shared training pay?** Training on words of lengths 2–3 gives 79.224% first-pass exactness at lengths 7–9, versus 0.033% with labels shuffled within length. The [label-price and reuse chart](paper/MPI-Shared-Words.md#label-price-and-reuse) charges training, support and verification. Free support and checks favor direct fallback at every horizon. At 200 FLOPs per support example, five examples per training matrix and free checks, the two shared policies recover their costs at 60 and 18 streams respectively, without and with singleton labels.
 
@@ -93,7 +95,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,269 theorem declarations including generated auxiliaries in 45 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,532 theorem declarations including generated auxiliaries in 52 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

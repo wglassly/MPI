@@ -1,6 +1,6 @@
 # Learning a word rule without being told its size
 
-[Experiment and original promise gap](MPI-Shared-Words.md) · [Executable checks](../experiments/verified_dfa.py) · [Query model](MPI-Grammar.tex)
+[Experiment and original promise gap](MPI-Shared-Words.md) · [Executable checks](../experiments/verified_dfa.py) · [Query model](MPI-Grammar.tex) · [Lean verification](#lean-verification) · [Failure prices and computational limits](MPI-DFA-Prices.md)
 
 ## What one bit buys
 
@@ -62,10 +62,36 @@ $$
 
 membership purchases. The first term counts the final cached rectangle $(P\cup P\Sigma)E$. Endpoints in the bisection are already known. Access words have length at most $s-1$ and suffixes at most $L$, so table work and query lengths are polynomial. The two policies trade local computation against paid information. The tight acquisition result alone gives no tight FLOP rate.
 
+## Lean verification
+
+The formal game takes a list of requests. Its inductive play trees may buy any word or predict the next requested bit. Both continuations branch on the resulting label. The failure fee includes delivery of the correct label. The policy tree for the upper bound is built by a causal recurrence, using the target only to evaluate branches. The lower bound quantifies over **all** such trees, including those designed with advance knowledge of the whole stream.
+
+| Lean source | Main property |
+|---|---|
+| [DFAVote](../proofs/MPI/DFAVote.lean) | Complete enumeration, exact table count, unreachable-state padding and halving after a mistake |
+| [DFAHalving](../proofs/MPI/DFAHalving.lean) | Strict power-of-two size invariant and total phase sum even across restarts |
+| [DFADecoder](../proofs/MPI/DFADecoder.lean) | Actual machine on $3\cdot2^k-1$ states, all word evaluations factored through an assignment-independent address, witnesses of length at most $2k$ |
+| [DFAGame](../proofs/MPI/DFAGame.lean) | A per-address bill on paired assignments and no double charging |
+| [DFALower](../proofs/MPI/DFALower.lean) | Flip-invariant finite average, a common target for any finite lottery of learner strategies, arbitrary prices and horizon |
+| [DFAContract](../proofs/MPI/DFAContract.lean) | Same cost function for both directions and explicit bounds at every $s\ge5$ |
+| [DFAPrice](../proofs/MPI/DFAPrice.lean) | Single-digit lower bound and attaining strategy for distinct equality tests in the [price theorem](MPI-DFA-Prices.md) |
+
+The entry points `MPI.DFA.upper` and `MPI.DFA.lower` give the following integer bounds with $\ell=\lfloor\log_2 s\rfloor$,
+
+$
+\frac{\min(m,ds\ell)}{48}
+\le \inf_{\pi}\sup_{f,S}\mathbb E A_\pi(f,S)
+\le \min\{m,4s(2+d(\ell+1))\}.
+$
+
+The sharper phase sum and decoder constants appear in `halving_bound` and `Decoder.decoder_bound`. The lower-bound order of quantifiers is a single public stream, then a lottery of strategies, then a single machine, then the average over the lottery. Repetitions encode rational probabilities. The proof of `Decoder.distribution` is stronger than a separate worst machine for each deterministic tape. The same uniform distribution of hidden tables works for every tape.
+
+**Extension beyond the formal finite game.** For an arbitrary randomized learner with almost-sure termination, discard a common null set over the finitely many hidden tables at this horizon. Each fixed surviving tape visits finitely many nodes on their union of paths. Fill unreachable branches by arbitrary predictions to obtain a finite tree with the same bills on this support. Average the distributional bound over the coins and maximize over the finite table set. This integration step, the i.i.d. extension, the multivalued generalization and the polynomial-work observation table remain hand arguments.
+
 ## Interpretation and checks
 
 Without a verifier, exactness over unbounded finite machines forces one value query per distinct word, even for a constant target, by the single-word modification argument. With verification, on that same target the one-state phase makes at most one mistake. At fixed $s,d$ the excess over mandatory checks is bounded, even on a grammar with $\Theta(m^\alpha)$ distinct words. The information contracts differ. At positive $v$ **total checking work still grows linearly**. There is no finite-time certificate of equivalence on all words. A new stream can still expose a previously invisible discrepancy.
 
 The proof adapts standard [halving](https://www.cs.ox.ac.uk/people/varun.kanade/teaching/CLT-HT2018/lectures/mistakebound-online.pdf), [Angluin's observation tables](https://www.sciencedirect.com/science/article/pii/0890540187900526) and [counterexample localization](https://proceedings.mlr.press/v34/isberner14a.html). The $s\log s$ shattering order at fixed alphabet is classical, see [Ishigami and Tani](https://www.sciencedirect.com/science/article/pii/S0166218X9600025X). The explicit decoder here also controls off-stream membership probes. The role of the verifier is to supply counterexamples only when an actual prediction fails.
 
-Run `python3 experiments/verified_dfa.py`. The test enumerates all 64 two-state binary tables, all 16 and 65,536 wiring choices at $(d,k)=(2,1),(2,2)$, larger selector samples and 100 random five-output machines. It checks exact delivery, the purchase and failure bounds, and the whole independent-bit readout. These are finite implementation checks. The general proof above is written mathematics.
+Run `python3 experiments/verified_dfa.py`. The test enumerates all 64 two-state binary tables, all 16 and 65,536 wiring choices at $(d,k)=(2,1),(2,2)$, larger selector samples and 100 random five-output machines. It checks exact delivery, the purchase and failure bounds, and the whole independent-bit readout. The implementation checks and the Lean proof are independent.

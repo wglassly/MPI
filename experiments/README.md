@@ -18,6 +18,7 @@ Run `python3 scripts/check_notes.py` for the supplement tables. This is separate
 | `python3 experiments/shared_words.py --out shared-run.csv` | [Shared transfer](../paper/MPI-Shared-Words.md) with and without singleton training labels. Check all [18 rows](../results/shared_words.csv) including the zero and shuffle controls. |
 | `python3 experiments/price_shared.py --out prices.csv --svg prices.svg` | Reprice the frozen seed means. Verify the [64 crossings](../results/shared_prices.csv) including limits and [both plots](../results/shared_prices.svg). |
 | `python3 experiments/verified_dfa.py` | [Unknown rule](../paper/MPI-Verified-Learning.md). Check the online learners, failure bounds and selector witnesses with no state count supplied to either learner. |
+| `python3 experiments/dfa_prices.py` | [Price theorem](../paper/MPI-DFA-Prices.md). Check the packed digit automata, exact optimal probe schedules on small games and the guarded vote. Standard library only. |
 
 For typeset copies of the first two notes, compile `MPI-Grammar.tex` and `MPI-Compute.tex` in `paper/` with a full XeLaTeX distribution. Only the source is included for these supplements. The third note is readable directly on GitHub.
 
