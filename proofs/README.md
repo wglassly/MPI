@@ -6,7 +6,9 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 ## Efficiency in the v0.4 review draft
 
-[Efficiency](MPI/Efficiency.lean) checks the finite arithmetic for the two scores, including `masking` for every factor, the normalized loss numerator, and the DFA midpoint violation using `PriceCurve.digitRows`. The theorem `no_rows` excludes finite integer rows. The concavity argument for real rows, the asymptotic restart example, the general progress certificate and the reliability frontier are proved in the [draft](../paper/mpi-v0.4-draft.pdf). The deadline cutoff uses [Deadline](MPI/Deadline.lean). The sections referenced below use the earlier editions.
+In [Efficiency](MPI/Efficiency.lean), `MPI.Efficiency.Opening.optimum` proves attainability and minimality of $\min(3m,3+m)$ before the common delivery charge for every number of requests. The service model permits mixtures of three-step expansions and licensed one-step calls. `Opening.four` checks the four-request comparison. The [opening audit](../paper/mpi-v0.4-draft.pdf#page=4) derives these actions from two rewrite rules.
+
+The same file checks the finite arithmetic for the two scores, including `masking` for every factor, the normalized loss numerator, and the DFA midpoint violation using `PriceCurve.digitRows`. The theorem `no_rows` excludes finite integer rows. The concavity argument for real rows, the asymptotic restart example, the general progress certificate and the reliability frontier are proved in the [draft](../paper/mpi-v0.4-draft.pdf). The deadline cutoff uses [Deadline](MPI/Deadline.lean). The sections referenced below use the earlier editions.
 
 ## Price curves and system comparisons
 

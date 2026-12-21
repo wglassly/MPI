@@ -57,3 +57,55 @@ theorem no_rows (rs : Rows) :
     split <;> split <;> omega
   omega
 end MPI.Efficiency
+
+/-! Opening example. Rule expansion has two successors and one zero step.
+The application to the add-two rewrite language is explained in Section 1.
+This finite ledger allows any mixture of direct proofs and licensed calls. -/
+namespace MPI.Efficiency.Opening
+
+inductive Service (licensed : Bool) : Nat → Nat → Prop where
+  | done : Service licensed 0 0
+  | expand {m c} : Service licensed m c → Service licensed (m+1) (c+3)
+  | useRule {m c} : licensed = true → Service licensed m c → Service licensed (m+1) (c+1)
+
+theorem bounds {l : Bool} {m c : Nat} (s : Service l m c) :
+    m ≤ c ∧ (l = false → c = 3*m) := by
+  induction s with
+  | done => simp
+  | expand _ ih =>
+    refine ⟨by omega,fun h => ?_⟩
+    rw [ih.2 h, Nat.mul_succ]
+  | useRule h _ ih => exact ⟨by omega,by simp [h]⟩
+
+theorem direct (m : Nat) : Service false m (3*m) := by
+  induction m with
+  | zero => exact .done
+  | succ m ih => rw [Nat.mul_succ]; exact .expand ih
+
+theorem calls (m : Nat) : Service true m m := by
+  induction m with
+  | zero => exact .done
+  | succ m ih => exact .useRule rfl ih
+
+/-- Only the direct plan or one paid setup followed by licensed service.
+The common acceptance fee is added outside this excess ledger. -/
+def Cold (m e : Nat) :=
+  Service false m e ∨ ∃ c, Service true m c ∧ e = 3+c
+
+theorem optimum (m : Nat) :
+    Cold m (min (3*m) (3+m)) ∧ ∀ e, Cold m e → min (3*m) (3+m) ≤ e := by
+  constructor
+  · by_cases h : 3*m ≤ 3+m
+    · rw [Nat.min_eq_left h]; exact Or.inl (direct m)
+    · rw [Nat.min_eq_right (by omega)]; exact Or.inr ⟨m,calls m,rfl⟩
+  · intro e run
+    rcases run with s | ⟨c,s,rfl⟩
+    · have := (bounds s).2 rfl
+      omega
+    · exact Nat.le_trans (Nat.min_le_right ..) (Nat.add_le_add_left (bounds s).1 _)
+
+theorem four :
+    Cold 4 7 ∧ (∀ e, Cold 4 e → 7 ≤ e) ∧
+    Service true 4 4 ∧ (∀ e, Service true 4 e → 4 ≤ e) ∧ Service false 4 12 :=
+  ⟨(optimum 4).1,(optimum 4).2,calls 4,fun _ s => (bounds s).1,direct 4⟩
+end MPI.Efficiency.Opening

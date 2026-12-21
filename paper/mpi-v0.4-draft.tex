@@ -64,7 +64,7 @@ v0.4 review draft}%
 \begin{document}
 \thispagestyle{cover}
 \ifdefined\XeTeXversion
-\special{pdf:docinfo << /Title (Measuring Problem-Solving Intelligence) /Author (haodi li and GPT) /Subject (How much of the work could a better strategy save?. MPI v0.4 review draft) >>}
+\special{pdf:docinfo << /Title (Measuring Problem-Solving Intelligence) /Author (haodi li and GPT) /Subject (What is a lemma worth? MPI v0.4 review draft) >>}
 \fi
 \tagline{MPI \quad / \quad WORKING PAPER \quad / \quad v0.4 REVIEW DRAFT}
 \vspace{9pt}
@@ -74,22 +74,150 @@ v0.4 review draft}%
 {\large haodi li \quad and \quad GPT}\hfill{\small 21 December 2026}
 \sep
 \tagline{ABSTRACT}
-We measure how efficiently a program solves a family of problems under a stated set of operations, observations and prices. A compulsory charge can make the total score approach one even when the solver spends an unbounded multiple of the best attainable cost on everything else. We report both efficiencies and decompose the loss into building, selecting and using knowledge.
+A library can shorten a proof, yet building it may cost more than it saves. We ask how to measure the difficulty of a workload, the value of an additional resource and the efficiency of a program using the same observations and prices. We start with four small proofs for which every charge and every alternative can be checked by hand.
 
-The benchmark is the main mathematical difficulty. We derive bounds from the information a policy must acquire and the computations it can reuse. A separable price curve controls compositional queries and exactly prices a hidden digit. For finite automata a maximum of such curves recovers the minimax order but can lose concavity. We show which efficiency comparisons survive a change of machine and what finite tests leave undetermined.
+We obtain benchmarks by pairing a lower bound on all admissible strategies with a program that attains or approaches it. This yields a diagnosis of losses in building, choosing and using knowledge. Applications to word grammars and finite automata distinguish convergence to optimal efficiency from a constant-factor guarantee. We also show why fixed delivery costs can conceal the difference.
 \sep
-\section{How can a nearly perfect score conceal poor decisions?}
-A service answers a million requests. Every answer must pass the same check. The best strategy spends 20 additional units. Another spends 1,000. Both answer correctly. How much room is there to improve the second one?
+\section{What is a lemma worth?}\label{sec:foundation}
+Two programs submit four correct proofs. One expands the same definition in each proof. The other first proves a general lemma and then cites it four times. Both pass every test. Which used its resources better?
+
+A librarian can count the four citations. A proof checker can validate each use. Neither record tells us how expensive the proofs would have been without the lemma. Even after measuring that difference we still have to decide who paid to prove the lemma and how many requests share the cost.
+
+\subsection{Three questions about the same work}
+\textbf{Difficulty.} Given the starting resources and the rules, how little could any admissible program spend to complete the work?
+
+\textbf{Knowledge value.} How much does that minimum fall if a particular resource is available at the start? To ask this, change the initial library and optimize again.
+
+\textbf{Agent efficiency.} Under the original conditions, how much of this program's expenditure was necessary? To ask this, keep the initial library fixed and compare programs.
+
+\panel{The common observation is a record of paid operations. Difficulty is a cost. The value of knowledge is a difference of costs in the same units. Efficiency is a dimensionless ratio. We first establish which operations count and which alternatives are feasible.}
+
+\annot{Sections 1--3 give the measurement protocol. Sections 4--7 derive benchmarks from rules and information. Sections 8--13 apply them. Sections 14--20 study transfer, test design, reliability, experiments and related work.}
+\clearpage
+
+\subsection{What existing measures tell us}\label{sec:prior}
+Suppose we must decide whether to add the lemma to a working library. Each row answers a useful question. The last column states what we would still need to know to make this particular decision.
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}p{.225\linewidth}p{.335\linewidth}p{.37\linewidth}@{}}
+\hline
+\textbf{Approach} & \textbf{What it measures} & \textbf{What the decision also needs}\\\hline
+Proof complexity \cite{cook} &
+The shortest proof of a statement in a specified system. &
+The cost of obtaining and storing a result once for a sequence of future proofs.\\[5pt]
+Proof speedup and cut elimination \cite{godel,statman,orevkov} &
+How proof lengths can change with available principles or intermediate assertions. &
+Which instances will recur, how often, and the cost of supplying the intermediate result.\\[5pt]
+Logical depth \cite{bennett} &
+Time to produce an object from a description allowed a specified amount of slack above minimum length. &
+How possession of that object changes work on the particular tasks ahead.\\[5pt]
+Entropy and description length \cite{shannon,kolm} &
+Shannon entropy quantifies uncertainty under a law. Kolmogorov complexity prices a shortest effective description in bits. &
+Which observations are possible, their cost, and what the program can do with the answers.\\[5pt]
+Value of information \cite{raiffa,howard} &
+The improvement in optimal expected payoff from observing a signal before acting. &
+Computation costs can enter that payoff. We must specify the operations and derive the attainable costs.\\[5pt]
+Data Shapley \cite{datashapley} &
+A datum's average marginal contribution across training subsets for a chosen learning procedure and utility. &
+A benchmark over admissible procedures and evidence that no procedure can spend less.\\[5pt]
+Mathematical discovery, AM and HR \cite{lenat,colton} &
+Criteria for deciding which concepts, conjectures or discoveries merit further search. &
+The eventual savings under a declared workload and the expenditure incurred in discovery.\\[5pt]
+Proof dependency graphs \cite{kaliszyk} &
+Recorded dependencies and structural measures used to rank candidate lemmas. &
+The best replacement proofs if a candidate is removed. Other lemmas may substitute for it.\\[5pt]
+Item response theory \cite{lord} &
+How response probabilities vary with latent ability and item parameters in a fitted model. &
+Resources consumed by a solver and a bound on what it could have achieved under the same rules.\\\hline
+\end{tabular}
+\endgroup
+
+\subsection{The comparison we adopt}
+We use the principle of cost efficiency at a fixed output \cite{farrell}. First fix what counts as delivering that output. Then compare resource use with the least feasible expenditure. For a program, feasibility depends on what it can observe before each decision and what it can retain. Those restrictions will supply the lower bounds in this paper.
+
+\annot{These measures can be combined. A proof-length bound can establish one component of cost, and a decision problem can specify the benefit of learning a fact. Section 19 discusses the connections in more detail.}
+\clearpage
+
+\subsection{Who sets the terms, and who checks the result?}\label{sec:roles}
+The evaluator publishes a protocol before seeing the results. Someone else should be able to read the same records, check the benchmark argument and reproduce the comparison. The following are distinct responsibilities, even when one laboratory performs all of them.
+
+\textbf{The task owner specifies the service.} State what is requested, how requests are selected, the time horizon, the acceptance test and the treatment of errors or timeouts. A fixed list, an average over a source and a worst case over streams answer different questions. A claimed saving must use the same one on both sides.
+
+\textbf{The evaluator specifies the opportunities.} Publish the starting library, legal rules, permitted observations, time of disclosure, memory that survives, and program class. A program and its rule for adapting to observations are fixed before the hidden world is drawn. Evaluating a fixed trained artifact and evaluating the process that trained it are two separate experiments.
+
+\textbf{The resource owner supplies units or exchange rates.} If the objective is energy, measure joules. For a procurement decision use actual charges. In a mathematical experiment define the unit explicitly, such as one licensed rule application. A price assumed for an experiment supports a conditional conclusion. Publish the counts before converting them.
+
+\textbf{A verifier and a meter record the run.} The verifier checks the output or certificate against the acceptance rule. The meter records setup and subsequent events, including unsuccessful attempts when they are allowed. The verifier's own work enters only at its announced price. Neither component decides that the observed program was optimal.
+
+\textbf{A benchmark argument establishes the comparison.} A feasible cheaper program demonstrates possible savings. A lower bound on every legal program limits those savings. Agreement of the two identifies the minimum. A leaderboard alone identifies only the winner among the submitted programs.
+
+\subsection{When can different events be added?}
+Let $n$ be the resource counts, including setup. If disjoint event lists have additive cost and the price of a unit of type $i$ is $p_i$, repeated addition gives
 \[
- \frac{1{,}000{,}020}{1{,}001{,}000}\simeq 99.90\%,
- \qquad \frac{20}{1{,}000}=2\%.
+ C(n)=\sum_i p_i n_i .
 \]
-The first number tells the operator how much of the whole bill is necessary. The second tells the designer how close the decision process comes to the best available strategy. Both refer to the same 980 units of potential savings.
+Count a reused result once at construction and charge each actual access at its own price. To model different early and late prices, give them separate coordinates. Parallel elapsed time and peak memory generally need a schedule or a constraint. Summing processor times need not give the wall-clock time.
 
-The comparison depends on which answers count, which actions are allowed and when information arrives. A prepared library can be decisive if a measurement expires. A proof can be cheap to verify even when finding it is expensive. We keep these distinctions explicit.
+\panel{If program A uses fewer labels but more arithmetic than B, the counts alone do not identify a winner. Report the tradeoff, a break-even price or a range. A common positive rescaling changes the unit. Changing relative prices changes the question.}
+\clearpage
 
-\panel{\textbf{Reading guide.} Sections 2--3 define the scores. Sections 4--7 explain what changes them. Sections 8--13 derive benchmarks and translate them into scores. Sections 14--17 examine changes of machine, incomplete tests and failure. Sections 18--20 give measurements, related work and open questions.}
-\annot{haodi li and GPT \quad \texttt{github.com/wglassly/MPI} \quad Text CC BY 4.0 \quad Code MIT}
+\subsection{A complete audit with four requests}\label{sec:firstaudit}
+The service must return a derivation of $x_i+2=S(S(x_i))$ for each of four distinct input symbols $x_i$. Here $S$ denotes successor and $2=S(S(0))$. The evaluator checks a forward derivation for each request. A bare correct final formula does not pass. There are two basic rules:
+\[
+ a+S(b)\longrightarrow S(a+b),\qquad a+0\longrightarrow a.
+\]
+Only one general lemma $L$ may be installed. Before service a program may prove the same statement for a variable $x$ and retain that proof. A licensed use of $L$ on a fresh input then takes one step. Temporary proofs are discarded after each delivery. There is no other way to carry a proof between requests.
+
+\textbf{Price list.} One unit per basic rewrite, one per application of an installed rule and one per accepted delivery. No separate storage charge. We measure certificate events and leave search and physical verification time unpriced. Section 18 considers a larger rewrite language.
+
+\textbf{Record of a direct proof.} The two successor rewrites and one zero rewrite are forced:
+\[
+ x_i+S(S(0))\ \longrightarrow\ S(x_i+S(0))\
+ \longrightarrow\ S(S(x_i+0))\ \longrightarrow\ S(S(x_i)).
+\]
+The open proof used to install $L$ follows the same three steps. The meter can now be checked simply by counting.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Plan & Build & Serve & Deliver & Total\\\hline
+Expand four times & 0 & $4\cdot3$ & 4 & 16\\
+Prove $L$ once and use it four times & 3 & $4\cdot1$ & 4 & 11\\\hline
+Start with $L$ supplied & 0 & $4\cdot1$ & 4 & 8\\\hline
+\end{tabular}
+\end{center}
+
+\textbf{Why 11 is optimal from an empty library.} Without installation, every proof needs the three basic steps. With installation, the open proof costs at least three and every input still requires at least one step. A mixture of calls and expansions cannot improve either bound. The second plan attains 11. Randomization averages legal costs and cannot reduce the minimum. The third row changes the starting resources and is excluded from this comparison.
+
+\panel{For $m$ requests the same argument gives a minimum of $m+\min(3m,3+m)$. The two branches cover every legal run, including programs that install the lemma and then fail to use it.}
+
+\annot{Run \unit{python3 experiments/opening\_ledger.py} to enumerate the short derivations and reproduce the table. The general two-branch ledger is checked in Lean by \unit{MPI.Efficiency.Opening.optimum}.}
+\clearpage
+
+\subsection{Three legitimate answers to the opening question}\label{sec:threeprices}
+Why might one researcher value $L$ at eight units, another at five and a third at three? Each has changed a different part of the experiment.
+
+\textbf{Eight units of service work.} Replace four expansions by four calls. The service column falls from 12 to 4. This comparison holds the number of uses fixed and excludes preparation.
+
+\textbf{Five units saved by changing the program.} The direct plan costs 16. The plan that proves the lemma and uses it costs 11. Both start empty. The saving of five includes preparation and compares two actual plans.
+
+\textbf{Three units of additional knowledge.} An optimal program starting empty already has the option to prove $L$. Supplying it free reduces the optimum from 11 to 8. This is the value of the gift to a solver that can build its own library. Subtracting 8 from 16 would also give the gift credit for the original program's failure to build the lemma.
+
+\subsection{Why value depends on the experiment}
+Write $D(K)$ for the least cost, or infimum, under the stated workload and rules when library $K$ is provided initially. Keep all other opportunities and charges fixed. The marginal value of providing $L$ is
+\[
+       V(L\mid K)=D(K)-D(K\cup\{L\}).
+\]
+If an equivalent operation is already available on the same terms, this value is zero. For the empty library in the example, supplying $L$ saves $\min(2m,3)$ units. Its service saving grows with $m$ while its value to an optimal builder saturates. Section 5 gives the general bound when acquisition and use can be composed.
+
+\textbf{Which requests will arrive?} Suppose the number $M$ of relevant requests is random, with finite mean. The library must be sealed before $M$ is revealed. In the example the expected costs are $4\E M$ and $3+2\E M$. Building wins precisely when $2\E M>3$. If a pilot signal arrives before sealing, replace the mean by the conditional mean and choose separately after each signal. An expiring observation, a lower early price or a deadline can make waiting costly. If the same work can be replayed later on identical terms, early preparation alone adds no saving. Section 6 accounts for any installation fee.
+
+\textbf{What if prices change?} Keep the rewrite price at one. At setup cost $b$ and call price $a$, building for four uses pays strictly when $b+4a<12$. This gives the decision even to readers who reject our particular prices.
+
+\textbf{Can the value be certified?} With overlapping proofs, finding the cheapest combination can encode Set Cover (Section 13). If the two optima before and after the gift lie in $[l_0,u_0]$ and $[l_1,u_1]$, then $l_0-u_1\le V\le u_0-l_1$. A better proof can narrow the interval without changing the value.
+
+\panel{To evaluate the direct program we now go back to the first two rows, which have identical starting conditions. The bill is 16, the necessary bill is 11 and the avoidable expense is five. What denominator should a report use?}
 \clearpage
 
 \division{I\quad What an efficiency score measures}
@@ -108,6 +236,8 @@ The charge $c_0$ must correspond to specified events that every legal strategy p
 \]
 Use $I$ for $0<J^*\le J_A<\infty$ and $I_E$ for $0<E^*\le E_A<\infty$. Report a violation separately. If the optimal excess vanishes, report the absolute excess instead. An infimum need not be attained. All eligible setup remains in the comparison.
 
+\panel{\textbf{First scorecard.} The four deliveries cost $c_0=4$. Against the same empty-library benchmark the direct program has $I=11/16=68.75\%$ and $I_E=7/12\simeq58.33\%$. The five avoidable units are $5/16$ of the entire bill and $5/12$ of the work above the fixed charge. The builder scores one on both measures. The free-library bill of eight plays no role in either score.}
+
 \begin{prop}[Effect of a compulsory charge]\label{prop:mask}
 On the common positive domain,
 \[
@@ -119,7 +249,7 @@ Thus $I_E\le I$ and both rank programs identically within this one contract.
 \begin{proof}
 Insert $J^*=c_0+E^*$ and divide. Both scores decrease strictly with the same actual bill.
 \end{proof}
-For $m>1$ take $c_0=m$, $E^*=\log m$, $E_A=\sqrt m$. Then $I\to1$ while $I_E\to0$. More generally when $E_A=o(c_0)$, total efficiency tends to one independently of the excess ratio. The second score distinguishes these rates without changing the ranking.
+For instance, a million mandatory checks plus 1,000 other units against an optimum of a million plus 20 give $I\simeq99.90\%$ and $I_E=2\%$. Both leave 980 units to save. For $m>1$ take $c_0=m$, $E^*=\log m$, $E_A=\sqrt m$. Then $I\to1$ while $I_E\to0$. More generally when $E_A=o(c_0)$, total efficiency tends to one independently of the excess ratio. The second score distinguishes these rates without changing the ranking.
 \clearpage
 
 \subsection{What can be scored without knowing the optimum?}
@@ -141,7 +271,7 @@ These follow by division, using $E^*\le e$. For a minimax comparator use the sam
 \panel{\textbf{A dangerous shortcut.} Suppose the best observed excess is 12 and the tested program spends 15. Against the observed menu it scores $0.8$. If the strongest converse is 6, the full-class score is in $[0.4,0.8]$. Improving the converse to 10 raises the guaranteed efficiency to $2/3$ without running either program again.}
 
 \subsection{What the number describes}
-The unit is a complete episode with its declared horizon. A program with fixed preparation cost 100 and unit service on each request can score $m/(m+100)$ against a unit-per-request optimum even when it never updates. Raising a score by amortization does not demonstrate learning. We test that claim by changing the permission to update while holding the task law fixed.
+In the notation of Section 1, $J^*=D(K)$ when the task law and the initial state $K$ are fixed. The unit is a complete episode with its declared horizon. A program with fixed preparation cost 100 and unit service on each request can score $m/(m+100)$ against a unit-per-request optimum even when it never updates. Raising a score by amortization does not demonstrate learning. We test that claim by changing the permission to update while holding the task law fixed.
 \clearpage
 
 \section{What the comparison rules determine}\label{sec:cal}
@@ -255,7 +385,7 @@ The first share prices waste in acquiring the chosen knowledge. The second measu
 
 \panel{\textbf{A diagnosis.} Let $(b,c,u,v,j)=(40,30,50,70,65)$ with $c_0=20$. The total score is $65/110$ and the excess score is $45/90$. The lost half of the excess score consists of $10/90$ in building, $15/90$ in selection and $20/90$ in use. Optimizing the current builder alone cannot close the other two gaps.}
 
-These shares depend on the interface. For example, if an unrecorded random seed links training and prediction, the cheapest continuation might require a seed that the cheapest builder never produces. Include that state in $K$ or withhold the decomposition. A usable knowledge asset can be ignored, obtained from scratch and passed at the same interface. Under those assumptions its saving $j-u$ lies between zero and $c$.
+For the direct plan in Section 1, fix the empty library at the seal. Building nothing and expanding each request are individually optimal at that interface. All five units are a selection loss. These shares depend on the interface. For example, if an unrecorded random seed links training and prediction, the cheapest continuation might require a seed that the cheapest builder never produces. Include that state in $K$ or withhold the decomposition. A usable knowledge asset can be ignored, obtained from scratch and passed at the same interface. Under those assumptions its saving $j-u$ lies between zero and $c$.
 \clearpage
 
 \subsection{The geometry of a library}
@@ -380,7 +510,7 @@ Automaton & Next binary label & Probe or failed guess & Constraints on candidate
 \end{tabular}\end{center}
 
 \subsection{Two proof obligations}
-A lower bound must constrain every legal program, including those that encode knowledge differently. An upper bound needs one causal policy that can execute its choices together. In the proof model a missing premise blocks a rule. In the grammar model a transcript must distinguish enough assignments. In the DFA model an arbitrary probe must obey the same observation restriction as an on-stream one.
+A lower bound must constrain every legal program, including those that encode knowledge differently. An upper bound needs one causal policy that can execute its choices together. In Section 1 a missing license blocks each shortcut. In the grammar model a transcript must distinguish enough assignments. In the DFA model an arbitrary probe must obey the same observation restriction as an on-stream one.
 
 \panel{\textbf{A test of the model.} If a controller may use a private bit after it was erased, or a program can hard-code an unknown table at zero charge, the policy class has changed. Check this before interpreting an apparent improvement in $I_E$.}
 \clearpage
@@ -1115,7 +1245,7 @@ Arithmetic tensor geometry \cite{atg} and asymptotic spectra \cite{cvz} study co
 \clearpage
 
 \section{What the benchmark establishes}
-The operator of the service in Section 1 can save 980 units. That is less than one tenth of one percent of the full bill and 98 percent of the work above the mandatory checks. A cost bound becomes a measurement only after the agent, the benchmark and the unavoidable events have all been specified.
+The four proofs in Section 1 give three different savings. Replacing expansions with calls saves eight service events. Proving the lemma first saves five on the full program. Giving it to a solver that could already build it saves three at the optimum. A cost bound becomes a measurement only after the agent, the benchmark and the unavoidable events have all been specified.
 
 The proofs give different kinds of answers. A valid interface makes a loss diagnosis possible. The grammar converse bounds a concrete policy's distance from efficiency one. The automaton theorem certifies a policy within a constant factor. A finite menu of trained programs supports a more limited comparison. These distinctions determine what can be learned from another experiment.
 
@@ -1127,9 +1257,9 @@ The proofs give different kinds of answers. A valid interface makes a loss diagn
 \textbf{Evaluation.} Which lower certificates can be obtained from a realistic audit of an agent without inspecting private internal state? How tightly can one estimate a reliability frontier from limited repeated trials?
 
 \subsection{Verification and scope}
-Run \unit{python3 scripts/check.py --extended} for the Lean build, transitive axiom audit and experiments. Run \unit{python3 scripts/check\_notes.py} for the supplement ledgers. The build uses Lean 4.19.0 and Std. The audit permits only \unit{propext}, \unit{Classical.choice} and \unit{Quot.sound}. It covers 63 modules and 3,923 theorem declarations including generated auxiliaries.
+Run \unit{python3 scripts/check.py --extended} for the Lean build, transitive axiom audit and experiments. Run \unit{python3 scripts/check\_notes.py} for the supplement ledgers. The build uses Lean 4.19.0 and Std. The audit permits only \unit{propext}, \unit{Classical.choice} and \unit{Quot.sound}. It covers 63 modules and 3,933 theorem declarations including generated auxiliaries.
 
-The file \unit{Efficiency} checks finite score arithmetic, arbitrary masking factors and the discrete DFA counterexample. The individual proof, grammar, digit, pilot, simulation and deadline results have distinct hypotheses listed in \unit{proofs/README.md}. The analytic word counts, asymptotic packing and voting estimates, and reductions from the physical models to the finite interfaces are mathematical arguments. The numerical experiments are separate checks.
+The file \unit{Efficiency} checks the opening ledger, finite score arithmetic, arbitrary masking factors and the discrete DFA counterexample. The individual proof, grammar, digit, pilot, simulation and deadline results have distinct hypotheses listed in \unit{proofs/README.md}. The analytic word counts, asymptotic packing and voting estimates, and reductions from the physical models to the finite interfaces are mathematical arguments. The numerical experiments are separate checks.
 
 \panel{The earlier research edition \cite{archive} retains the complete test-menu bounds, proof-search experiments, intervention tables, pooled resource models and many-copy appendices. Section numbers in those materials refer to their own editions.}
 \clearpage
@@ -1149,9 +1279,9 @@ The file \unit{Efficiency} checks finite score arithmetic, arbitrary masking fac
 \bibitem{cvz} M. Christandl, P. Vrana and J. Zuiddam. Universal points in the asymptotic spectrum of tensors. \texttt{arXiv:1709.07851}, Theorem 1.1.
 \bibitem{raiffa} H. Raiffa and R. Schlaifer. \emph{Applied Statistical Decision Theory}. Harvard University, 1961.
 \bibitem{howard} R. A. Howard. Information value theory. \emph{IEEE Transactions on Systems Science and Cybernetics} 2(1), 22--26, 1966. DOI 10.1109/TSSC.1966.300074.
-\clearpage
 \bibitem{krause} A. Krause and C. Guestrin. Optimal value of information in graphical models. \emph{Journal of Artificial Intelligence Research} 35, 557--591, 2009. DOI 10.1613/jair.2737.
 \bibitem{grammar} MPI Note 01. The cost of learning a reusable rule. \unit{MPI-Grammar.tex}, Theorems 1--3.
+\clearpage
 \bibitem{compute} MPI Note 02. Arithmetic and memory. \unit{MPI-Compute.tex}, Theorems 1--2.
 \bibitem{pilot} MPI Note 03. Learning the source. \unit{MPI-Unknown-Grammar.md}, Sections 1--5.
 \bibitem{dfap} MPI research supplement. The price of a failed prediction. \unit{MPI-DFA-Prices.md}, threshold vote and digit packing.
@@ -1163,6 +1293,16 @@ The file \unit{Efficiency} checks finite score arithmetic, arbitrary masking fac
 \bibitem{kolm} A. N. Kolmogorov. Three approaches to the quantitative definition of information. \emph{Problems of Information Transmission} 1(1), 3--11, 1965.
 \bibitem{sleator} D. D. Sleator and R. E. Tarjan. Amortized efficiency of list update and paging rules. \emph{Communications of the ACM} 28(2), 202--208, 1985.
 \bibitem{angluin} D. Angluin. Learning regular sets from queries and counterexamples. \emph{Information and Computation} 75(2), 87--106, 1987.
+\bibitem{godel} K. G\"odel. \"Uber die L\"ange von Beweisen. \emph{Ergebnisse eines mathematischen Kolloquiums} 7, 23--24, 1936.
+\bibitem{statman} R. Statman. Lower bounds on Herbrand's theorem. \emph{Proceedings of the American Mathematical Society} 75, 104--107, 1979.
+\bibitem{orevkov} V. P. Orevkov. Lower bounds for lengthening of proofs after cut-elimination. \emph{Journal of Soviet Mathematics} 20, 2337--2350, 1982. Russian original, 1979.
+\bibitem{bennett} C. H. Bennett. Logical depth and physical complexity. In R. Herken (ed.), \emph{The Universal Turing Machine: A Half-Century Survey}, 227--257, 1988.
+\bibitem{shannon} C. E. Shannon. A mathematical theory of communication. \emph{Bell System Technical Journal} 27, 379--423 and 623--656, 1948.
+\bibitem{datashapley} A. Ghorbani and J. Zou. Data Shapley: equitable valuation of data for machine learning. \emph{Proceedings of Machine Learning Research} 97, 2242--2251, 2019.
+\bibitem{lenat} D. B. Lenat. \emph{AM: An Artificial Intelligence Approach to Discovery in Mathematics as Heuristic Search}. PhD thesis, Stanford University, 1976.
+\bibitem{colton} S. Colton, A. Bundy and T. Walsh. Automatic concept formation in pure mathematics. \emph{IJCAI}, 1999.
+\bibitem{kaliszyk} C. Kaliszyk and J. Urban. Learning-assisted theorem proving with millions of lemmas. \emph{Journal of Symbolic Computation}, 2015. \unit{arXiv:1402.3578}.
+\bibitem{lord} F. M. Lord. \emph{Applications of Item Response Theory to Practical Testing Problems}. Lawrence Erlbaum Associates, 1980.
 \bibitem{archive} haodi li and GPT. \emph{Measuring Problem-Solving Intelligence}. Companion research edition, \unit{paper/mpi-research.pdf}, revision \unit{1f7365f}.
 \end{thebibliography}
 \end{document}

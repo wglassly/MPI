@@ -9,7 +9,8 @@ open Lean
 run_cmd do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  let targets := [``MPI.Efficiency.masking, ``MPI.Efficiency.loss, ``MPI.Efficiency.no_rows,
+  let targets := [``MPI.Efficiency.Opening.optimum, ``MPI.Efficiency.Opening.four,
+    ``MPI.Efficiency.masking, ``MPI.Efficiency.loss, ``MPI.Efficiency.no_rows,
     ``MPI.SystemTransfer.event, ``MPI.SystemTransfer.trans, ``MPI.SystemTransfer.optimum,
     ``MPI.SystemTransfer.matching, ``MPI.SystemTransfer.counterexample,
     ``MPI.PriceCurve.grammar, ``MPI.PriceCurve.work, ``MPI.PriceCurve.response,

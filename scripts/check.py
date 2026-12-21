@@ -137,6 +137,7 @@ if __name__ == "__main__":
     exp("krl_necessity")
     exp("commit_cover")
     exp("price_curve")
+    exp("opening_ledger")
     if args.extended:
         exp("discovery")
         exp("hidden_geometry")

@@ -4,9 +4,13 @@
 
 Use Python 3.10 or later with assertions enabled. Run commands from the repository root. The v0.3 checks need no external data, network access or third-party Python packages. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
 
+## What is a lemma worth?
+
+Run `python3 experiments/opening_ledger.py` to reproduce the [opening table](../paper/mpi-v0.4-draft.pdf#page=4). The script enumerates derivations for one through nine requests. For four requests there are 17 schedules starting empty, including all 16 combinations of calls and expansions after setup. The separate experiment with a supplied lemma has 16 schedules. The script checks the three bills and both efficiencies.
+
 ## Price curves
 
-Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi-v0.4-draft.pdf#page=21) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
+Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi-v0.4-draft.pdf#page=25) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§36–39](../paper/mpi-research.pdf#page=37).
 
 ## Commitments and shared proofs
 
