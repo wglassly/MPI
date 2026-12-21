@@ -4,11 +4,18 @@
 
 Run `lake build` in the repository root. To recheck a single file after the build use, for example, `lake env lean -DwarningAsError=true proofs/MPI/ProofBenchmarks.lean`. Import paths are prefixed by `MPI.`. Declaration names below use their original namespaces. Dependencies include `ProofDag` → `KnowledgeCut` → `KnowledgeValue`, with `VerifiableTasks` also importing `ProofDag`. Both v0.11 modules import `Robustness`.
 
-## Separation theorems
+## Necessity and feedback timing
+
+[Experiments and exact optima](../paper/MPI-Necessity.md)
+
+- [KRLNecessity](MPI/KRLNecessity.lean) proves `MPI.Necessity.necessity` by deleting each permission while retaining the other two. `formula` optimizes all per-tag depths. `replay` checks the old substitution effect and `stable_control` removes the observation deadline.
+- [PricedReuse](MPI/PricedReuse.lean) proves `MPI.Necessity.priced_reuse` and `timing` for a uniform hidden digit controlling the proof requests. `example16` checks the optimum without shared inference. The many-digit asymptotic price theorem remains a hand proof.
+
+## Sufficiency and optional verification
 
 [Statement, contracts and limits](../paper/MPI-Separation.md)
 
-- [MPI.KRL.separation](MPI/KRLSeparation.lean) compares the exact optima for preparation, shared inference and paid installation. The same depth and horizon work for every intervention at the requested factor.
+- [MPI.KRL.separation](MPI/KRLSeparation.lean) retains its original name and compares the exact optima for preparation, shared inference and paid installation. The same depth and horizon work for every intervention at the requested factor.
 - [MPI.Optional.separation and MPI.Optional.paid_endpoint](MPI/DFAWitness.lean) bound the full acquisition bill on one list of short words. [DFASeparation](MPI/DFASeparation.lean) builds all singleton languages needed for the certification floor and uses the existing DFA table enumeration. [Feedback](MPI/Feedback.lean) proves the bound for arbitrary probes by charging each observation once and selecting one target before a finite lottery.
 
 ## Verified finite automata
@@ -34,7 +41,7 @@ Run `lake build` in the repository root. To recheck a single file after the buil
 
 ## Cost comparisons and incomplete records
 
-The current build checks 56 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
+The current build checks 58 substantive modules, including the 30 from the v0.3 release. The audit includes generated theorem declarations. The main comparison in §§4–8 uses costs directly and the rank model has no dependency on a tensor rate.
 
 | Paper | Module and declarations | What is checked |
 | --- | --- | --- |

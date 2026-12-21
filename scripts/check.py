@@ -134,6 +134,7 @@ if __name__ == "__main__":
     exp("reusable_calibration")
     exp("encoder_cost")
     exp("test_menu")
+    exp("krl_necessity")
     if args.extended:
         exp("discovery")
         exp("hidden_geometry")

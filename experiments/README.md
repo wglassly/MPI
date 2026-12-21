@@ -32,6 +32,10 @@ The short neural CSV transcribes the rounded table from Note 02. The [full ledge
 
 **Unknown source.** Two laws share the conditional distribution of letters. The number of continuations in the pilot sample determines their likelihood ratio. The executable compares the binomial shortcut with direct small sums. The table gives the mean excess bill under an equal prior, including a column with pilot fees. It evaluates a fixed pilot count rather than an optimal stopping rule.
 
+## Deletion and timing checks
+
+Run `python3 experiments/krl_necessity.py` for the [three deletion tests](../paper/MPI-Necessity.md). The checker enumerates different preparation depths per tag and compares a backward recursion with the analytic cost. It is also part of the standard suite.
+
 ## Primary checks
 
 | Command | What it checks |

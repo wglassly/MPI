@@ -31,3 +31,4 @@ import MPI.DFAContract
 import MPI.DFAPrice
 import MPI.KRLSeparation
 import MPI.DFAWitness
+import MPI.PricedReuse

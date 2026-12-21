@@ -1,8 +1,8 @@
-# Separating preparation, proof sharing and persistent learning
+# Three forms of reuse and the price of optional checks
 
 [Proofs](../proofs/MPI/KRLSeparation.lean) · [Optional verification](../proofs/MPI/DFAWitness.lean) · [Compulsory verification](MPI-DFA-Prices.md)
 
-A single task family gives three unbounded savings. We first hold the judgments and inference rule fixed. Each comparison changes one permission. We then hold a binary language class and request list fixed and vary the price of local feedback. The second experiment explains why a comparison of learning algorithms must specify how they obtain evidence.
+The first example proves sufficiency. See the [deletion theorem](MPI-Necessity.md) for necessity with the other two permissions retained. A single task family gives three unbounded savings. We first hold the judgments and inference rule fixed. Each comparison changes one permission. We then hold a binary language class and request list fixed and vary the price of local feedback. The second experiment explains why a comparison of learning algorithms must specify how they obtain evidence.
 
 ## 1. Three unbounded ratios on the same requests
 
@@ -20,7 +20,7 @@ A paid inference costs one. Each of $q$ requests needs judgment $n$ and incurs o
 
 Thus K controls the initial library, R controls sharing inside a proof, and L controls updates across proofs. Both representations use precisely the displayed schema. The two slots are occurrences, so silently replacing the premise list by a set would change the model.
 
-**Theorem 1.** Write $W_0(n)=2^n-1$ and $W_1(n)=n$. For $n\ge 1$ and $q\ge 2$, the exact minima including setup, writes and delivery are
+**Theorem 1 (single-permission sufficiency).** Write $W_0(n)=2^n-1$ and $W_1(n)=n$. For $n\ge 1$ and $q\ge 2$, the exact minima including setup, writes and delivery are
 
 | Initial library | Within a proof | Online storage | Minimum bill |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ $$
 J=\Theta(mv+uDs\log_2 s).
 $$
 
-The purchase-only optimum is exactly $mu$. Free checks reduce the optimum to order $uDs\log_2 s$. For any fixed positive $v/u$ the bill is again of order $mu$. At $D=2$, $s=16$, $u=1$ there are 32,767 requests. Free checks cost between 12 and 176 in the finite bounds above. Purchase-only service costs exactly 32,767. These are bounds on information charges. The voting policy enumerates exponentially many tables.
+The purchase-only optimum is exactly $mu$. Free checks reduce the optimum to order $uDs\log_2 s$. For any fixed positive $v/u$ the bill is again of order $mu$. With $D$ fixed, the exponential dependence on $s$ comes from the stream length. The crossover $v/u\asymp Ds\log s/m$ locates the transition to the information floor. Savings can grow without bound even above this crossover. For example $v/u=1/s$ saves a factor of order $s$ on this stream. At $D=2$, $s=16$, $u=1$ there are 32,767 requests. Free checks cost between 12 and 176 in the finite bounds above. Purchase-only service costs exactly 32,767. These are bounds on information charges. The voting policy enumerates exponentially many tables.
 
 ### Proof
 

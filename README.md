@@ -4,6 +4,20 @@
 
 [Paper](paper/mpi-v0.3.pdf) · [LaTeX source](paper/mpi-v0.3.tex) · [Questions and answers](paper/QA.md) · [Proof index](proofs/README.md) · [Experiments](experiments/README.md) · [Results](results/krl.csv) · [License](LICENSE)
 
+## Research branch · What does a failed prediction cost?
+
+With a compulsory check and a failure price $r$ times the price of a query, the [DFA price theorem](paper/MPI-DFA-Prices.md) gives the worst-case excess in query units for $d\ge2$, $s\ge16$ and $1\le r\le s$.
+
+$$
+V=\Theta\!\left(\min\!\left\{m,\frac{ds\,r\log_2 s}{\log_2(1+r)}\right\}\right).
+$$
+
+The long-horizon cost rises from order $ds\log s$ at equal prices to $ds^2$ at $r=s$, even with free local computation. A polynomial-work strategy attains the latter order for $cs\le r\le s$ at fixed $c>0$ under the stated word-length conditions. [Lean checks the one-digit optimum](proofs/MPI/DFAPrice.lean). The weighted asymptotic law and threshold policy have mathematical proofs in the note.
+
+[Three deletion tests](paper/MPI-Necessity.md) hold one task law fixed and retain two permissions at a time. Each omission can cost an unbounded factor. [The timing theorem](proofs/MPI/PricedReuse.lean) couples the hidden digit to the requested proof and prices the moment at which feedback becomes usable.
+
+## Working paper v0.3
+
 **If two programs cost the same on every short test, how different can their costs be on a longer one?** Choose a program before the hidden task is drawn. Charge setup, observations, computation, verification and updates once each. Specify what survives between requests.
 
 In the [two-device experiment](paper/mpi-v0.3.pdf#page=8), each library starts with four measurements. Every test of up to two requests costs the same from either library. On a stream of distinct requests to device A the largest relative gap occurs at the sixth request.
@@ -61,13 +75,13 @@ The proof cuts the computation graph at every gate producing a score. It then co
 
 **Can a learner discover a simple rule?** With a local verifier and a unit fee for a rejection or purchased value, the [unknown-size learner](paper/MPI-Verified-Learning.md) has tight worst-case excess $\Theta(\min\{m,ds\log s\})$ on binary machines with at most $s$ states and $d$ letters. The compulsory checks cost $mv$ separately. A polynomial-work alternative makes at most $s-1$ mistakes using additional paid queries. [Lean verifies both finite bounds](proofs/MPI/DFAContract.lean) and the [implementation checks](experiments/verified_dfa.py) cover both learners.
 
-**When are quadratic costs inevitable?** At failure price $r$ times the price of a query, $1\le r\le s$, the worst excess in query units is $\Theta(\min\{m,dsr\log s/\log(1+r)\})$ for $s\ge16$. The [price theorem](paper/MPI-DFA-Prices.md) derives this law with free local computation. At equal prices, proving a quadratic information lower bound for all polynomial-time policies at fixed alphabet would imply $\mathrm P\ne\mathrm{NP}$. The [one-digit optimum](proofs/MPI/DFAPrice.lean) is in Lean. The weighted law and the complexity implication are hand proofs.
-
 **When does shared training pay?** Training on words of lengths 2–3 gives 79.224% first-pass exactness at lengths 7–9, versus 0.033% with labels shuffled within length. The [label-price and reuse chart](paper/MPI-Shared-Words.md#label-price-and-reuse) charges training, support and verification. Free support and checks favor direct fallback at every horizon. At 200 FLOPs per support example, five examples per training matrix and free checks, the two shared policies recover their costs at 60 and 18 streams respectively, without and with singleton labels.
 
-## Can each mechanism save an unbounded factor?
+## When is each permission necessary?
 
-[Two separation theorems](paper/MPI-Separation.md) hold the requests fixed. For $n$ deliveries of judgment $n$, the single rule $(i,i)\to i+1$ costs $n2^n$ in total with separate proof trees and a fresh start each time. Preparing once, sharing within each proof, or installing the first result gives $2^n-1+n$, $n(n+1)$, or $2^n+n$ respectively. [Lean proves all three ratios unbounded on one family](proofs/MPI/KRLSeparation.lean).
+The [single-judgment experiment](paper/MPI-Separation.md) proves sufficiency. Preparation, sharing within a proof and persistent learning each save an unbounded factor when added alone. Preparation and learning can substitute for each other there.
+
+In [the deletion experiment](paper/MPI-Necessity.md) all three permissions are necessary on one family. With 16 deliveries, 256 possible proof tags and a transient parity observation, the optimal bill is 34. Deleting preparation, sharing or learning while keeping the other two costs 289, 7,953 or 273 respectively. Keeping the observation available online removes the penalty for deleting preparation. [Lean checks the three ratios and the control](proofs/MPI/KRLNecessity.lean).
 
 For a known cap of $s$ states on $D$ letters, request all $m$ words of length at most $s-2$. Purchasing labels alone costs exactly $m$ in the worst case. With optional checks at price $v$ between zero and one and a unit failure fee, the acquisition bill is $\Theta(mv+Ds\log s)$. [The finite bounds](proofs/MPI/DFAWitness.lean) allow arbitrary paid probes. The local computation used by the upper bound is free in this model.
 
@@ -101,7 +115,7 @@ cd MPI
 python3 scripts/check.py --extended
 ```
 
-The [checker](scripts/check.py) builds the proofs and audits 3,717 theorem declarations including generated auxiliaries in 56 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
+The [checker](scripts/check.py) builds the proofs and audits 3,840 theorem declarations including generated auxiliaries in 58 modules. It reproduces all 48 CSV rows byte for byte. The standard suite includes 27,993 mixed streams, 105 prefixes, 186 encoder menus, 300 partial records and nine exact tensor constructions. Use `--experiments-only` to skip Lean. The [proof index](proofs/README.md) distinguishes the discrete proofs from the real-variable arguments and external inputs.
 
 To build the 39-page paper with a full TeX distribution, run `xelatex -halt-on-error mpi-v0.3.tex` twice in `paper/`. The checked PDF uses Tectonic with an offline font bundle. Pagination can vary with fonts.
 

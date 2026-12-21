@@ -9,7 +9,10 @@ open Lean
 run_cmd do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  let targets := [``MPI.KRL.separation, ``MPI.Optional.separation, ``MPI.Optional.paid_endpoint,
+  let targets := [``MPI.Necessity.timing, ``MPI.Necessity.priced_reuse, ``MPI.Necessity.example16,
+    ``MPI.Necessity.necessity, ``MPI.Necessity.bills, ``MPI.Necessity.formula,
+    ``MPI.Necessity.stable_control, ``MPI.Necessity.replay,
+    ``MPI.KRL.separation, ``MPI.Optional.separation, ``MPI.Optional.paid_endpoint,
     ``MPI.Feedback.probe_bound, ``MPI.Optional.lower, ``MPI.DFA.upper, ``MPI.DFA.lower, ``MPI.DFA.halving_bound,
     ``MPI.DFA.Decoder.decoder_bound, ``MPI.DFA.Decoder.one_bit,
     ``MPI.DFA.Price.digit, ``MPI.DFA.Price.digit_price, ``MPI.DFA.Price.attain,
@@ -36,5 +39,5 @@ run_cmd do
       modules := modules + 1
       total := total + count
       logInfo m!"{name}  {count}"
-  unless modules == 56 do throwError "expected 56 modules, found {modules}"
+  unless modules == 58 do throwError "expected 58 modules, found {modules}"
   logInfo m!"PASS  {modules} modules, {total} theorem declarations including generated auxiliaries"
