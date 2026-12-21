@@ -4,23 +4,23 @@
 
 [v0.4 review PDF](paper/mpi-v0.4-draft.pdf) · [Source](paper/mpi-v0.4-draft.tex) · [中文导读](paper/outline-v0.4.zh.md) · [Technical companion](paper/mpi-research.pdf) · [v0.3](paper/mpi-v0.3.pdf) · [v0.3 source](paper/mpi-v0.3.tex) · [Questions and answers](paper/QA.md) · [Proof index](proofs/README.md) · [Experiments](experiments/README.md) · [Results](results/krl.csv) · [License](LICENSE)
 
-## What is a lemma worth?
+## Operational foundations
 
-Two programs deliver the same four correct proofs. One spends 16 units expanding a definition each time. The other spends 11, including three to establish a reusable lemma. Giving the lemma to a solver who could already build it lowers the minimum from 11 to 8. Improving the first program saves five. Supplying the knowledge saves three at the optimum.
+The evaluation protocol fixes the required output, observable histories, retention rules and prices. Task difficulty is the infimum cost over admissible policies. The marginal value of additional knowledge is the decrease in this infimum when the initial resources change. Program efficiency compares actual and optimal costs at fixed initial resources.
 
-The [opening example](paper/mpi-v0.4-draft.pdf#page=1) shows who sets the task, how operations are priced and how a verifier and meter establish the bill. A lower bound for all legal strategies and a matching program establish the minimum. [Reproduce the comparison](experiments/opening_ledger.py) or [check the general ledger in Lean](proofs/MPI/Efficiency.lean).
+The [opening example](paper/mpi-v0.4-draft.pdf#page=4) distinguishes a reduction in derivation cost of eight units, net savings of five after construction and a marginal value of three for a supplied lemma. The [enumeration](experiments/opening_ledger.py) and [Lean proof](proofs/MPI/Efficiency.lean) verify the corresponding finite model.
 
-## How much could a better strategy save?
+## Main results
 
-The [review draft](paper/mpi-v0.4-draft.pdf) separates total efficiency $I=J^*/J_A$ from efficiency above a declared compulsory charge $I_E=(J^*-c_0)/(J_A-c_0)$ when both excesses are positive. A legal solver can approach one on the first measure and zero on the second. In §11 an automaton learner repeatedly discards its candidate set.
-
-- [§§2–7](paper/mpi-v0.4-draft.pdf#page=6) turn cost bounds into score intervals and split inefficiency into building, selecting and using knowledge.
-- [§§9–13](paper/mpi-v0.4-draft.pdf#page=19) separate a single concave curve from the maximum of competing witnesses. With 64 states, two letters and 64 requests the packed DFA bound has values 48, 48 and 50 at prices 5, 6 and 7. Concavity of the full minimax optimum remains open.
-- [§§14–19](paper/mpi-v0.4-draft.pdf#page=30) treat a change of primitives, incomplete tests, consumable supplies, reliability, experiments and related work.
+- [§§2–3](paper/mpi-v0.4-draft.pdf#page=6) distinguish total efficiency $I=J^*/J_A$ and excess efficiency $I_E=(J^*-c_0)/(J_A-c_0)$ on their positive domains. Aggregation by expenditure shares selects the first power among nonconstant scales when the two costs are additive.
+- [§§4–6](paper/mpi-v0.4-draft.pdf#page=9) give a decomposition at a complete interface, a conversion distance for reusable knowledge and a simultaneous separation of three permissions.
+- [§7](paper/mpi-v0.4-draft.pdf#page=15) derives a local certificate and an exact finite minimax loss identity under perfect recall and the stated policy closure assumptions.
+- [§§8–13](paper/mpi-v0.4-draft.pdf#page=18) distinguish representation size from acquisition cost, derive price bounds for word grammars and automata, and specify when observation costs compose.
+- [§§14–20](paper/mpi-v0.4-draft.pdf#page=31) treat translation, restricted tests, consumable resources, reliability, experiments and evidentiary limits.
 
 Build the standalone review draft by running `xelatex mpi-v0.4-draft.tex` twice in `paper/`. The older research edition remains the technical companion. The section numbers below refer to that edition or to the named release.
 
-## Research branch · What does a failed prediction cost?
+## Research branch · Failure prices for automata
 
 With a compulsory check and a failure price $r$ times the price of a query, the [DFA price theorem](paper/MPI-DFA-Prices.md) gives the worst-case excess in query units for $d\ge2$, $s\ge16$ and $1\le r\le s$.
 
@@ -51,7 +51,7 @@ $$
 
 [Section source](paper/MPI-Systems.tex) · [Formal scope](proofs/README.md#price-curves-and-system-comparisons) · [Numerical checks](experiments/price_curve.py)
 
-## When is it worth waiting for feedback?
+## Timing and the value of feedback
 
 The [research draft, §§31–35](paper/mpi-research.pdf#page=32) specifies the derivation rules, observable history and lifetime of each commitment. If preparation can be replayed with unchanged continuation and a write fee at most $w$, a fixed relative price $0<\lambda\le 1$ gives $J_{RL}\le J_{KRL}/\lambda+w$. The classical [value of information](https://doi.org/10.1109/TSSC.1966.300074) vanishes for a common finite menu exactly when all positive-probability outcomes have a common optimal action. A late seal and one write with the same information, options and lifetime differ by at most the installation fee.
 
@@ -61,7 +61,7 @@ The [complexity of information value](https://doi.org/10.1613/jair.2737) has bee
 
 ## Working paper v0.3
 
-**If two programs cost the same on every short test, how different can their costs be on a longer one?** Choose a program before the hidden task is drawn. Charge setup, observations, computation, verification and updates once each. Specify what survives between requests.
+**Identifiability from short tests.** Choose a program before the hidden task is drawn. Charge setup, observations, computation, verification and updates once each. Specify what survives between requests.
 
 In the [two-device experiment](paper/mpi-v0.3.pdf#page=8), each library starts with four measurements. Every test of up to two requests costs the same from either library. On a stream of distinct requests to device A the largest relative gap occurs at the sixth request.
 
@@ -94,15 +94,15 @@ The two devices attain both endpoints on every prefix. For $c,d>0$ the envelope 
 
 **Consumable supplies.** The diagonal and sparse tensors from [Arithmetic tensor geometry](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026) agree on every two-site matrix at every budget. For one copy and $2^q<d$ with integer $q\ge1$, the pair record leaves the interval $[0,q]$ for a shared $q$-bit label. The two supplies cost **0 and exactly $q-1$ extra bits**. [Theorem 12.1](paper/mpi-v0.3.pdf#page=13) combines the standard diagonal slice-rank bound with an explicit matching wire construction. [Lean checks both directions](proofs/MPI/OneCopy.lean). This experiment changes which resources can be copied. No tensor conversion rate enters the persistent observation bound.
 
-## How much prior knowledge does efficient reuse require?
+## Prior information and the cost of reuse
 
 Three research notes extend the setup and reuse model in §§26–30. The v0.3 manuscript stays fixed. The [finite converse guide](paper/MPI-Finite-Proofs.md) covers two new Lean proofs for the query and scalar models. The pilot equivalence has separate finite cost hypotheses.
 
-| Note | Question | Result |
+| Note | Quantity | Result |
 | --- | --- | --- |
-| [01 · Compositional queries](paper/MPI-Grammar.tex) | How many values must be learned? | For a known family of interactions of maximum order $r$, a causal learner and a converse agree to leading order $m^\alpha(\log m)^{r-1}$ under the independent word grammar. |
-| [02 · Arithmetic and memory](paper/MPI-Compute.tex) | How much work remains once the parts are known? | For two independently drawn words and one scalar per word, the exact expected arithmetic optimum is the priced number of distinct pairs. It exceeds the order of a whole-score query bill by a logarithmic factor. |
-| [03 · Learning the source](paper/MPI-Unknown-Grammar.md) | Can a single rule match the best preparation policy for an unknown grammar? | With a fixed alphabet, positive probability floor and a fixed early discount, uniform matching holds exactly when the available pilot count satisfies $N_m/(\log m)^2\to\infty$. |
+| [01 · Compositional queries](paper/MPI-Grammar.tex) | Acquisition of coefficients | For a known family of interactions of maximum order $r$, a causal learner and a converse agree to leading order $m^\alpha(\log m)^{r-1}$ under the independent word grammar. |
+| [02 · Arithmetic and memory](paper/MPI-Compute.tex) | Computation of pair sums | For two independently drawn words and one scalar per word, the exact expected arithmetic optimum is the priced number of distinct pairs. It exceeds the order of a whole-score query bill by a logarithmic factor. |
+| [03 · Learning the source](paper/MPI-Unknown-Grammar.md) | Uniform matching of an informed policy | With a fixed alphabet, positive probability floor and a fixed early discount, uniform matching holds exactly when the available pilot count satisfies $N_m/(\log m)^2\to\infty$. |
 
 In Note 02, $y_{uv}$ is the sum of the fitted means of two disjoint data blocks. Write $w_j$ for the smaller of the early price and the probability that index $j$ occurs, $D$ for the sum of $w_j$ over pairs, and $h_i$ for the sample count of block $i$. Even programs that never explicitly compute a mean obey
 
@@ -116,11 +116,11 @@ The proof cuts the computation graph at every gate producing a score. It then co
 
 [The Lean theorem](proofs/MPI/PilotWord.lean) proves the equivalence for any experiment satisfying the finite cost interface. The [proof guide](paper/MPI-Pilot-Proof.md) identifies each hypothesis and the remaining hand proof for the real-input machine.
 
-**Can a learner discover a simple rule?** With a local verifier and a unit fee for a rejection or purchased value, the [unknown-size learner](paper/MPI-Verified-Learning.md) has tight worst-case excess $\Theta(\min\{m,ds\log s\})$ on binary machines with at most $s$ states and $d$ letters. The compulsory checks cost $mv$ separately. A polynomial-work alternative makes at most $s-1$ mistakes using additional paid queries. [Lean verifies both finite bounds](proofs/MPI/DFAContract.lean) and the [implementation checks](experiments/verified_dfa.py) cover both learners.
+**Learning an unknown rule.** With a local verifier and a unit fee for a rejection or purchased value, the [unknown-size learner](paper/MPI-Verified-Learning.md) has tight worst-case excess $\Theta(\min\{m,ds\log s\})$ on binary machines with at most $s$ states and $d$ letters. The compulsory checks cost $mv$ separately. A polynomial-work alternative makes at most $s-1$ mistakes using additional paid queries. [Lean verifies both finite bounds](proofs/MPI/DFAContract.lean) and the [implementation checks](experiments/verified_dfa.py) cover both learners.
 
-**When does shared training pay?** Training on words of lengths 2–3 gives 79.224% first-pass exactness at lengths 7–9, versus 0.033% with labels shuffled within length. The [label-price and reuse chart](paper/MPI-Shared-Words.md#label-price-and-reuse) charges training, support and verification. Free support and checks favor direct fallback at every horizon. At 200 FLOPs per support example, five examples per training matrix and free checks, the two shared policies recover their costs at 60 and 18 streams respectively, without and with singleton labels.
+**Amortization of shared training.** Training on words of lengths 2–3 gives 79.224% first-pass exactness at lengths 7–9, versus 0.033% with labels shuffled within length. The [label-price and reuse chart](paper/MPI-Shared-Words.md#label-price-and-reuse) charges training, support and verification. Free support and checks favor direct fallback at every horizon. At 200 FLOPs per support example, five examples per training matrix and free checks, the two shared policies recover their costs at 60 and 18 streams respectively, without and with singleton labels.
 
-## When is each permission necessary?
+## Necessity of the three permissions
 
 The [single-judgment experiment](paper/MPI-Separation.md) proves sufficiency. Preparation, sharing within a proof and persistent learning each save an unbounded factor when added alone. Preparation and learning can substitute for each other there.
 
