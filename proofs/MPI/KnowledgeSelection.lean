@@ -674,3 +674,21 @@ end WeakLink
 #print axioms WeakLink.weak_link_insufficient
 
 end KnowledgeSelection
+
+namespace KnowledgeSelection.Cut
+open Scale
+variable {R P B U : Type} [LE R] [LT R] [Add R] [Sub R] [OfNat R 0] [Scale R]
+  {m : Cut P B U R} {j c u q : R}
+
+/-- Theorem 5.2. No attainment is required. The supplied state must have
+exactly the continuation menu, with free disposal witnessed by CanIgnore. -/
+theorem value_selection (h : m.Optima j c u) (hq : GLB m.via q) (free : m.CanIgnore) :
+    q = c + u ∧ c = value j u + (q-j) ∧ 0 ≤ value j u ∧ value j u ≤ c ∧
+    0 ≤ q-j ∧ (value j u = c ↔ q = j) := by
+  have gap := loss_identity h hq
+  obtain ⟨lo,hi⟩ := value_bounds h free
+  refine ⟨forced_eq h hq,?_,lo,hi,gap ▸ select_nonneg h,?_⟩
+  · rw [comm, ← gap, selectLoss, cancel]
+  · rw [← subZero (x := q) (y := j), ← gap, selectLoss, subZero, eq_comm]
+
+end KnowledgeSelection.Cut

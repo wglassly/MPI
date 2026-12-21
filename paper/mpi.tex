@@ -1,0 +1,1561 @@
+% MPI. Self-contained LaTeX source. Build twice with a standard engine.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb,xcolor,geometry}
+\geometry{left=26mm,right=26mm,top=26mm,bottom=25mm,headheight=15pt,headsep=13pt,footskip=28pt}
+\definecolor{navy}{RGB}{20,29,43}
+\definecolor{sea}{RGB}{24,54,68}
+\definecolor{muted}{RGB}{75,92,109}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+% Fallback for reduced offline XeTeX bundles on macOS.
+\ifdefined\XeTeXversion
+\IfFileExists{lmroman10-italic.otf}{}{%
+\DeclareFontFamily{TU}{mpirm}{}
+\DeclareFontShape{TU}{mpirm}{m}{n}{<-> "[lmroman10-regular]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{b}{n}{<-> "[lmroman10-bold]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{bx}{n}{<->ssub*mpirm/b/n}{}
+\DeclareFontShape{TU}{mpirm}{m}{it}{<-> "[Times New Roman Italic.ttf]:mapping=tex-text;"}{}
+\DeclareFontFamily{TU}{mpiss}{}
+\DeclareFontShape{TU}{mpiss}{m}{n}{<-> "[Arial.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{b}{n}{<-> "[Arial Bold.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{bx}{n}{<->ssub*mpiss/b/n}{}
+\DeclareFontFamily{TU}{mpitt}{}
+\DeclareFontShape{TU}{mpitt}{m}{n}{<-> "[Courier New.ttf]"}{}
+\renewcommand{\rmdefault}{mpirm}
+\renewcommand{\sfdefault}{mpiss}
+\renewcommand{\ttdefault}{mpitt}
+}
+\fi
+\makeatletter
+\def\ps@mpi{\def\@oddhead{\sffamily\small\color{muted}%
+{\bfseries\color{sea}MPI}\quad Measuring Problem-Solving Intelligence\hfil
+}%
+\def\@oddfoot{\sffamily\small\color{muted}Haodi Li \& GPT\hfil
+21 December 2026\enspace $\cdot$\enspace {\color{navy}\bfseries\thepage}}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\def\ps@cover{\ps@mpi\def\@oddhead{}\def\@evenhead{}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.1ex}{1ex}{\Large\bfseries\color{navy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.55ex}{.6ex}{\large\bfseries\color{sea}}}
+\makeatother
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\pagestyle{mpi}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\unskip\nobreak\hfill$\rule{5pt}{5pt}$\par}
+\newcommand{\unit}[1]{\texttt{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\argmin}{\mathop{\rm arg\,min}}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\division}[1]{\par\noindent{\small\scshape #1}\par}
+\newcommand{\note}[1]{\par\smallskip{\small #1\par}}
+\newcommand{\tbl}[1]{\refstepcounter{table}\par\noindent{\small\textbf{Table \thetable.} #1}\par\nopagebreak}
+
+\begin{document}
+\thispagestyle{cover}
+\ifdefined\XeTeXversion
+\special{pdf:docinfo << /Title (Measuring Problem-Solving Intelligence) /Author (Haodi Li \string& GPT) /Subject (Operational foundations of resource-relative efficiency) >>}
+\fi
+\begin{center}
+{\LARGE\bfseries Measuring Problem-Solving Intelligence\par}
+\vspace{4pt}
+{\large Operational foundations of cost, knowledge value and efficiency\par}
+\vspace{7pt}
+Haodi Li \& GPT\\[2pt]
+{\small 21 December 2026}
+\end{center}
+\begin{abstract}
+We define task difficulty, the marginal value of initial knowledge and program efficiency relative to a common class of admissible computations. The class specifies observable histories, permitted reuse and an acceptance condition. Additive prices convert execution records into costs. At a complete interface with free disposal and a common continuation problem, the minimum cost of acquiring knowledge equals its value as a gift plus the loss from requiring its acquisition. We also characterize the efficiency scale. In finite systems we identify the exact range of aggregate decision losses across least favorable laws. As a unit price varies, the minimax cost is the upper envelope of uniquely determined fixed-law curves with nonnegative slope drops. A common compulsory cost can force total efficiency to converge to one while efficiency on the remaining work converges to zero. For independent word requests we obtain asymptotic efficiency one under a fixed nonlattice source. For unknown finite automata we obtain a uniform constant-factor guarantee under priced observations. The two results depend on different forms of information access. We give conditions for their composition and for transfer between computational systems.
+\end{abstract}
+
+\section{Foundations of the measurement model}\label{sec:foundation}
+A successful execution establishes feasibility at its observed cost. It leaves undetermined the minimum cost of the task and the contribution of any particular resource. A proof trace, for example, records the uses of a lemma. Valuing the lemma also requires optimizing the alternative derivations available in its absence, including the option of proving it during the episode.
+
+\subsection{Objects of comparison}
+We take a complete episode, including preparation and all subsequent requests, as the unit of analysis. The required output, the information available at each decision and the prices of operations are fixed before evaluation. Three comparisons then have distinct meanings.
+
+\textit{Difficulty} is the infimum cost of an admissible strategy. \textit{Knowledge value} is the reduction in this infimum under a specified change of initial resources. \textit{Efficiency} compares a particular strategy with the infimum under its own initial conditions. The first two quantities have units of cost. The third is dimensionless.
+
+We use \emph{problem-solving intelligence} in this operational sense. An evaluation identifies the efficiency of a program on a specified family of tasks. A comparison across families requires a rule for pooling tasks and costs. Such a rule is additional structure, as the calibration result in Section~\ref{sec:cal} makes explicit.
+
+Our central identity (Theorem~\ref{prop:cut}) separates the value of a supplied state from the penalty for imposing it on an optimal plan. Theorem~\ref{thm:finite} relates efficiency to conditional decisions. Corollary~\ref{cor:identified} identifies the range of attributions. Theorem~\ref{thm:representation} uses the same laws to represent price responses. Theorems~\ref{thm:envelope} and~\ref{thm:mix} distinguish a bound obtained from competing finite automata from an additive cost under separate observation channels. These results refer to a declared task family and resource model throughout.
+
+\clearpage
+
+\subsection{Relation to existing measures}\label{sec:prior}
+Evaluating the acquisition of a lemma requires a workload, a construction procedure and a comparison class. Table~\ref{tab:prior} distinguishes the quantities provided by related theories from the additional inputs to this decision. Section~\ref{sec:related} discusses the broader connections.
+\tbl{Existing measures and their use in resource allocation.}\label{tab:prior}
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}p{.225\linewidth}p{.335\linewidth}p{.37\linewidth}@{}}
+\hline
+\textbf{Approach} & \textbf{What it measures} & \textbf{What the decision also needs}\\\hline
+Proof complexity \cite{cook} &
+The shortest proof of a statement in a specified system. &
+The cost of obtaining and storing a result once for a sequence of future proofs.\\[5pt]
+Proof speedup and cut elimination \cite{godel,statman,orevkov} &
+How proof lengths can change with available principles or intermediate assertions. &
+Which instances will recur, how often, and the cost of supplying the intermediate result.\\[5pt]
+Logical depth \cite{bennett} &
+Time to produce an object from a description allowed a specified amount of slack above minimum length. &
+How possession of that object changes work on the particular tasks ahead.\\[5pt]
+Entropy and description length \cite{shannon,kolm} &
+Shannon entropy quantifies uncertainty under a law. Kolmogorov complexity prices a shortest effective description in bits. &
+Which observations are possible, their cost, and what the program can do with the answers.\\[5pt]
+Value of information \cite{raiffa,howard} &
+The improvement in optimal expected payoff from observing a signal before acting. &
+Computation costs can enter that payoff. We must specify the operations and derive the attainable costs.\\[5pt]
+Data Shapley \cite{datashapley} &
+A datum's average marginal contribution across training subsets for a chosen learning procedure and utility. &
+A benchmark over admissible procedures and evidence that no procedure can spend less.\\[5pt]
+Mathematical discovery, AM and HR \cite{lenat,colton} &
+Criteria for deciding which concepts, conjectures or discoveries merit further search. &
+The eventual savings under a declared workload and the expenditure incurred in discovery.\\[5pt]
+Proof dependency graphs \cite{kaliszyk} &
+Recorded dependencies and structural measures used to rank candidate lemmas. &
+The best replacement proofs if a candidate is removed. Other lemmas may substitute for it.\\[5pt]
+Item response theory \cite{lord} &
+How response probabilities vary with latent ability and item parameters in a fitted model. &
+Resources consumed by a solver and a bound on what it could have achieved under the same rules.\\\hline
+\end{tabular}
+\endgroup
+
+\subsection{Cost efficiency at fixed output}
+We adopt the fixed-output comparison of cost efficiency \cite{farrell}. Output equivalence is defined by a common acceptance relation. Costs are compared over all policies satisfying that relation under the specified information restrictions. Enlarging the information available to the comparator changes the benchmark, even when the set of acceptable outputs is unchanged.
+
+A proof-length lower bound may constrain one component of this cost. A decision problem can then measure the benefit of a signal that changes the feasible proof strategy. The link requires a specification of the permitted operations.
+\clearpage
+
+\subsection{Evaluation protocol}\label{sec:roles}
+\begin{definition}[Evaluation protocol]\label{def:contract}
+A protocol is a tuple $\mathfrak E=(\Omega,\mathcal P,Y,U,K,\A)$. The set $\Omega$ consists of possible worlds, including request sequences. The nonempty family $\mathcal P$ consists of laws on $\Omega$. The relation $Y$ specifies accepted outputs, their order and deadlines. The system $U=(\mathcal G,\mathcal H,\mathcal C,p)$ specifies operations, observable histories, retention permissions and prices. The initial resources are $K$. The class $\A$ specifies the permitted programs, including their randomization and advice. We suppress fixed components of $\mathfrak E$ in subscripts.
+\end{definition}
+All spaces and policies are assumed measurable. A program, its initial private state and the law of its private randomness are fixed before the hidden world is drawn. The tape is independent of the world. Any dependence of later decisions on the world must pass through observations permitted by $U$. An initial resource correlated with the world is modeled by an explicitly authorized initial observation.
+
+The task owner specifies $Y$ and the workload. The evaluator publishes the protocol before observing performance. The resource owner supplies the units and any exchange rates. A verifier checks acceptance, and a meter records the operations, including preparation, failed attempts and retries when permitted. Verification work enters the cost at its declared rate. A reference implementation establishes feasibility. A lower bound requires an argument valid for the entire admissible class.
+
+\subsection{Additive resource prices}
+Let $N\in\N^k$ count occurrences of $k$ event types, with distinct coordinates for early and late uses when their prices differ.
+\begin{prop}[Representation of additive costs]\label{prop:prices}
+A finite charge $C:\N^k\to[0,\infty)$ satisfies $C(n+n')=C(n)+C(n')$ for all count vectors if and only if $C(n)=p^\top n$ for a unique $p\in[0,\infty)^k$.
+\end{prop}
+\begin{proof}
+Additivity gives $C(0)=0$ and $C(n)=\sum_i n_i C(e_i)$ by induction on $\sum_i n_i$, where $e_i$ is the $i$th unit vector. Evaluation on the unit vectors proves uniqueness. The converse follows by distributivity.
+\end{proof}
+Uniqueness concerns a specified charge function. The operations alone do not determine the exchange rate between labels and arithmetic. If two count vectors are incomparable coordinatewise, emphasizing either of two coordinates with opposite differences reverses the comparison, even with strictly positive prices. In that case the raw counts and the range of prices supporting each ordering are part of the result. Peak storage and elapsed parallel time generally require a separate constraint or a schedule.
+
+\clearpage
+
+\subsection{An exact benchmark for repeated derivations}\label{sec:firstaudit}
+The service must return a derivation of $x_i+2=S(S(x_i))$ for each of $m$ distinct input symbols $x_i$. Here $S$ denotes successor and $2=S(S(0))$. The evaluator checks a forward derivation for each request. A bare correct final formula does not pass. The two permitted basic rewrites are
+\[
+ a+S(b)\longrightarrow S(a+b),\qquad a+0\longrightarrow a.
+\]
+Only one general lemma $L$ may be installed. Before service a program may prove the same statement for a variable $x$ and retain that proof. A licensed use of $L$ on a fresh input then takes one step. Temporary proofs are discarded after each delivery. There is no other way to carry a proof between requests.
+
+\textbf{Price list.} One unit per basic rewrite, one per application of an installed rule and one per accepted delivery. Storage, search and physical verification time have zero price in this example. Section 18 considers a larger rewrite language.
+
+\textbf{Record of a direct proof.} The only direct derivation consists of two successor rewrites followed by the zero rewrite.
+\[
+ x_i+S(S(0))\ \longrightarrow\ S(x_i+S(0))\
+ \longrightarrow\ S(S(x_i+0))\ \longrightarrow\ S(S(x_i)).
+\]
+The open derivation that installs $L$ has the same length.
+\begin{prop}[Repeated addition]\label{prop:add2}
+For $m\ge0$ requests the minimum costs starting with the empty library and with the supplied lemma are, respectively,
+\[
+ D(\varnothing)=m+\min\{3m,3+m\},\qquad D(\{L\})=2m .
+\]
+\end{prop}
+\begin{proof}
+Without installation each request forces three rewrites. Installation requires three rewrites, after which every request still requires at least one step. A direct expansion on every request attains the first branch. Installation followed by $m$ calls attains the second. With $L$ supplied, $m$ calls suffice and are necessary. Each plan also pays $m$ delivery charges. The lower bounds hold on each realization of any randomized plan.
+\end{proof}
+\tbl{Construction, derivation and delivery costs for $m=4$.}\label{tab:opening}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Plan & Build & Serve & Deliver & Total\\\hline
+Expand four times & 0 & $4\cdot3$ & 4 & 16\\
+Prove $L$ once and use it four times & 3 & $4\cdot1$ & 4 & 11\\\hline
+Start with $L$ supplied & 0 & $4\cdot1$ & 4 & 8\\\hline
+\end{tabular}
+\end{center}
+
+The first two rows have the same initial resources. Their difference measures the saving from a change of program. The third row defines a different experiment. It is excluded from the benchmark for the first two programs.
+
+\note{The enumeration in \unit{experiments/opening\_ledger.py} checks the finite cases. The Lean theorem \unit{MPI.Efficiency.Opening.optimum} establishes the minimum above delivery cost for every $m$ in the induced two-action model.}
+
+\clearpage
+
+\subsection{Marginal value and program improvement}\label{sec:threeprices}
+\begin{definition}[Difficulty and marginal value]\label{def:value}
+For fixed protocol components other than the initial resources $K$, let $D(K)$ be the infimum of the worst expected total cost over admissible programs, with the worst case taken over $\mathcal P$. For finite values define
+\[
+ V(L\mid K)=D(K)-D(K\cup\{L\}).
+\]
+The augmented experiment supplies $L$ without a construction charge. All subsequent access costs remain in force.
+\end{definition}
+For one law, the objective reduces to expected cost. If every program starting from $K$ remains feasible at the same cost after the addition, then $V(L\mid K)\ge0$. If each augmented program can also be simulated at no extra cost from $K$, then $V(L\mid K)=0$.
+
+For any program $A$ admissible from $K$, let $J_A(K)$ be its cost under the same criterion. Subtracting and adding $D(K)$ gives
+\begin{equation}\label{eq:intervention}
+ J_A(K)-D(K\cup\{L\})=
+ \underbrace{J_A(K)-D(K)}_{\text{avoidable cost at fixed resources}}
+ +\underbrace{V(L\mid K)}_{\text{value of additional resources}} .
+\end{equation}
+In Table~\ref{tab:opening} the reduction in derivation work is $12-4=8$. The net saving at fixed initial resources is $16-11=5$. The remaining $11-8=3$ is the marginal value of supplying $L$. For general $m$ the gross saving is $2m$ while the marginal value is $\min\{2m,3\}$. Section~\ref{sec:loss} gives the general construction bound.
+
+\subsection{Dependence on information, prices and certification}
+Suppose the number $M$ of relevant requests has finite mean. With the library fixed before observing $M$, the expected costs are $4\E M$ and $3+2\E M$. Building strictly improves the expectation exactly when $2\E M>3$. Given a signal $S$ before the decision, the conditional criterion is $2\E[M\mid S]>3$. Section~\ref{sec:refine} treats the corresponding change of information.
+
+For deterministic $m=4$, setup cost $b\ge0$ and call price $a\ge0$, installation followed by four calls strictly improves on direct expansion exactly when $b+4a<12$. The conclusion thus depends on relative prices even for a fixed inference system.
+
+If the two optima in Definition~\ref{def:value} lie in $[l_0,u_0]$ and $[l_1,u_1]$, respectively, then $l_0-u_1\le V(L\mid K)\le u_0-l_1$. The width of this interval measures uncertainty in the bounds. The computational difficulty of obtaining them is a separate property of the model (Section~\ref{sec:bitcover}).
+
+\clearpage
+
+\division{I\quad Efficiency, knowledge and admissible computation}
+\section{Total and excess efficiency}\label{sec:scores}
+For a fixed protocol (Definition~\ref{def:contract}), let $\Pi_U\subseteq\A$ consist of programs obeying the system rules and the acceptance relation. Unless otherwise specified, correctness means almost sure termination with an accepted output for every permitted world. An infeasible program is assigned infinite cost. Section~\ref{sec:deadline} varies the reliability criterion.
+
+\begin{definition}[Episode cost and compulsory charge]\label{def:episode}
+Let $B_A$ be the cost of preparation and $c_t$ the subsequent event charges. Each event is counted once. The obligatory events have a declared common total $c_0\ge0$ on every admissible execution. Define
+\[
+ J_A=\sup_{\mu\in\mathcal P}\E_{\mu,A}[B_A+\textstyle\sum_t c_t],\qquad J^*=\inf_{A\in\Pi_U}J_A=D(K),
+\]
+and set $E_A=J_A-c_0$, $E^*=J^*-c_0$. The expectation includes private randomness.
+\end{definition}
+For example, a fixed fee for every required delivery is compulsory. An estimate of the minimum or an avoidable expense common to the tested programs does not qualify. In the absence of specified compulsory events set $c_0=0$.
+
+\begin{definition}[Efficiency]\label{def:eff}
+Total efficiency and excess efficiency are respectively
+\[
+ {I(A)=J^*/J_A}\qquad\qquad
+ {I_E(A)=E^*/E_A}
+\]
+The domains are $0<J^*\le J_A<\infty$ and $0<E^*\le E_A<\infty$, respectively.
+\end{definition}
+When $E^*=0$ the absolute excess $E_A$ remains defined. Infeasibility is reported separately. Section~\ref{sec:cal} characterizes the choice of scale.
+
+In Table~\ref{tab:opening}, $c_0=4$. From the empty library, direct expansion has $I=11/16$ and $I_E=7/12$. The five units of avoidable cost constitute $5/16$ of total expenditure and $5/12$ of excess expenditure.
+
+\begin{prop}[Effect of a compulsory charge]\label{prop:mask}
+On the common positive domain,
+\[
+ I(A)=\frac{c_0}{J_A}+\frac{E_A}{J_A}I_E(A),\qquad
+ 1-I(A)=\frac{E_A}{J_A}(1-I_E(A)).
+\]
+Thus $I_E\le I$ and both rank programs identically within this protocol.
+\end{prop}
+\begin{proof}
+Insert $J^*=c_0+E^*$ and divide. Both scores are strictly decreasing functions of the actual cost for fixed benchmark and compulsory charge.
+\end{proof}
+For instance, a million mandatory checks plus 1,000 other units against an optimum of a million plus 20 give $I\simeq99.90\%$ and $I_E=2\%$. Both leave 980 units to save. For $m>1$ take $c_0=m$, $E^*=\log m$, $E_A=\sqrt m$. Then $I\to1$ while $I_E\to0$. More generally when $E_A=o(c_0)$, total efficiency tends to one independently of the excess ratio. The second score distinguishes these rates without changing the ranking.
+\clearpage
+
+\subsection{Identification from cost bounds}
+\begin{prop}[Efficiency intervals]\label{prop:interval}
+Let $A$ have known excess $e>0$ and suppose $0<E^*\le e<\infty$. For any certified bounds $0\le L\le E^*\le U$, one has
+\[
+ {\quad \frac{L}{e}\le I_E(A)\le\min\{1,U/e\}\quad}
+ \qquad
+ \frac{c_0+L}{c_0+e}\le I(A)\le \min\left\{1,\frac{c_0+U}{c_0+e}\right\}.
+\]
+\end{prop}
+\begin{proof}
+The benchmark belongs to $[L,\min\{e,U\}]$. Both ratios in Definition~\ref{def:eff} are increasing affine functions of the unknown $E^*$ at fixed $e,c_0$.
+\end{proof}
+The cost functional must coincide on both sides. For example, a mean on one fixed stream does not provide the worst-case cost of the tested policy. If $0<e_-\le E_A\le e_+$ are simultaneous bounds, the excess interval becomes $[L/e_+,\min\{1,U/e_-\}]$. For statistical bounds the resulting coverage is at least the simultaneous coverage probability.
+
+\subsection{Exact, asymptotic and restricted comparisons}
+\textbf{An exact optimum.} If $L=U$, both scores are identified. With $c_0=100$, $e=20$ and $L=U=5$, the scores are $105/120$ and $1/4$.
+
+\textbf{A tight growth rate.} If $E^*=\Theta(f)$, a policy with $e=O(f)$ has $I_E$ bounded away from zero. To claim $I_E\to1$ one needs $e-E^*=o(E^*)$. A policy with $e/f\to\infty$ has $I_E\to0$. Sections~\ref{sec:rows} and \ref{sec:envelope} give different levels of precision.
+
+\textbf{An observed competitor.} A cheaper legal implementation gives an upper bound on the evaluated agent's efficiency. The cheapest observed program scores one against the tested menu. It may score poorly against the full class. The comparison class is therefore part of any efficiency claim.
+
+\textbf{Restricted comparator.} Suppose the best observed excess is 12 and the tested program spends 15. Against the observed menu it scores $0.8$. If the strongest converse is 6, the full-class score is in $[0.4,0.8]$. Improving the converse to 10 raises the guaranteed efficiency to $2/3$ without running either program again.
+
+\subsection{Horizon dependence}
+A program with fixed preparation cost 100 and unit service on each request can score $m/(m+100)$ against a unit-per-request optimum even when it never updates. Amortization alone can thus increase total efficiency. Section~\ref{sec:refine} isolates the effect of update permission under a fixed task law.
+\clearpage
+
+\section{Axioms and calibration of the efficiency scale}\label{sec:cal}
+For positive finite costs, let $x$ denote the optimum and $y$ the observed cost. Suppose a single positive function $s(x,y)$ applies whenever $x\le y$. Require full credit at equality, weak increase in $x$ at fixed $y$, invariance under a common change of units, and consistent comparison through an intermediate cost,
+\[
+ s(x,x)=1,\qquad s(ax,ay)=s(x,y),\qquad s(x,z)=s(x,y)s(y,z)
+\]
+for $a>0$ and $x\le y\le z$. The last condition compares the same costs in steps. It makes no assumption about the cost of combining tasks.
+
+\begin{prop}[Characterization up to a power]\label{thm:cal}
+On positive real costs these rules hold exactly for
+\[
+                 s_\alpha(x,y)=(x/y)^\alpha,\qquad \alpha\ge0 .
+\]
+Every nonconstant choice induces the same ordering of numerical cost ratios. This statement does not identify the task protocols under which the ratios were computed.
+\end{prop}
+\begin{proof}
+Put $g(t)=-\log s(1,e^t)$ for $t\ge0$. Scaling and chaining give $g(t+u)=g(t)+g(u)$. Since $s(1,e^t)=s(e^{-t},1)$, $g$ is nondecreasing. For nonnegative rational $r$, additivity gives $g(r)=r g(1)$. Squeezing between rationals gives the same identity at every real $t\ge0$. Thus $\alpha=g(1)\ge0$. Direct substitution proves the converse. Positive powers are strictly increasing on cost fractions.
+\end{proof}
+
+\subsection{Aggregation over additive components}
+For a collection of components with benchmark costs $x_i$ and actual costs $y_i$, separate optima need not add to the joint optimum. We impose the following calibration only on numerical comparisons for which both costs add.
+\begin{theorem}[Calibration by expenditure shares]\label{thm:calibrated}
+Among nonconstant scales satisfying normalization, unit invariance and chaining, the ratio $s(x,y)=x/y$ is the unique scale satisfying
+\[
+ s\left(\sum_i x_i,\sum_i y_i\right)
+  =\sum_i\frac{y_i}{\sum_j y_j}s(x_i,y_i)
+\]
+for all finite lists with $0<x_i\le y_i<\infty$.
+\end{theorem}
+\begin{proof}
+The ratio satisfies the identity by cancellation. Conversely, choose $0<a\le b$ with $t=s(a,b)\ne1$. Fix $0<x\le y$ and put $r=s(x,y)$. The two lists of comparisons
+\[
+ ((ax,by),(bx,bx)),\qquad ((ax,bx),(bx,by))
+\]
+have identical totals. Unit invariance and chaining give $s(ax,by)=tr$. Equating the expenditure-weighted sums and cancelling the common denominator gives
+\[
+ by\,tr+bx=bx\,t+by\,r,\qquad b(t-1)(yr-x)=0 .
+\]
+Thus $yr=x$. Two components suffice, even without monotonicity.
+\end{proof}
+The additional condition fixes the interpretation of $1-I$ as the supremal fraction of total cost that could be saved. The analogous statement for $1-I_E$ uses excess costs as weights. The square satisfies the initial axioms but assigns different averages to $(1,1,4)$ and $(2,2,2)$ against the same actual costs $(4,4,4)$. Taking the ratio of expected costs does not require averaging the ratios on individual worlds. A different optimizer for each hidden world would generally violate the timing of Definition~\ref{def:contract}.
+
+\clearpage
+
+\section{Derivation rules and information constraints}\label{sec:commit}
+The admissible policies in Definition~\ref{def:episode} are determined by three restrictions. A rule specifies which facts suffice for an inference. The observation history determines the information on which a decision can depend. The retention rule determines which earlier outputs can serve as inputs to later operations.
+
+\subsection{Rules, observations and retention}
+In the system $U$ of Definition~\ref{def:contract}, take $\mathcal G$ to be a directed derivation hypergraph. A rule has a list of premise slots, an output and an event price. The list preserves repeated uses. An execution selects occurrences and links their inputs to earlier outputs. The graph specifies which steps are valid.
+
+At each decision time $t$, specify the observable history $H_t$. Two worlds with the same history and the same private tape require the same decision. This is the finite information restriction of Witsenhausen \cite{wits}. With perfect recall the fields $\mathcal F_t=\sigma(H_t)$ form a filtration. If the contract erases memory, use the actual retained history at each decision. Allowing a controller to remember erased values would change the experiment.
+
+A commitment makes a selected value available over a declared interval. Its contents must be a function of the available history. Record the permitted writes and reads, their prices, and when the value expires. A reference used in a proof must also obey the lifetime of its producer.
+\tbl{Operational permissions. The symbol K denotes preparation permission and $K$ a particular library.}
+\begin{center}
+\small
+\begin{tabular}{@{}p{.15\linewidth}p{.36\linewidth}p{.39\linewidth}@{}}
+\hline
+Permission & Information at the decision & Scope of the result\\\hline
+K, preparation & Before the relevant demand is revealed, including any pilot data & Initial persistent state, charged at preparation prices\\
+R, sharing & Earlier lines of the current proof & A single occurrence can feed several premise slots before reset\\
+L, updating & After service feedback or an observed demand & A paid write can change the state seen by future requests\\\hline
+\end{tabular}
+\end{center}
+These are operational permissions. R isolates sharing within a proof and L isolates updates to persistent state after information arrives. Reasoning and learning in other systems may include further operations. An event can play different roles for different demands. A learned lemma is part of the initial knowledge of the next task. We charge its creation once. K denotes the permission to prepare. The resulting knowledge is the actual retained state. Its advantage depends on what can be reproduced later.
+
+\textbf{Reuse with fixed information.} Fix a public depth $n$ and the rule $(i,i)\to i+1$ with free source 0. Two subtrees give $W_0(n)=2^n-1$ paid occurrences by induction. Sharing gives $W_1(n)=n$, since one paid line raises the largest known level by at most one. Every decision can be made before execution. The difference comes entirely from the lifetime and reuse of intermediate results.
+\clearpage
+
+\subsection{Proofs as paid derivations}
+Consider the proof rules alone. The stored output here is a reusable judgment. A judgment includes its context and instantiation. An inference with premises $P$ and conclusion $v$ is a directed hyperedge $P\to v$. Axioms have no premises. The fixed rule language determines which instances are legal. An available judgment in $K$ may be returned by a free pointer. Deriving a new instance by applying a stored theorem incurs one event. For the following theorem assume persistent access and unit charges.
+
+\begin{theorem}[Equality of cost spectra]\label{thm:dag}
+For a finite target list $T$, a sequential derivation of cost $m$ from $K$ exists exactly when there is a legal acyclic derivation graph with $m$ paid occurrences, sources in $K$ and outputs $T$. Thus the minimum cost equals the minimum number of paid vertices, also when both feasible sets are empty and the value is $+\infty$.
+\end{theorem}
+\begin{proof}
+Give each paid line a fresh vertex. Point its premise slots to available sources or earlier witnesses. Indices strictly increase along internal edges. Preserve every occurrence, including an unused line, for equality at each budget. Conversely, repeatedly select a vertex with no unprocessed predecessor. Finiteness and acyclicity guarantee a choice. Its premises are available, so appending its rule is legal. Both constructions preserve outputs and count. A minimum graph has no removable unused event.
+\end{proof}
+
+For a computation with side effects, include the current store, controller, input position and observation history in a versioned state. Give each transition a control edge from the prior state and references to its data dependencies. Serializing this graph recovers a legal trace at the same cost. Conversely, any legal graph with this control discipline schedules a run. This representation says nothing about whether an arbitrary collection of successful traces can be realized by one uniform controller.
+
+\subsection{Conditional proof cost and composition}
+Whenever a calculus admits introduction of the biconditional between two theorems, all provable sentences are equivalent by that test. A difficulty invariant on those classes would be constant on theorems. We retain the \emph{cost} of transport.
+
+Write $H(T\mid K)$ for the minimum new proof cost, and $H(T)=H(T\mid\varnothing)$. Below, bundles are finite and jointly derivable. Monotonicity and concatenation give
+\[
+ H(T\mid K)\le H(T\mid L)+H(L\mid K),\qquad
+ 0\le G_K(T):=H(T)-H(T\mid K)\le H(K).
+\]
+The first inequality follows by obtaining $L$ from $K$ and replaying the second proof. For the second use the empty context and the option of ignoring $K$. Consequently
+\[
+ \min_K\bigl\{H(K)+H(T\mid K)\bigr\}=H(T).
+\]
+The empty bundle attains equality. An unrestricted optimum already includes the option of building useful subproofs.
+
+The same argument gives a navigation rule. A legal unit step from $K$ to $K'$ reduces $H(T\mid K)$ by at most one. It starts a shortest proof exactly when the decrease is one, since appending an optimal suffix then attains the minimum. This potential characterizes good choices. It may itself be costly to evaluate.
+\clearpage
+
+\section{Knowledge value and selection loss}\label{sec:loss}
+The cost of acquiring a state $K$ has two components. One measures the savings from receiving $K$ freely. The other measures the penalty for requiring a solver to acquire $K$. Theorem~\ref{prop:cut} identifies the conditions under which their sum recovers the entire acquisition cost.
+
+\begin{definition}[Complete interface]\label{def:cut}
+Under a fixed law let $j$ be the unrestricted infimum cost. A state $K$ at a specified stage is a complete interface if every plan through $K$ splits into a legal construction and continuation at additive cost, and every such pair composes into a legal plan through $K$ at that cost. The state includes the information, permissions and correlations needed to continue. Write $c,u,q$ for the finite infima of construction, continuation and plans through $K$, respectively.
+\end{definition}
+
+\begin{theorem}[Knowledge value and selection loss]\label{prop:cut}
+At a complete interface $q=c+u$. If supplying $K$ at the original start induces exactly the continuation problem and $K$ may be ignored, then
+\[
+ \boxed{\underbrace{c}_{\text{acquisition cost}}
+       =\underbrace{(j-u)}_{\text{knowledge value }V_K}
+        +\underbrace{(q-j)}_{\text{selection loss}}.}
+\]
+Both terms are nonnegative. In particular $V_K=c$ if and only if $q=j$.
+
+For every plan through a complete interface with stage costs $b,v$, even without free disposal or the supply assumption,
+\begin{equation}\label{eq:split}
+ b+v-j=\underbrace{(b-c)}_{\text{construction}}+\underbrace{(q-j)}_{\text{selection}}+\underbrace{(v-u)}_{\text{use}},
+\end{equation}
+with all three terms nonnegative.
+\end{theorem}
+\begin{proof}
+Splitting gives $q\ge c+u$. Composing stages within $\epsilon/2$ of their respective infima gives $q\le c+u+\epsilon$ for every $\epsilon>0$. Hence $c=q-u$. Restriction gives $q\ge j$ and free disposal gives $u\le j$ under the supply assumption. Inserting $j$ between $q$ and $u$ gives the boxed identity. Finally $b\ge c$ and $v\ge u$. Substituting $q=c+u$ proves (\ref{eq:split}).
+\end{proof}
+An optimal plan through $K$ exists exactly when $q=j$ and both stage infima are attained. A worst-case objective must itself be additive at the interface. The worst cases of the stages can differ.
+
+\subsection{The three losses as shares of inefficiency}
+For $J_A=b+v$, $J^*=j$ and $0<E^*\le E_A<\infty$, (\ref{eq:split}) yields
+\[
+ {1-I_E(A)=\frac{b-c}{E_A}+\frac{c+u-j}{E_A}+\frac{v-u}{E_A}.}
+\]
+Division by $J_A$ gives the corresponding decomposition of $1-I$. A common compulsory charge cancels from the numerator.
+
+For direct expansion in Table~\ref{tab:opening}, impose the empty library after preparation. Then $b=c=0$, $v=u=q=16$ and $j=11$. All five units are selection loss. This restriction precludes further preparation, so the additional hypothesis for $V_K$ fails. For the installed lemma, four requests give $3=3+0$ in the boxed identity. One request gives $j=4$, $u=2$ and $q=5$, hence $3=2+1$.
+\clearpage
+
+\subsection{The geometry of a library}
+Compare libraries $K,L$ by the worst of the two directed conversion costs
+\[
+ d(K,L)=\max\{H(K\mid L),H(L\mid K)\}.
+\]
+Concatenation gives the triangle inequality. This is a pseudometric on presentations and a metric after identifying libraries convertible at zero cost.
+
+\begin{theorem}[An exact savings profile]\label{thm:profile}
+For the full class of finite derivable bundles,
+\[
+       \sup_T |G_K(T)-G_L(T)|=d(K,L).
+\]
+In fact a maximizing test can be chosen from $\{K,L\}$.
+\end{theorem}
+\begin{proof}
+The difference equals $H(T\mid L)-H(T\mid K)$. Transport from $L$ through $K$ bounds it by $H(K\mid L)$. Exchanging the libraries gives the other bound. Now take $T=K$ and $T=L$ and use the free pointer convention.
+\end{proof}
+The theorem ties an internal distance to behavior. It requires free citation, admissible concatenation, and a test universe that includes both complete libraries. A restricted test suite can give a smaller number. With two unit axioms $p,q$, give one library $p$ and the other $q$. An unrelated test distinguishes nothing. Requesting $p$ realizes the distance one.
+
+\subsection{From behavioral distance to efficiency}
+With equal setup charge $B$ and common delivery charge $c_0$, let $E_K=B+H(T\mid K)$ and similarly for $L$. Against the same positive optimal excess $E^*(T)$,
+\[
+ E^*(T)\left|\frac{1}{I_E(K,T)}-\frac{1}{I_E(L,T)}\right|
+ =|G_K(T)-G_L(T)|\le d(K,L).
+\]
+The identity follows by cancellation. If the comparator always pays $B>0$ and may choose either library before a publicly specified test, the maximum on the left over the complete menu is exactly $d(K,L)$. This per-test statement does not let a single policy select its library after a hidden draw.
+
+\textbf{Unequal setup costs.} Now $E_K-E_L=B_K-B_L+G_L(T)-G_K(T)$. Setup differences can reverse an advantage measured from free libraries. For positive excesses, a lower bound on the smaller cost also turns this additive comparison into a factor bound.
+
+Section~\ref{sec:limited} studies how much can remain hidden when the evaluator never asks for the libraries themselves.
+\clearpage
+
+\section{Timing of commitments and simultaneous separation}\label{sec:refine}
+\subsection{Replay of preparation}
+\begin{prop}[Replay bound]\label{prop:replay}
+Suppose every prepared policy pays $\lambda B$ for work that can be repeated at the first request for $B$, with $0<\lambda\le1$. Replaying must reproduce the same usable state and observation law, respect deadlines and leave the same continuation cost $C$. Installation costs at most $w$. Then $J_{RL}\le J_{KRL}/\lambda+w$ for the optima with and without preparation, both allowing online writes.
+\end{prop}
+\begin{proof}
+For each prepared policy the simulated cost satisfies, in expectation,
+\[
+ J_{RL}\le B+C+w
+ =\lambda^{-1}(\lambda B+C)-(\lambda^{-1}-1)C+w .
+\]
+The result follows by taking near minimizers and using $C\ge0$.
+\end{proof}
+Thus a fixed positive discount alone cannot yield an unbounded ratio when $w/J_{KRL}$ stays bounded. The absolute saving may grow. A vanishing relative price can give an unbounded ratio even with the same information. For a known chain of depth $n$ and two deliveries, let a step cost one early and $n$ late. With shared proofs the prepared cost is $n+2$. The cold cost with one write is $n^2+3$ for $n\ge2$.
+
+\subsection{Conditional value of feedback}
+In a fixed information cell let $s$ range over a finite signal alphabet with positive probabilities $p_s$. The available states $a$ form a common finite set. Let $C_s(a)$ include construction, retention and the optimal remaining service cost conditional on $s$. Compare schedules that differ only in whether $s$ is available at commitment. Both know $s$ during continuation. Put $c_s^*=\min_a C_s(a)$.
+
+This is the classical expected value of perfect information (EVPI) for the state $s$ \cite{raiffa,howard}. If $s$ reveals only part of the world, it prices that signal after averaging the remaining uncertainty. Here the action is the library installed at the commitment point.
+\begin{theorem}[Conditional regret identity, cf. \cite{raiffa,howard}]\label{thm:commit}
+With the same prices, feasibility and feedback law,
+\[
+ \underbrace{\min_a\sum_s p_s C_s(a)}_{J_{\rm early}}
+ -\underbrace{\sum_s p_s c_s^*}_{J_{\rm late}}
+ =\min_a\sum_s p_s\big(C_s(a)-c_s^*\big).
+\]
+The saving vanishes exactly when the conditional minimizing sets have a common member.
+\end{theorem}
+\begin{proof}
+Subtract the constant second term inside the minimum. Every regret is nonnegative. A minimizing action has zero total regret precisely when it minimizes each positive-mass row.
+\end{proof}
+A one-shot online writer using the same information, menu, service window and expiry can imitate a late seal. If each action incurs a nonnegative surcharge and the optimal late plan can be installed for expected surcharge at most $w$, then
+\[
+ J_{\rm late}\le J_{\rm writer}\le J_{\rm late}+w.
+\]
+The first inequality drops the surcharge. The second uses the imitating plan. Extra observations, repeated writes or an intervening deadline can invalidate this comparison. In particular, with a fee $w$ an optional write need not pay when the remaining reuse is small.
+\clearpage
+
+\subsection{Optimal cost of independent proof chains}\label{sec:depth}
+Draw one of $N$ proof tags uniformly and request its depth-$n$ judgment $q\ge2$ times. Each tag has the two-slot rule of Section~\ref{sec:commit} and no rule links tags. A delivery costs one. Write $R,L\in\{0,1\}$ for the sharing and update permissions. Before the draw a solver with K may prepare any one prefix per tag. Temporary proofs expire at delivery. Stored prefixes permit free reference even without R. L permits endpoint installation after a delivery at unit cost. Define
+\[
+ S_{R,L}(d,q)=q+
+ \begin{cases}
+ qW_R(d),&L=0,\\
+ \min\{qW_R(d),W_R(d)+1\},&L=1 .
+ \end{cases}
+\]
+If the solver ever installs, doing so after the first derivation saves every intervening rebuild. Let $A_K=\{0,\ldots,n\}$ with preparation and $\{0\}$ without it. The first delivery also requires a bit from an independent observation channel of optimal cost $\kappa$. The tag is independent of all preparation data and coins. The channels have disjoint charges and their optimal policies can run together.
+\begin{prop}[Optimal preparation depth]\label{prop:depth}
+The optimal cost is
+\[
+ {J^*=\kappa+\min_{a\in A_K}
+       \big\{N W_R(a)+S_{R,L}(n-a,q)\big\}.}
+\]
+\end{prop}
+\begin{proof}
+For any fixed preparation profile $(a_i)$ the proof and delivery cost is at least the average of the bracket evaluated at $a_i$, by uniformity of the tag conditional on preparation. Each term is at least its minimum. Using the same minimizing depth for every tag attains it.
+\end{proof}
+
+\subsection{Necessity of each permission}
+\begin{theorem}[Simultaneous separation]\label{thm:deletion}
+For every integer $f\ge0$ there exists one task law with $J_{KRL}>0$ and $fJ_{KRL}<\min\{J_{RL},J_{KL},J_{KR}\}$.
+\end{theorem}
+\begin{proof}
+Take $n=2f+4$, $N=n^2$, $q=n$. The auxiliary bit is parity on $n^2$ independent fair bits. A single paid read during preparation reveals parity. Afterward only unit-price coordinate reads remain. Flipping any unread bit preserves the transcript and reverses parity. Hence $\kappa=1$ with preparation and $n^2$ without. Proposition~\ref{prop:depth} gives the following bounds.
+\tbl{Optimal costs under deletion of a single permission.}
+\begin{center}
+\small
+\begin{tabular}{@{}llr@{}}
+\hline
+Permissions & Optimal cost or lower bound & Exact at $n=16$\\\hline
+K, R, L & $2n+2$ & 34\\
+R, L & $n^2+2n+1$ & 289\\
+K, L & $\ge n^2+n+1$ & 7,953\\
+K, R & $n^2+n+1$ & 273\\\hline
+\end{tabular}
+\end{center}
+With R, preparing one more level on all tags costs $n^2$ and saves at most $n$ online. Thus depth zero minimizes the expression. Without R, a zero prefix costs $2^n+n$ in service and a positive common prefix costs at least $n^2$ before delivery. Since $2^n\ge n^2$ and $f(2n+2)<n^2+n+1$, the inequalities follow.
+\end{proof}
+
+If the snapshot persists, K has zero marginal value with R and L. Disclosing the tag before preparation reduces proof and delivery cost under K and R from $n^2+n$ to $2n$. One later write achieves $2n+1$ without early disclosure.
+With $c_0=n$, both efficiencies for each deletion tend to zero (Section~\ref{sec:exp}).
+\clearpage
+
+\division{II\quad Optimization under information constraints}
+\section{Cost certificates and local optimality}\label{sec:bridge}
+The execution graph of Section~\ref{sec:commit} determines the feasible transitions. A retained lemma enters the state only after an authorized construction or observation. Its subsequent uses point to that state and incur their own access costs. Observationally indistinguishable prefixes impose a further restriction. The policy must prescribe a common decision at each information set, even when the cheapest continuations in the underlying worlds differ.
+
+\subsection{Legal policies and a uniform benchmark}
+Fix the feasible class $\Pi_U$ of Definition~\ref{def:episode}. Let $N_\pi$ be the vector counting every event except the agreed compulsory ones, including the actual multiplicities of repeated derivations. With prices $p\ge0$ and a specified family of laws $\mathcal P$,
+\[
+ {V_U(p)=\inf_{\pi\in\Pi_U}\sup_{\mu\in\mathcal P}
+       p^\top\E_{\mu,\pi}N_\pi.}
+\]
+By additivity and the constancy of $c_0$, $V_U(p)=E^*$ for the chosen protocol. Taking point masses on fixed targets or streams gives a worst-case expectation over private randomness. Hidden worlds cannot select the code of $\pi$. The evaluator can still vary the task law against a fixed program. No exchange of the two optimizations is assumed.
+\tbl{Charged transitions and retained information in four applications.}
+\begin{center}\small
+\begin{tabular}{@{}p{.14\linewidth}p{.22\linewidth}p{.24\linewidth}p{.29\linewidth}@{}}
+\hline
+System & Required object & Paid transition & Retained information\\\hline
+Proof & Certified lemma & Rule occurrence & A line or library entry\\
+Grammar & Product of factors & Query on a tuple & Recovered coefficients\\
+Arithmetic & Sum of two means & Binary scalar gate & Means and scores\\
+Automaton & Next binary label & Probe or failed guess & Constraints on candidate machines\\\hline
+\end{tabular}\end{center}
+
+\subsection{Universal lower bounds and feasible upper bounds}
+A lower bound must constrain every legal program, irrespective of its internal representation. An upper bound requires one feasible causal policy. Section~\ref{sec:rows} bounds the information in a query transcript. Section~\ref{sec:envelope} restricts the answers to arbitrary probes, including probes outside the request stream.
+
+The distinction can be expressed as an inequality. Let $g_\pi(\omega)$ be the expected excess conditional on a world $\omega$. Under one fixed law $\mu$,
+\[
+ \E_\mu\inf_{\pi}g_\pi(\omega)\ \le\ \inf_{\pi}\E_\mu g_\pi(\omega)
+\]
+whenever the left side is measurable. For a hidden fair bit, one constant guess followed by exact correction at unit price on error gives values zero and $1/2$. The pointwise infimum grants knowledge of the bit at the decision. The right side respects the prescribed information structure.
+\clearpage
+
+\subsection{Lower bounds from transition inequalities}
+For a finite episode, fix a law on the hidden inputs. Unfold the computation into states $h$ containing all permitted information and the stage. Include observations among the successors $h'$. Suppose a finite nonnegative potential $D$ is zero at verified terminals and for every legal decision $a$ satisfies
+\[
+    D(h)\le\E[p^\top n(h,a,h')+D(h')\mid h,a].
+\]
+Here $n$ counts newly paid events. Require the inequality at every reachable history, under every admissible policy reaching it, with the conditional law induced by that policy. If two histories share the same retained state but have different conditional laws, check both. Hidden inputs cannot be silently passed to the policy.
+
+\begin{prop}[Certificate of efficiency]\label{prop:cert}
+Assume integrable potentials, a bounded number of transitions, a common initial state and a law that is an allowed mixture of task laws. Then $D(h_0)\le V_U(p)$. A legal program $A$ of worst-case expected excess $e>0$ has $I_E(A)\ge D(h_0)/e$ whenever the score is defined. If its worst-case cost equals $D(h_0)>0$, it is optimal.
+\end{prop}
+\begin{proof}
+Condition on the random decision at each history and then average. Pad early termination by idle moves at zero potential. The intermediate potentials cancel upon summation, leaving the initial value bounded by the mixture cost. The supremum over laws dominates this average for every policy. Take the infimum, then apply Section 2.
+\end{proof}
+
+\subsection{A certificate for proof sharing}
+For the rule $(i,i)\to i+1$ in Section 4, set $D(h)$ equal to the target depth less the largest established level, clipped at zero. With sharing, one paid event can lower $D$ by at most one. A sequential proof reaches zero in exactly $n$ events. A solver that unfolds both subtrees has excess $2^n-1$ and score $n/(2^n-1)$ against the sharing benchmark.
+
+The inequality is local but its conclusion concerns the best admissible strategy. For unbounded stopping times the same argument applies if the expected remaining potential at the truncated horizon tends to zero. For finite systems a stronger identity is available.
+
+\subsection{Separation of the two sources of minimax loss}
+For a mixture $\nu$ of admissible laws let $C_\nu(A)$ denote the expected excess of $A$ and $v_\nu=\inf_\pi C_\nu(\pi)$. Always $v_\nu\le V_U(p)$. For any $A$ with defined excess efficiency,
+\[
+ E_A(1-I_E(A))=(E_A-C_\nu(A))+(C_\nu(A)-v_\nu)-(V_U(p)-v_\nu).
+\]
+The last term vanishes if the mixture provides a sharp lower bound. Even then the first term can be positive. A law that certifies the optimum need not maximize the cost of the evaluated policy.
+
+Consider three available actions with costs $(1,3)$, $(3,1)$ and $(4,3)$ in two possible worlds. Take the two point masses as admissible laws. The equal mixture of worlds forces expected cost at least two. The uniform random choice between the first two actions costs two in either world, hence is minimax. For the third action $I_E=2/4$. Its loss of two units comprises $4-7/2=1/2$ from evaluation in its worst world and $7/2-2=3/2$ from its choice under the certifying mixture.
+
+\clearpage
+\subsection{An exact characterization for finite systems}\label{sec:finite}
+Assume a finite tree of observable action and observation histories, with perfect recall and a common root $h_0$. The set of laws is $\{\mu_1,\ldots,\mu_k\}$ on finitely many worlds. Every path has bounded cost. Retain only actions that admit exact continuation in all compatible worlds. Assume the resulting tree is nonempty, that choices at distinct histories can be specified independently and that free initial randomization over these deterministic policies is allowed. For a mixture $\nu$ of the laws write $C_\nu(A)$ for expected excess.
+
+For each $\nu$, define $D_\nu=0$ at terminals. On histories possible under $\nu$ given the recorded actions, define recursively
+\[
+ Q_\nu(h,a)=\E_\nu[p^\top n(h,a,h')+D_\nu(h')\mid h,a],
+ \qquad D_\nu(h)=\min_a Q_\nu(h,a).
+\]
+Conditioning here fixes the actions in the history. The independent tape and perfect recall ensure that the conditional world law is independent of the policy producing those actions. Feasibility is still imposed on worlds of zero $\nu$-mass.
+
+\begin{theorem}[Finite minimax cost and efficiency loss]\label{thm:finite}
+Under the preceding hypotheses there exists a mixture $\nu_*$ such that
+\[
+ V_U(p)=\max_{\nu\in\mathrm{conv}(\mathcal P)}D_\nu(h_0)=D_{\nu_*}(h_0).
+\]
+For every such mixture and feasible $A$ with $0<V_U(p)\le E_A$, writing $Q=Q_{\nu_*}$, $D=D_{\nu_*}$,
+\begin{equation}\label{eq:residual}
+ E_A(1-I_E(A))=\big[E_A-C_{\nu_*}(A)\big]
+ +\E_{\nu_*,A}\sum_t\big[Q(h_t,a_t)-D(h_t)\big].
+\end{equation}
+Both terms are nonnegative.
+\end{theorem}
+\begin{proof}
+Backward induction gives $D_\nu(h_0)=\min_A C_\nu(A)$, since minimizing decisions can be combined into one feasible policy and extended legally off support. Let $X\subset\mathbb R^k$ be the convex hull of deterministic policies' vectors of expected excesses. It is compact and equals the attainable set by the randomization assumption. Write $v=\min_{x\in X}\max_i x_i$. The open convex set $\{y:y_i<v\ \forall i\}$ is disjoint from $X$. By finite-dimensional separation there is a nonzero $w$ with $w^\top x\ge w^\top y$ for every such $x,y$. Unboundedness below in each coordinate forces $w\ge0$. Normalize $\sum_i w_i=1$ and let $y_i\uparrow v$. Then $\min_X w^\top x\ge v$. Every probability vector gives the reverse bound at a minimizer of $\max_i x_i$. Thus $\nu_*=\sum_i w_i\mu_i$ attains the stated maximum.
+
+Summing the conditional differences along a run cancels the intermediate potentials, leaving $C_{\nu_*}(A)-D(h_0)$. Adding the first term gives (\ref{eq:residual}). The first term is nonnegative by the supremum over laws and the second by conditional minimization.
+\end{proof}
+Equality $I_E=1$ therefore requires both $C_{\nu_*}(A)=E_A$ and a conditionally minimizing action almost surely at every reached decision under $\nu_*$. These conditions also suffice. Under a single law the first is automatic. With compulsory erasure, independent choices on the full tree may be infeasible. Proposition~\ref{prop:cert} then still supplies a one-sided test.
+
+For the four proofs in Table~\ref{tab:opening}, the feasible schedules can be represented by a finite tree with the installation decision at its root. The law is fixed. The direct policy loses $12-7=5$ at the root and zero on every subsequent step. This agrees with the selection loss in Theorem~\ref{prop:cut}.
+\clearpage
+
+\subsection{Identification of the aggregate decision loss}\label{sec:attribution}
+Fix the protocol and prices of Theorem~\ref{thm:finite}. Put $v=V_U(p)=E^*$, $\mathcal M=\operatorname{conv}(\mathcal P)$ and
+\[
+ \mathcal N^*=\arg\max_{\nu\in\mathcal M}\min_\pi C_\nu(\pi).
+\]
+Every member certifies the same optimum. The conditional values in (\ref{eq:residual}) are recomputed for that member. Write $L_\nu(A)$ for the expectation of the sum in that equation.
+
+\begin{corollary}[Sharp attribution interval]\label{cor:identified}
+For any fixed feasible policy $A$ the attainable values of $L_\nu(A)$ over $\mathcal N^*$ form the closed interval
+\begin{equation}\label{eq:interval}
+ [\ell_A,u_A]=
+ \left[\min_{\nu\in\mathcal N^*} C_\nu(A)-v,\
+       \max_{\nu\in\mathcal N^*} C_\nu(A)-v\right].
+\end{equation}
+The joint set of the two losses is the segment $(E_A-v-t,t)$ for $\ell_A\le t\le u_A$. Attribution of these totals is unique exactly when $C_\nu(A)$ is constant on $\mathcal N^*$.
+\end{corollary}
+\begin{proof}
+Let $\mathcal D$ be the finite set of deterministic feasible policies. Then
+\[
+ \mathcal N^*=\{\nu\in\mathcal M:C_\nu(\pi)\ge v\text{ for every }\pi\in\mathcal D\}.
+\]
+Indeed, a mixture of policies cannot improve on the minimum at a fixed law, and no law in $\mathcal M$ has minimum above $v$. This nonempty compact polytope is convex. Telescoping gives $L_\nu(A)=C_\nu(A)-v$ on it, including when $v=0$. The affine image is compact and contains every convex combination of its endpoints.
+\end{proof}
+The endpoints require two linear optimizations on the same polytope. They describe variation across valid witnesses even when all costs are known exactly. They do not identify how a fixed aggregate loss is distributed over histories.
+
+\textbf{Two worlds.} Let the two deterministic policies have costs $(1,1)$ and $(1,3)$, let $A$ be the second, and allow both point masses. Then $v=1$, $E_A=3$ and $I_E(A)=1/3$. Every law $\nu=(1-p,p)$ certifies $v$. The loss pair is $(2-2p,2p)$, so the identified interval is $[0,2]$. If the second row were $(3,3)$, all laws would still certify $v$ but the loss pair would always be $(0,2)$.
+
+\textbf{Sensitivity criterion.} Define $F_A(t)=\max_{\nu\in\mathcal M}\{\min_\pi C_\nu(\pi)+t C_\nu(A)\}$ for real $t$. Then
+\[
+ \ell_A=F'_{A,-}(0)-v,\qquad u_A=F'_{A,+}(0)-v .
+\]
+Partition $\mathcal M$ into finitely many polytopes according to a minimizing deterministic policy. On each, the expression is affine in $\nu$, so only vertices are needed. Near zero the active lines at zero determine the two slopes, the smallest on the left and largest on the right. This is the finite case of the envelope derivative rule \cite{danskin}. Thus differentiability in this perturbation is equivalent to unique aggregate attribution. Section~\ref{sec:curve} varies an event price instead.
+\clearpage
+
+\section{Acquisition cost and representation size}\label{sec:encoder}
+An encoder reads binary coordinates of a history, keeps one of a fixed number of states and discards everything else. A decoder sees only the state. A state is lossless if a single action is optimal for every history assigned to it. We charge each coordinate read once per probe. Local control is free.
+
+\subsection{Equal output statistics and unequal query complexity}
+For nonempty $S\subseteq\{1,\ldots,n\}$ require the unique action $f_S(x)=\bigoplus_{i\in S}x_i$ under zero-one loss. Flipping any one coordinate in $S$ pairs the two fibers. Under the uniform law each fiber has $2^{n-1}$ elements. The key $f_S$ has two states, one bit of entropy and one bit of fixed storage. Every lossless key determines $f_S$, so it uses at least two states and has entropy at least one bit.
+
+On any path that omits $i\in S$, flipping $x_i$ preserves the transcript and key while reversing the required action. Thus \emph{every} lossless implementation reads at least $|S|$ coordinates on \emph{every} input. Reading exactly $S$ attains the bound. Even unlimited terminal storage cannot improve it. The first coordinate and full parity are the endpoints $1$ and $n$.
+
+\textbf{One common task.} Allow either a named first-coordinate answer or a named parity answer. Neither fixed action works everywhere. Both one-bit keys are state-minimal and their individual acquisition costs still differ by a factor of $n$. The fastest lossless encoder for this task uses one read. The next example forces the gap even after optimizing over encoders.
+\subsection{Efficiency under alternative acceptance relations}
+For the common task above a one-read encoder attains $E^*=1$ since a constant output fails. The parity encoder scores $1/n$. If instead the specification demands parity alone then its optimum is $n$ and the same implementation scores one. The distinction between comparing acquisition costs across tasks and scoring policies on one task matters.
+
+If each history additionally requires $n^2$ compulsory processing steps independent of the encoder, the common-task scores of parity become
+\[
+       I=\frac{n^2+1}{n^2+n},\qquad I_E=\frac1n .
+\]
+This gives an operational realization of the divergence in Section 2.
+
+\subsection{Admissible decoder images}
+A finite decoder induces a menu of actions. Its menu must intersect the set of acceptable actions at every input. Conversely, such a menu gives a lossless code if the encoder can find an acceptable action. The next experiment prices the search, allowing the decoder to choose the best menu at each width.
+\clearpage
+
+\subsection{A sharp separation between two and three states}
+Let $n\ge3$, write $P(x)$ for full parity and define a three-valued prefix
+\[
+ R(x)=\begin{cases}
+ 0 & x_1=0,\\
+ 1 & x_1=1,\ x_2=0,\\
+ 2 & x_1=1,\ x_2=1 .
+ \end{cases}
+\]
+There are five distinct actions $A_0,A_1,C_0,C_1,C_2$. On $x$ the actions
+$O_x=\{A_{P(x)},C_{R(x)}\}$ cost zero, and all others cost one. Every combination of parity and prefix occurs because flipping $x_3$ preserves the prefix. This single risk table stays fixed as the state budget changes.
+
+\begin{theorem}[Sharp storage and acquisition tradeoff]\label{thm:encoder}
+With $b$ states, the optimal worst-case and uniform mean acquisition costs are
+\[
+\begin{array}{c|ccc}
+ & b=1 & b=2 & b\ge3\\ \hline
+\text{worst reads} & \infty & n & 2\\
+\text{mean reads} & \infty & n & 3/2 .
+\end{array}
+\]
+Infinity means that lossless operation is impossible.
+\end{theorem}
+\begin{proof}
+If a hitting menu omits one $A$ action, the three inputs with that parity and different prefixes force all three $C$ actions into the menu. Consequently the only menu of size at most two is $\{A_0,A_1\}$. Every two-state encoder must reveal parity and must read all coordinates. The parity key attains this bound.
+
+For any number of states, flipping $x_1$ changes both acceptable actions, so every path reads coordinate one. If $x_1=1$, flipping $x_2$ also changes both, forcing a second read. Reading $x_1$ and reading $x_2$ only when $x_1=1$ attains the pointwise lower bound with the key $R(x)$. Its uniform mean is $3/2$.
+\end{proof}
+
+\subsection{Joint optimization of acquisition and storage}
+If a retained bit costs $\lambda\ge0$, the minimum expected acquisition and storage cost under the uniform law is
+\[
+ {\displaystyle J^*(\lambda)=\min\{n+\lambda,\ \tfrac32+2\lambda\}.}
+\]
+The two-state code minimizes cost for $\lambda>n-3/2$ and the three-state code for $\lambda<n-3/2$. Both attain the optimum at equality. With worst-case reads the switch is at $n-2$. These prices charge fixed-width terminal storage once. A variable-length code or a decoder with renewed access to the history changes the experiment.
+
+At $\lambda=0$, use the same unrestricted benchmark $3/2$ for both programs. The fastest two-state program scores $3/(2n)$ and the three-state program scores one. If each program were scored only against others of its own width, both would score one.
+
+\note{\textbf{Independent check.} For each $n=3,\ldots,8$ we exhaust all 31 nonempty action menus. On a cell of histories we stop at a common permitted action. Otherwise we try every splitting coordinate, minimizing depth and total path length separately. This reproduces both rows of Theorem~\ref{thm:encoder}. The formal argument covers every $n\ge3$.}
+\clearpage
+
+\section{Representation of optimal costs as functions of price}\label{sec:curve}
+Fix the finite protocol of Theorem~\ref{thm:finite}. Vary one nonnegative unit price $x$ on $[0,\infty)$, leaving the feasible policies, observations, transition laws and compulsory events unchanged. A fixed policy denotes a fixed decision rule on histories. The optimizer may select a different rule at each price. For a law $\nu\in\mathcal M=\operatorname{conv}(\mathcal P)$ write
+\[
+ C_\nu(\pi;x)=a_{\pi,\nu}+b_{\pi,\nu}x,\qquad
+ D_\nu(x)=\min_\pi C_\nu(\pi;x).
+\]
+Here $a_{\pi,\nu}$ is expected excess expenditure on all other events and $b_{\pi,\nu}$ is the expected quantity of the repriced event. Both are finite and nonnegative. The function $D_\nu(x)$ is the root value of Section~\ref{sec:finite} at price $x$.
+
+\subsection{Fixed laws and the minimax envelope}
+\begin{theorem}[Finite price representation]\label{thm:representation}
+For each $\nu$ there are unique constants $a_\nu,b_\nu\ge0$, distinct ordered positive thresholds $z_{\nu 1}<\cdots<z_{\nu k_\nu}$ and positive weights $w_{\nu i}$ such that
+\begin{equation}\label{eq:fixed}
+ D_\nu(x)=a_\nu+b_\nu x+\sum_{i=1}^{k_\nu}w_{\nu i}\min(x,z_{\nu i}).
+\end{equation}
+The sum may be empty. Simultaneously for all $x\ge0$,
+\begin{equation}\label{eq:envelope}
+ V_U(x)=\max_{\nu\in\mathcal M}
+ \left[a_\nu+b_\nu x+\sum_{i=1}^{k_\nu}w_{\nu i}\min(x,z_{\nu i})\right].
+\end{equation}
+The maximizing laws at price $x$ are exactly the witnesses $\mathcal N^*(x)$ of Corollary~\ref{cor:identified} for that price.
+\end{theorem}
+\begin{proof}
+At a fixed law, randomization averages deterministic costs. Thus $D_\nu$ is the lower envelope of finitely many nondecreasing affine functions. It is continuous, nondecreasing, concave and piecewise affine. List its positive breakpoints $z_i$ and its successive slopes $s_0>\cdots>s_k\ge0$. Set
+\[
+ a_\nu=D_\nu(0),\qquad b_\nu=s_k,\qquad w_{\nu i}=s_{i-1}-s_i .
+\]
+The right side of (\ref{eq:fixed}) has the same initial value and the same slope on every interval. Continuity gives equality at every price. Conversely the initial value, terminal slope and positive slope drops recover all parameters. Applying Theorem~\ref{thm:finite} at each price proves (\ref{eq:envelope}) and the witness assertion.
+\end{proof}
+At a fixed law $D'_{\nu,+}(x)-b_\nu=\sum_{z_{\nu i}>x}w_{\nu i}$. Among policies minimizing cost at $x$, the smallest slope determines the right derivative. The weights describe changes in optimal resource use. A decomposition into independently acquirable objects requires a separate argument.
+\clearpage
+
+\subsection{Changes of the maximizing law}\label{sec:changinglaw}
+For $x_0<x_1$ and $0<t<1$, a law optimal at both endpoints gives
+\[
+ V_U((1-t)x_0+tx_1)\ge(1-t)V_U(x_0)+tV_U(x_1)
+\]
+by concavity of its fixed-law value. Thus any strict violation forces the two endpoint witness sets to be disjoint. A change of law alone is insufficient to imply such a violation.
+
+\textbf{A nonconcave optimum.} Consider one admissible action with cost vector $(1,x)$ in two worlds. Both point masses are admissible laws. Every fixed-law cost is affine. The minimax cost $\max(1,x)$ violates the midpoint inequality at $0,1,2$. The finite representation permits nonconcavity even when the policy is unique.
+
+\textbf{A continuum of necessary witnesses.} With the same two point masses, let the rows of the cost matrix be two admissible actions and let $p$ be the probability of the second world:
+\[
+ \begin{pmatrix}0&x\\1&0\end{pmatrix},
+ \qquad D_p(x)=\min\{px,1-p\}.
+\]
+For each $x>0$ the unique maximizing probability is $p=1/(1+x)$, hence
+\[
+ V_U(x)=\frac{x}{1+x}.
+\]
+Choosing the first action with probability $1/(1+x)$ equalizes the two world costs and attains the bound. The result also holds at zero by direct evaluation. The value is strictly concave and smooth on $(0,\infty)$ despite the varying witness. No finite selection of laws suffices on any positive interval of nonzero length. A finite maximum of finite piecewise affine curves would itself be piecewise affine.
+
+\subsection{Identification from price measurements}
+The object identified by a price experiment depends on the optimization performed. A known fixed law and its full exact curve identify (\ref{eq:fixed}). With data on only a bounded interval the terminal slope need not be identified. Even a factor-two bound does not preserve slopes. The functions $\min(x,1)$ and $\min(x,2)$ have different derivatives throughout $(1,2)$.
+
+The minimax curve alone need not identify the loss interval of a tested policy. In the two examples of Section~\ref{sec:attribution}, add the same variable cost $x$ to every action in every world as a charged action component, holding the excluded charge at zero. Both experiments have $V_U(x)=1+x$ and $E_A(x)=3+x$. Their decision-loss intervals remain $[0,2]$ and $[2,2]$, respectively.
+
+The explicit DFA packing in Section~\ref{sec:envelope} maximizes lower bounds over a selected family of laws. Such a maximum can be strictly below the full minimax value. Moreover, the unknown-size protocol permits arbitrary probe words and has no common finite execution tree. Theorem~\ref{thm:representation} does not establish an exact representation for that unrestricted protocol.
+\clearpage
+
+\subsection{Separate bounds on the two resources}\label{sec:separate}
+Theorem~\ref{thm:representation} reconstructs thresholds from an optimum. To derive bounds before solving the optimization, fix rows $(w_i,z_i)$ directly from the task. For finite or countably many rows of nonnegative finite parameters put
+\[
+ H(x)=\sum_i w_i\min(x,z_i)=\int_0^x\sum_{z_i>t}w_i\,dt .
+\]
+The integral follows by monotone convergence. For $x>0$ with $H(x)<\infty$, the right derivative is the weight above $x$ by domination by the summable tail of mass at most $H(x)/x$. For integer thresholds, $H(k+1)-H(k)$ equals the same tail at $k$.
+
+\begin{prop}[Separate resource bounds]\label{prop:rows}
+Consider any protocol, possibly infinite, on a specified set of prices where $H$ is finite. Fix a law or prior under which every policy's expected excess $xB_\pi+R_\pi$ is bounded above by its worst expected excess. Suppose for every policy there is a common allocation $0\le d_i\le1$, independent of the price for that fixed policy, such that
+\begin{equation}\label{eq:two}
+ B_\pi\ge\sum_iw_i d_i,\qquad
+ R_\pi+\delta\ge\sum_iw_i z_i(1-d_i),
+\end{equation}
+with fixed $\delta\ge0$. Then $V_U(x)\ge H(x)-\delta$. If at each price the cheaper row choices can be implemented together at worst expected excess at most $H(x)$, then $V_U(x)\le H(x)$.
+\end{prop}
+\begin{proof}
+Multiply the first inequality by $x$ and add the second. For finite resource counts in expectation, let $s_B,s_R$ be the respective nonnegative slacks. The exact identity is
+\begin{align*}
+ xB_\pi+R_\pi+\delta-H(x)
+ &=x s_B+s_R+M_\pi(x),\\
+ M_\pi(x)&=\sum_i w_i\big[(x-z_i)_+ d_i+(z_i-x)_+(1-d_i)\big].
+\end{align*}
+It follows by subtracting the smaller alternative in each row. The inequality also follows directly by summing nonnegative terms when a resource is infinite, with zero-priced events omitted. Taking the infimum gives the lower bound. The proposed implementation gives the upper bound.
+\end{proof}
+
+For any policy $A$ in the positive score domain, under both bounds,
+\[
+ x s_B+s_R+M_A(x)\le E_A(1-I_E(A))+\delta .
+\]
+Thus near-optimality constrains the resources assigned to the more expensive alternatives, provided the allocation has an independent operational meaning. A single bound on $xB_\pi+R_\pi$ at one price cannot enforce (\ref{eq:two}). For one row $w=z=1$, $B=0$, $R=1/2$ and $\delta=0$, equality holds at $x=1/2$ but (\ref{eq:two}) would require $d=0$ and $R\ge1$.
+\clearpage
+
+\subsection{Limits of a numerical allocation test}
+\begin{prop}[Converse for finite rows]\label{prop:knapsack}
+For finite rows and fixed finite $B,R,\delta\ge0$, an allocation satisfying (\ref{eq:two}) exists if and only if
+\[
+                   xB+R+\delta\ge H(x)\quad\text{for all }x\ge0.
+\]
+In the reverse direction it suffices to check zero and the row thresholds.
+\end{prop}
+\begin{proof}
+The forward implication is the row inequality. For the converse, allocate up to $B$ units of weight in decreasing order of $z_i$, allowing a fraction of the last row. If all weights fit, the residual is zero. Otherwise, after discarding zero weights, let $t$ be the threshold of the first row not fully covered. All rows above $t$ are covered, all below $t$ are uncovered, and the allocation uses exactly $B$. Hence
+\[
+ \sum_i w_i z_i(1-d_i)=H(t)-tB\le R+\delta .
+\]
+This includes $B=0$ and tied thresholds. The argument is the fractional knapsack calculation.
+\end{proof}
+Consequently an unrestricted numerical allocation does not by itself identify a mechanism. At one price the single combined inequality can always be witnessed by $d_i={\bf1}_{x\le z_i}$ once the desired scalar bound is known. Across all prices the preceding proposition supplies a common numerical allocation. The following sufficient condition obtains both constraints from observations alone.
+
+\subsection{A certificate from observable transcripts}
+\begin{lemma}[Independent symbols]\label{lem:transcript}
+Under an admissible prior let $X_i$ be independent uniform symbols on an alphabet of size $q\ge2$. A private tape $T$ is independent of them. A preparation transcript $Z$ has expected length $B$ in alphabet symbols. A schedule independent of $(X,T,Z)$ selects a finite random set $S$ with $\Pr(i\in S)=z_i$. Given the tape, schedule and preparation transcript, the remaining transcript of expected length $R$ and auxiliary information of expected length at most $\delta$ recover $X_S$. Assume that preparation replies are prefix-free given $T$ and that the combined later and auxiliary replies are prefix-free given the conditioning data. Then (\ref{eq:two}) holds with $w_i=1$ and $d_i=\mathrm I(X_i;Z\mid T,X_{<i})$ in base $q$.
+\end{lemma}
+\begin{proof}
+The chain rule gives $\sum_i d_i\le H(Z\mid T)\le B$. Conditional on each schedule, expand the entropy of $X_S$ given $T,Z$ in index order. Conditioning further on all preceding symbols bounds each term below by $1-d_i$. Independence of the schedule and averaging give $\sum_i z_i(1-d_i)\le R+\delta$ by recovery and the conditional coding bound. For countable indices take increasing finite prefixes.
+\end{proof}
+\clearpage
+
+\division{III\quad Applications to queries and computation}
+\section{Compositional word queries and scalar arithmetic}\label{sec:rows}
+A request $x$ is a fixed-length tuple of possibly empty words. The unknown function $f$ takes values in a known finite group of order at least two. Fix a linear extension of inclusion on subsets of slots. Define
+\[
+ X_{A,u}=\left(\prod_{B\subsetneq A}^{\rm ordered}X_{B,u_B}\right)^{-1}f(x^A).
+\]
+Here $u$ is the tuple of nonempty entries on $A$ and $x^A$ pads it with empty words. The empty coefficient is the all-empty output. Ordered multiplication reconstructs the function without assuming commutativity. Only coefficients in a public downward-closed family may vary. The others are the identity.
+
+Index $i=(A,u)$ is active when the request restricts to $u$ on $A$. A query reveals $f$ on any tuple. The $m$ requests arrive online and require exact answers in order, with almost sure termination. Prices are $0<\lambda\le1$ before service, one per later query and $c$ per delivery. All local work is free. With $B,Q$ the respective query counts,
+$J^*=cm+\inf_\pi\sup_f\E[\lambda B+Q]$. The public request law and independent private tape are independent of $f$.
+
+\subsection{Threshold policy and information lower bound}
+In Note 01 \cite{grammar} let $a_i$ be the probability of at least one activation. Assume $\{i:a_i>\lambda\}$ is publicly enumerable. Define $H_G(\lambda)=\sum_i\min(\lambda,a_i)$ over free coefficients.
+\begin{prop}[Finite query bounds, Note 01]\label{prop:gram}
+If $b_t$ free coefficients first occur at request $t$, then
+\[
+ H_G(\lambda)-\underbrace{\E\sum_t(b_t-1)_+}_{\Delta}
+ \le J^*-cm\le H_G(\lambda).
+\]
+One causal policy attains the upper bound for every assignment.
+\end{prop}
+\begin{proof}
+Prepare the coefficients satisfying $a_i>\lambda$ in subset order. Restrictions have at least the same activation probability. On first use, acquire missing factors in that order by querying padded tuples. Each prepared index costs $\lambda$ and each remaining index has expected cost $a_i$.
+
+For the lower bound take independent uniform free coefficients, independent of the schedule and tape. With the tape fixed, prior replies determine the next query and termination. Hence early replies are prefix-free, as are online replies given the schedule and early transcript. At each request, append all but one new factor if any occur. The schedule fixes this auxiliary length. Group cancellation recovers the omitted factor. Lemma~\ref{lem:transcript} gives
+\[
+ \E B\ge\sum_i d_i,\qquad \E Q+\Delta\ge\sum_i a_i(1-d_i).
+\]
+Apply Proposition~\ref{prop:rows} with $w_i=1$, $z_i=a_i$ and $x=\lambda$.
+\end{proof}
+The policy has $E_A=H_G(\lambda)$ and therefore $1-I_E(A)\le\Delta/H_G(\lambda)$ whenever $E^*>0$.
+\clearpage
+
+\subsection{Asymptotic efficiency for a fixed nonlattice source}
+Each word starts afresh. At each step it stops with probability $s_0>0$ or appends letter $j$ with probability $p_j>0$, with $s_0+\sum_j p_j=1$ and at least two letters. Slots and requests are independent. Fix the interaction family, the source and $0<\lambda\le1$. Assume a maximum interaction order $k\ge1$ and impose the nonlattice condition, which excludes all $-\log p_j$ lying in the integer multiples of a single positive number.
+
+\begin{corollary}[Efficiency of preparation]\label{cor:grammar}
+Under these assumptions the policy of Proposition~\ref{prop:gram} satisfies $I_E\to1$ as $m\to\infty$.
+\end{corollary}
+\begin{proof}
+With letter probabilities $p_j$ and $\sum_jp_j^\alpha=1$, the counting and collision estimates in Note 01 \cite{grammar} give $\Delta=o(L_m)$ and
+\[
+ L_m=Dm^\alpha(\log m)^{k-1},\qquad
+ H_G(\lambda)\sim L_m\int_0^\lambda[-\log(1-t)]^{-\alpha}\,dt .
+\]
+Here $D>0$ depends on the source and the highest-order interactions. The integral is finite and positive because $0<\alpha<1$. Thus $\Delta/H_G(\lambda)\to0$.
+\end{proof}
+
+Discarding all answers and querying each request anew gives $I_E=\Theta(m^{\alpha-1}(\log m)^{k-1})\to0$ and $I\to c/(1+c)$ for $c>0$. Adding $\lceil\sqrt{mL_m}\rceil$ redundant queries to the preparation policy instead gives $I_E\to0$ and $I\to1$.
+
+\subsection{Necessary allocation for asymptotic efficiency}
+\begin{corollary}[Information away from the threshold]\label{cor:allocation}
+Under Corollary~\ref{cor:grammar}, for any sequence of policies with $I_E\to1$ and fixed $\eta>0$, the conditional information fractions of Lemma~\ref{lem:transcript} satisfy
+\[
+ \sum_{a_i\ge\lambda+\eta}(1-d_i)
+ +\sum_{a_i\le\lambda-\eta} d_i=o(H_G(\lambda)).
+\]
+\end{corollary}
+\begin{proof}
+The two sums multiplied by $\eta$ are bounded in aggregate by $M_A(\lambda)$. By Proposition~\ref{prop:rows} this is at most $E_A-E^*+\Delta=o(H_G(\lambda))$, since $E^*\sim H_G(\lambda)$.
+\end{proof}
+This constrains preparation information for any fixed coefficient ordering, including for coded queries. It does not require storage of individual coefficients.
+
+\subsection{Scalar computation of block means}
+Note 02 \cite{compute} charges binary scalar arithmetic on two banks of arbitrary real data. Each request returns the sum of two block means. The objective is worst-case expected gate cost. Gates perform $+,-,\times,/$ with nonzero divisors. Copies, comparisons and indexing are free, with no real-to-address conversion or data-dependent constants. Gates cost $\lambda$ early and one later.
+
+With one scalar per block, distinct pair sums require distinct gates on generic data. Preparing pairs of activation probability above $\lambda$ and computing others on first use attains $I_E=1$. For independent words from this source the cost has order $m^\alpha\log m$. For block sizes $h_i$, cutting at output gates adds block rows weighted by $(h_i-2)_+$ below and $h_i{\bf1}_{h_i>1}$ above, at each block's activation threshold.
+\clearpage
+
+\section{Minimax cost of learning finite automata}\label{sec:envelope}
+A deterministic finite automaton (DFA) starts at a designated state, follows one transition per letter, and outputs the final state's bit. The target and the request stream are fixed before the solver's tape. The solver must serve all finite targets without knowing their size. We evaluate its worst-case expected cost on targets of at most $s$ states, $d$ letters and $m$ requests. At price $P>0$ it can buy the output of any word. It may also predict the requested bit. A compulsory check costs $v$ and reveals correctness on this word alone. Failure triggers exact fallback for $F>0$. Local computation and memory are free.
+\[
+ J_A=mv+P\,\sup_{\text{target, stream}}\E[Q_A+rM_A],\qquad r=F/P .
+\]
+Here $Q_A$ and $M_A$ count purchases and failures. Write $V(r)=E^*/P$ for the minimax excess in purchase units.
+
+\subsection{Optimal cost for a uniform hidden digit}
+\begin{lemma}[Single-digit cost]\label{lem:digit}
+Let a hidden digit be uniform on $b\ge2$ candidates. Every probe is constant or tests equality with a single candidate. For a fixed stream testing $0\le t\le b$ distinct candidates, the optimal expected excess in purchase units is
+\[
+ H_{b,t}(r)=\frac1b\sum_{j=\max(2,b-t+1)}^b\min(j,r).
+\]
+\end{lemma}
+\begin{proof}
+For the lower bound fix the private tape. On the branch of negative answers count first tests of distinct live candidates, including off-stream purchases. Each test removes at most one requested candidate. Thus the first $\min(t,b-1)$ such tests are necessary. At the test with $j$ live candidates, all $j$ produce the same history. A purchase costs one on each. A prediction errs on at least one.
+
+Let $d_j$ be the probability over tapes that this test is a prediction. Averaging over the uniform digit yields $\E M\ge\sum_j d_j/b$ and $\E Q\ge\sum_j j(1-d_j)/b$, for failures $M$ and purchases $Q$ and the displayed range of $j$. These are (\ref{eq:two}) with $x=r$, $w_j=1/b$, $z_j=j$ and $\delta=0$. For attainment wait for each fresh requested equality, buy if $j<r$ and otherwise predict negative. The conditional costs are $1$ and $r/j$, with identical information after the check. Known labels and the final forced value require no purchase or error.
+\end{proof}
+The corresponding local losses in (\ref{eq:residual}) for a purchase and a negative prediction are $(1-r/j)_+$ and $(r/j-1)_+$, respectively. Removing redundant probes gives a finite decision tree.
+
+\subsection{Packing independent digits in an automaton}
+Let $a=\lfloor\log_2(s/8)\rfloor$, $n=2^a$, $1\le h\le a$, $b=2^h$ and $K=\lfloor a/h\rfloor$. A binary selector with $n$ leaves uses $2n-1$ states. At each leaf every letter selects a transition to a register encoding $K$ base-$b$ digits. There are $dnK$ independent digits. Register states number $b^K$. Letter 0 maps register $x$ to $\lfloor x/b\rfloor$. Letter 1 sends the lowest digit $i=x\bmod b$ to a shared matcher at $b+i$. There the low bits must match successive letters, shifting right each time. State 1 alone accepts and any further letter kills the match. State 0 is dead. Invalid letters enter it.
+
+The matcher uses $2b$ states, giving at most $5n-1\le s$ in total. After the selector and register choice, $k<K$ zeroes, a one and $h$ candidate bits in least-significant-first order test digit $k$. Longer shifts give a constant. Every probe is constant or tests one equality on one digit, permitting addition of the lower bounds \cite{dfap}.
+\clearpage
+
+\subsection{Worst-case excess and the efficiency of voting}
+\begin{theorem}[Uniform minimax price bounds]\label{thm:envelope}
+For $d\ge2$, $s\ge16$, set $a=\lfloor\log_2(s/8)\rfloor$, $n=2^a$. For each $1\le h\le a$ take $b=2^h$ and $M_h=dn\lfloor a/h\rfloor$ digits. In order, give each digit $b/2$ tests until $m$ requests are exhausted, padding any surplus with constant words. Denote the resulting counts by $t_{hi}$. Uniformly for $1\le r\le s$, the unknown-size DFA minimax excess satisfies
+\[
+ W(r)=\max_{1\le h\le a}\sum_{i=1}^{M_h}H_{2^h,t_{hi}}(r)
+ \ \le\ V(r)\ \le\ O(W(r)),\qquad
+ W(r)=\Theta\!\left(\min\!\left\{m,\frac{ds\,r\log s}{\log(1+r)}\right\}\right).
+\]
+\end{theorem}
+\begin{proof}
+The selector, shift register and matcher of the DFA price note \cite{dfap} use at most $5n-1$ states for every $h$. Each probe touches at most one digit. Fix the other independent digits and the tape, apply the preceding converse and sum disjoint charges. Every fixed $h$ gives a lower bound. Choose $h=\max(1,\min(a,\lfloor\log_2 r\rfloor))$. Then $r/16\le b\le2r$, so each row contributes at least $1/2$. There are $\min(m,M_h b/2)$ rows. Use $n>s/16$, $\lfloor a/h\rfloor\ge a/(2h)$, $a\ge(\log_2 s)/5$ and $h\le\log_2(1+r)$. The guarded voting construction below \cite{dfap} gives $V=O(\min(m,ds\,r\log s/\log(1+r)))$, closing both comparisons.
+\end{proof}
+The logarithmic denominator counts bits per packed digit. The upper bound uses the full hypothesis class. A fixed digit prior alone would give only a lower bound for that class.
+\subsection{Attainment by guarded voting}
+Keep all candidate tables of the current state cap, starting at one and doubling when no table survives. With $u=2\lceil\sqrt r\rceil$, buy the answer when the minority fraction is at least $1/u$ and otherwise predict the majority. A nonempty purchase update drops log candidate count by at least $1/u$. An incorrect majority prediction drops it by at least $\log u$. Thus a unit of log decrease pays for $O(r/\log(1+r))$ units of excess. There are $2^j j^{dj}$ labeled tables at cap $j$ with a fixed initial state. Summing log table counts through the first cap at least $s$ gives $O(ds\log s)$. Empty phases cost at most $r$ extra each.
+
+Maintain this policy in simulation. Buy instead of guessing if failure would take the actual cumulative cost above $2t$ at time $t$. The purchase reveals the same label. If the simulated cost is $B$, the $j$th extra purchase requires $B+j-1+r>2t\ge2j$. Thus actual cost is at most $2B+r$ and at most $2m$. This establishes the uniform upper bound of \cite{dfap}.
+
+\textbf{Efficiency guarantee.} The guarded policy has $I_E=\Omega(1)$ uniformly in the stated regime. Buying every request without caching gives $I_E=V(r)/m$, tending to zero for fixed $d,s,r$ as $m$ grows. These are efficiency statements for the paid observation channel. Explicit table enumeration can use exponential local work.
+\clearpage
+
+\subsection{Nonconcavity of the packing bound}
+Take $s=64$, $d=2$, $m=64$. Then $a=3$ and $n=8$. For the three choices $h=1,2,3$, the numbers of digits are 48, 16 and 16. Each receives exactly half a radix of tests, with constant padding if needed. Let $H_h$ be the full contribution from packing $h$. The formulas in purchase units reduce to
+\[
+ \begin{aligned}
+ H_1(r)&=24\min(r,2),\\
+ H_2(r)&=4\big[\min(r,3)+\min(r,4)\big],\\
+ H_3(r)&=2\sum_{j=5}^{8}\min(r,j).
+ \end{aligned}
+\]
+\tbl{Packing bounds in purchase units for $s=m=64$ and $d=2$.}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{rrrrr}
+\hline
+Failure price $r$ & $H_1$ & $H_2$ & $H_3$ & $W(r)$\\\hline
+5 &48&28&40&\textbf{48}\\
+6 &48&28&46&\textbf{48}\\
+7 &48&28&50&\textbf{50}\\\hline
+\end{tabular}
+\end{center}
+
+\begin{prop}[Failure of a single threshold representation]
+Even on the allowed price interval $1\le r\le s$, this $W$ cannot equal a sum of capped linear terms with nonnegative weights as in Section~\ref{sec:curve}.
+\end{prop}
+\begin{proof}
+Every such sum is concave. The table gives
+\[
+             W(6)=48 < \tfrac12[W(5)+W(7)]=49 .
+\]
+\end{proof}
+At price 6 the selector with binary digits gives the largest lower bound. At 7 the radix-eight packing gives the largest bound. The upward change of slope measures this change of witness. It does not count additional rows of a fixed system.
+
+\textbf{Scope.} The counterexample concerns the restricted maximum $W$. The estimate $V=\Theta(W)$ preserves neither slopes nor concavity. Concavity of the full DFA minimax value remains unresolved here. The derivative formula of Section~\ref{sec:curve} applies to an individual packing.
+
+\subsection{Divergence of efficiencies under periodic restarts}
+Fix $s,d,r$ in the stated regime and $P,v>0$. Restart the guarded voter at request numbers $1,4,9,\ldots$. There are $\lfloor\sqrt m\rfloor$ blocks and the rule needs no horizon. At the start of each block the one-state candidates split evenly, so the voter buys the first label. Its block cost is at least one and at most a constant depending only on the fixed parameters. Thus $E_A=\Theta(P\sqrt m)$ while $E^*=\Theta(P)$. This gives $I_E=\Theta(m^{-1/2})$ and $I\to1$ on the same DFA protocol. The lost resource is memory across restarts.
+
+\note{Lean checks the three packed totals from the digit rows and excludes finite integer rows. The midpoint argument covers real weights and thresholds. The numerical check regenerates the schedule from $s,d,m$.}
+\clearpage
+
+\section{Uniform efficiency under source uncertainty}\label{sec:pilot}
+In Section~\ref{sec:rows} the preparation policy knows which items are likely to recur. Now the word law $P$ is unknown. Fix $d\ge2$ letters, and allow the stop and letter probabilities to vary, all at least $\eta$ with $0<\eta<1/(d+1)$. Draw two independent words per request from the common law. A word of length $n$ selects a block of $\binom{n+b}{b}$ inputs in its own bank, with fixed integer $b\ge0$. Return the sum of the two means. The program knows the horizon and class. During preparation the program may buy up to $N_m$ independent first-symbol samples, including stop, at fixed price $0<\lambda<1$ each. Early work costs $\lambda$ per unit and later work costs one.
+
+Write $E_P^*$ for the optimum of a comparator that knows $P$, and $E_P(A_m)$ for the worst-case expected excess of a policy independent of $P$, including its pilots. Requests are independent of each other, pilots and data. Use the arithmetic model of Section~\ref{sec:rows} with $c_0=0$, or the reset machine with paid memory of Note 03, $b\ge2$ and $c_0=m$. The comparator may customize preparation for each $P,m$. Here the ratio
+\[
+ I_{E,P}(A_m)=E_P^*/E_P(A_m)
+\]
+explicitly uses a source-informed benchmark. The tested policy must be chosen independently of $P$ even though the policy minimizing the numerator may depend on it. The quantifiers below enforce this distinction.
+
+\begin{theorem}[Uniform pilot threshold, Note 03 \cite{pilot}]
+For these contracts,
+\[
+ \exists(A_m)_m:\quad \inf_P I_{E,P}(A_m)\longrightarrow1
+ \quad\Longleftrightarrow\quad
+ \frac{N_m}{(\log m)^2}\longrightarrow\infty .
+\]
+\end{theorem}
+\begin{proof}
+For positive excesses $1/\inf_P I_{E,P}=\sup_P E_P(A_m)/E_P^*$, with $1/0=\infty$. Subtract one. The uniform relative regret theorem of \cite{pilot} applies with a single source-independent program at each horizon and the same worst-case data criterion.
+\end{proof}
+
+\textbf{Origin of the scale.} Words near the preparation threshold have length proportional to $\log m$. A perturbation of order $1/\log m$ per letter changes their probabilities by a constant factor. The estimator needs errors smaller than that scale. The converse uses two nearby sources on opposite sides of many preparation decisions, even allowing free complete words as pilots. The counting and testing arguments are in \cite{pilot}.
+
+This is a claim about uniform convergence to one. Matching only the growth order would allow a fixed proportional loss. The difference will matter under a change of machine.
+\clearpage
+
+\section{Composition and shared derivations}\label{sec:hybrid}
+
+Consider one stream with two components. Each request asks for a grammar product and a binary equality label on a digit from a public finite collection. All free grammar coefficients and digits are mutually independent and uniform. The joint request schedule is independent of both and is revealed online, after grammar preparation. The schedules may be correlated. Each channel accesses only its own input, with disjoint charges. A common controller retains the full history and computes locally for free. Digit probes cost $P>0$, errors $F>0$. Checks are compulsory. For digit $i$ let $b_i$ be its radix and $t_i$ the number of distinct requested tests on it.
+
+\begin{theorem}[Joint stream]\label{thm:mix}
+Under these assumptions the optimal expected excess $V_{\rm mix}$ satisfies
+\[
+ B-\Delta\le V_{\rm mix}\le B,\qquad
+ B=H_G(\lambda)+P\,\E_S\sum_i H_{b_i,t_i(S)}(F/P).
+\]
+There is equality when at most one new grammar coefficient appears per request. The thresholds differ across the two terms.
+\end{theorem}
+\begin{proof}
+For the grammar part, fix the digits and the private tape. These values and the public stream determine all digit replies in the simulation. Hence the preparatory grammar transcript is independent of the schedule, and the grammar converse still holds, even granting the full joint schedule after preparation. For the digit part fix the full schedule, coefficients, other digits and tape. This leaves a one-digit decision tree with arbitrary probes. Apply the digit converse. Integrating and adding counts every charged event once.
+
+For attainment run the two policies together. For each previously untested live candidate, buy if $jP<F$ and otherwise predict negative, where $j$ is the number still live. Skip known answers, including the last forced candidate. The policy needs no future counts. Run the grammar preparation policy in parallel. This proves the upper bound, including for interleaved or repeated tests.
+\end{proof}
+
+\subsection{Failure of additivity with a shared hidden input}
+Let the grammar output be a fair bit and let a second request test that same bit for equality with one. Require the grammar output before permitting any digit operation. Take $\lambda=P=F=1$ and subtract fixed charges. In separate experiments the optimal excesses are $1$ and $1/2$. The grammar query is necessary for exactness and also determines the equality answer, so the joint optimum is $1$. Fixing the grammar input in the digit converse removes the digit uncertainty.
+
+\subsection{Joint minimax bounds for words and automata}
+Now pair every independent word-grammar request with a word from an arbitrary fixed DFA stream of length $m$. Maximize over grammar functions, DFA targets of size at most $s$ and DFA streams, preserving both access rules. For $1\le r=F/P\le s$ and $d\ge2$, $s\ge16$,
+\[
+ H_G(\lambda)-\Delta+P W(r)\le V_{\rm joint}\le H_G(\lambda)+O(P W(r)).
+\]
+Average over a maximizing packing and independent free coefficients for the lower bound. Running both policies gives the upper bound. For the fixed nonlattice source of Corollary~\ref{cor:grammar},
+\[
+ V_{\rm joint}=\Theta\!\left(m^\alpha(\log m)^{k-1}
+ + P\min\!\left\{m,\frac{ds\,r\log s}{\log(1+r)}\right\}\right).
+\]
+
+\clearpage
+
+\subsection{Complexity of pricing a binary signal}\label{sec:bitcover}
+In the presence of shared derivations, valuation requires optimizing over alternative uses of intermediate results. The next reduction locates the computational difficulty in the conditional optimization problem.
+
+\begin{theorem}[A fair binary signal]\label{thm:fairbit}
+Let $m$ sets cover a universe of $u$ items and let $\tau$ be the minimum cover size. There is an acyclic unit-price derivation system of depth two with one fair signal for which the saving from seeing the signal before sealing a proof is exactly $(m-\tau)/2$.
+\end{theorem}
+\begin{proof}
+Give each set $i$ a nullary rule producing a token $P_i$. For each membership $x\in S_i$ add the unary rule $P_i\to Q_x$. Each occurrence costs one. No further derivations are allowed after sealing. Returning an already certified answer is free.
+
+Both worlds request all item judgments $Q_x$. The second also requests every token. In the first world any derivation must contain at least $u$ item occurrences. Its set tokens cover every item, so at least $\tau$ token occurrences are needed. A minimum cover followed by one rule per item attains $u+\tau$. The second world forces all $m$ tokens, and $u+m$ suffices. Without the bit a single proof must serve both worlds, so it also costs $u+m$. The difference from the average of the two informed optima is $(m-\tau)/2$.
+\end{proof}
+
+To apply Theorem~\ref{thm:commit} with a common finite menu, use subsets of the $m$ tokens and $u$ outputs that can be derived together, paying once per selected judgment. Charge $2(u+m)+1$ for a failed plan. Failing in even one world then costs more in expectation than serving both.
+
+\textbf{Computational consequence.} On this explicit family, deciding if the saving is at least $(m-k)/2$ is NP-complete. The reduction from Set Cover \cite{karp} creates one rule per set and per incidence. Instances with uncovered items can be mapped to a fixed no instance. A cover of size at most $k$ certifies the threshold. The same construction makes exact valuation NP-hard for any larger model admitting this restriction. The first world already contains Set Cover. The bit exposes this existing difficulty in a difference of costs. Earlier work proves hardness for small reusable proofs \cite{smallproofs}. Krause and Guestrin \cite{krause} proved $\mathrm{NP}^{\mathrm{PP}}$-hardness of optimizing information value on polytrees and $\#\mathrm P$-completeness of evaluating a decision-theoretic objective on naive Bayes models. Our calculation isolates disclosure time in a two-level proof system.
+
+\subsection{Equal local counts, different signal values}
+Take six vertices as items and six edges as sets. Every edge serves two items and each item has two possible producers. In a six-cycle, three alternating edges cover all vertices. Two disjoint triangles require two edges each. The pre-signal cost is 12 in both cases. The savings are $3/2$ and $1$ respectively. Local degrees, edge costs and the signal entropy agree.
+
+\textbf{Scope.} A proof of optimal size is a certificate in the chosen calculus. The solver may have to search to find it. Adding this work to the cost requires a machine and an algorithm, as in Section 7. The binary example uses a hard seal. An online solver still allowed to derive every missing token at unit price could simply wait.
+\clearpage
+
+\subsection{Bounds for shared derivations}\label{sec:commitbounds}
+For the incidence system in Subsection~\ref{sec:bitcover}, give set $i$ cost $c_i>0$. Allow a separate fallback for item $x$ at price $h_x$ by adjoining the singleton set $\{x\}$ at that price. Keep the $u$ mandatory output events separate. Let $\tau_c$ be the minimum cover cost including the added choices.
+
+\textbf{Primal and dual certificates.}
+A list $P$ covering all items gives an upper bound. Assign nonnegative weights $z_x$ to items. If every set, including each fallback, satisfies $\sum_{x\in S_i}z_x\le c_i$, then
+\[
+ L=\sum_x z_x\ \le\ \tau_c\ \le\ \sum_{i\in P}c_i=U.
+\]
+To prove the first inequality, charge each covered item to one of its chosen producers. The total charge to each producer is at most its cost. In the original unit-price bit experiment with the original sets, the saving $\Delta$ satisfies
+\[
+ \max\{0,(m-U)/2\}\le\Delta\le(m-L)/2 .
+\]
+This is an additive interval. A multiplicative guarantee on the cost alone can say little about a small difference of costs.
+
+A feasible pair is easy to produce. Repeatedly choose a set with minimum cost per newly covered item. Charge that unit price to each new item. For a fixed set of size $d$, just before its $j$th item is covered it offers at least $d-j+1$ still uncovered items, counting simultaneous ties in any order. Thus the total charged to the set is at most $c_i H_d$, where $H_d=\sum_{k=1}^d 1/k$. Divide every item charge by the largest actual ratio of total charges on a set to its cost. For a nonempty universe this gives a feasible lower certificate and a factor at most $H_{\max_i |S_i|}$, the classical greedy bound \cite{chvatal}.
+
+\subsection{Path bounds in acyclic systems}
+For any finite explicit acyclic rule system with nonnegative costs and free reuse, order the judgments topologically. Set $D(v)=0$ for sources and take
+\[
+ D(v)=\min_{e:P\to v}\{c_e+\max_{p\in P}D(p)\}
+\]
+for other vertices, with the empty maximum zero and the empty minimum infinite. Every proof pays for a most expensive prerequisite path, so $\max_{v\in T}D(v)$ is a lower bound. For an upper bound, select one attaining rule per reachable vertex and collect the union of the rules needed by targets $T$. Their topological order is legal. Sum their costs once each. This pair needs no assumption of disjoint subproofs.
+
+\textbf{Efficiency certificate.} For the low-demand task alone with $u>0$, unit prices and $u$ compulsory outputs, a policy buying $k$ tokens and producing each output once has $I_E=\tau/k$. The dual certificate gives $I_E\ge L/k$ and the greedy construction gives at least $1/H_{\max_i |S_i|}$ for a nonempty universe.
+\clearpage
+
+\division{IV\quad Invariance and limits of identification}
+\section{Transfer between computational systems}\label{sec:transferU}
+Fix a family of experiments, including their input encodings, output relation, signal times, deadlines, permitted retention, available pilot counts and resource restrictions. In each system $U$, remove only the declared compulsory cost $c_{0,U}$ and put $E_U=J_U-c_{0,U}\ge0$. Choose either the total cost or an excess consistently.
+
+\begin{theorem}[Uniform simulation]\label{thm:simU}
+Write $U\preceq_a V$ when a single admissible translator maps each $U$-policy to a $V$-policy with the same external behavior and $E_V(T\pi)\le aE_U(\pi)$ on every instance. It has no access to hidden data. If $U\preceq_a V$ and $V\preceq_b U$ for positive constants independent of the family parameters, then
+\[
+ b^{-1}E_U^*\le E_V^*\le aE_U^* .
+\]
+Mutual constant-cost simulation is an equivalence relation. The inequalities hold for expected and worst-case expected costs whenever the simulations hold under each allowed law.
+\end{theorem}
+\begin{proof}
+Identity has factor one. Composition multiplies factors, and the mutual condition is symmetric. Translate a near minimizer, take the supremum over allowed laws when required and let the approximation error decrease to zero. Reverse the roles for the other bound.
+\end{proof}
+A sufficient test couples traces, replacing every charged event by a legal block of cost at most $a$ times the original. Count setup, conversion and access to retained results. Free steps must remain free or be charged within such blocks. Sum along each trace and average. The compiler must respect the same online observations, permissions and any time bound, including any charged compilation. A polynomial-time proof translation in the sense of $p$-simulation \cite{cook} concerns efficient construction of equivalent proofs. It need not have constant cost distortion or respect an online information constraint.
+
+\subsection{Invariance of growth rates and robustness of comparisons}
+Growth orders, little-$o$ separations and diverging deletion ratios survive for the optima of every policy class translated both ways. Apply the inequalities separately to the numerator and denominator. In particular the grammar exponents and the guarded DFA price order transfer on their respective excess costs. A statement uniform in $r$ needs simulation factors uniform in $r$. Even existence of a limiting leading constant can fail under bounded oscillating prices.
+
+For a fixed matched menu with $\ell E_U(\pi)\le E_V(\pi)\le h E_U(\pi)$ and $\ell>0$, a strict advantage by a factor greater than $h/\ell$ survives. Closer rankings may reverse. Exact score invariance requires proportional costs, as shown below. Translating optima alone does not compare two named agents.
+\clearpage
+
+\subsection{Uniform matching under a change of primitives}\label{sec:pilottransfer}
+
+The criterion in \cite{pilot} asks for one source-blind policy whose cost above the known-source optimum is uniformly $o(E^*)$. In the arithmetic model with one sample per block, $c_0=0$. Hold the alphabet and the probability floor fixed as there. Compare the same operations at early prices $1/2$ and $1$. Each complete cost changes by at most a factor of two in either direction, with identical pilot access. At $1/2$, uniform matching holds exactly when $N_m/(\log m)^2\to\infty$. At $1$, computing each pair at first use is exactly optimal under every source by Section~\ref{sec:rows}. No pilots are needed. Thus constant simulation preserves growth here and loses the threshold.
+
+\begin{prop}[Transfer of uniform matching]\label{prop:matchU}
+Allow simulation factors $a_m,b_m$ uniform over sources and with $a_m b_m=1+o(1)$. Require both translations to preserve the same pilot allowance and to work for both source-blind and source-informed policies, without adding advice. For positive oracle excesses the existence of a uniformly matching sequence transfers both ways.
+\end{prop}
+\begin{proof}
+For every source $P$, the forward bound on the policy and the reverse bound on the oracle give
+\[
+ 1\le\frac{E_{V,P}(T\pi)}{E_{V,P}^*}
+ \le a_m b_m\frac{E_{U,P}(\pi)}{E_{U,P}^*}.
+\]
+Take the supremum over $P$, then reverse the simulation. Applying this for every pilot schedule transfers the threshold.
+\end{proof}
+A common change of units cancels. Fixed unequal factors can still work if the normalized regrets themselves admit two-sided constant bounds. That stronger conclusion needs its own proof. Even for total costs, bounds on $m+1$ and $m+\sqrt m$ within a factor of two say nothing comparable about the excess over $m$.
+
+\subsection{Proportionality and exact invariance}
+For matched programs whose excess costs are $x_A,y_A$ with positive infima $u,v$, equality of all excess scores is equivalent to proportionality. Indeed $u/x_A=v/y_A$ gives $y_A=(v/u)x_A$ for every program. Conversely the infimum scales with the costs. If the ratios lie in $[\ell,h]$ with $\ell>0$,
+\[
+  \frac{\ell}{h}I_{E,U}(A)\le I_{E,V}(A)
+  \le\min\{1,(h/\ell)I_{E,U}(A)\}.
+\]
+Take infima of the two inequalities on matched costs and divide by the opposite bounds on the program. The same statements apply separately to total costs when total costs satisfy the corresponding hypotheses.
+
+For example, programs using resource vectors $(1,0)$ and $(0,1)$ reverse order as the price vector changes from $(1,2)$ to $(2,1)$. The two optima are both one and the identity simulation costs at most a factor of two in either direction.
+\clearpage
+
+\section{Identification from tests of bounded length}\label{sec:limited}
+Corollary~\ref{cor:identified} concerns ambiguity across witnesses even with a fully specified cost matrix. Here the source of ambiguity is a restriction on the observed tasks. Two libraries may agree on all measured costs yet differ on a longer stream. We quantify the residual discrepancy when the available observations have a matroid rank $r$. A new observation costs one if it increases rank and is free otherwise. Increments are zero or one. A free increment remains free when the starting set grows. Copying, computation and storage are free. Delivering any answer costs $c\ge0$.
+
+For a stream with support $S$, buying each positive increment as needed costs exactly $h(S\mid K)=r(K\cup S)-r(K)$. Every legal plan must raise the starting rank at least this far and a purchase raises it by at most one. This also proves optimality against arbitrary advance purchases. For two rank-$B$ libraries set $d=r(K\cup L)-B$. Each can simulate the other by buying at most $d$ observations. Assume $B>0$. Compare total costs $B+cn+h$ on streams of length $n$ and let $D(S)$ be the larger cost divided by the smaller.
+
+Suppose $h(Q\mid K)=h(Q\mid L)$ whenever $Q$ consists of at most $k$ public requests.
+\begin{theorem}[Sharp horizon bound]\label{thm:horizon}
+For every such stream, with $u_+=\max(u,0)$,
+\[
+ {\displaystyle
+      D(S)\le 1+\frac{\min\{d,(n-k)_+\}}{B+cn+k}.}
+\]
+For each integer $0\le d\le B$ and $k\ge0$, one fixed system and one infinite stream attain equality at every prefix.
+\end{theorem}
+\begin{proof}
+Write $x=h(S\mid K)$ and $y=h(S\mid L)$. Suppose $y>x$. For any $a\le y$ select the first $a$ requests purchased by the causal policy from $L$. They still cost $a$ alone. If one became free after deleting earlier requests, it would have been free before deletion as well. Take $a=\min(k,y)$ and call the selected set $Q$. Both libraries pay $a$ for $Q$. As $Q\subseteq S$, monotonicity gives $x\ge a$. As $x<y$, necessarily $x\ge k$. The cold upper bound is $y\le r(S)\le n$. Buying the missing library gives $y-x\le d$. Divide by $B+cn+x$. The reversed case follows by symmetry, and Subsection~\ref{sec:devices} supplies attaining systems.
+\end{proof}
+
+This proof also bounds the gap on a particular stream using $\min\{d,(r(S)-k)_+\}$ in the numerator. A repeated request increases the delivery cost without increasing the rank.
+
+\textbf{Maximum discrepancy.} For $c,d>0$ the envelope is one through $k$, increases strictly up to $n=k+d$, then decreases to one. Its peak is $1+d/[B+c(k+d)+k]$. Indeed the excess before saturation is $(n-k)/(B+cn+k)$ for $n>k$. Afterwards its numerator stays fixed. For $c=0$ the peak continues as a plateau. A particular pair may stay below the envelope throughout.
+\clearpage
+
+\subsection{Attainment by polynomial interpolation}\label{sec:devices}
+Each device has an unknown rational polynomial response of degree below $m=k+d$. The two coefficient vectors may vary independently. For $m=0$ both functions are zero. Measuring an exact response costs one. Stored measurements and rational operations are free. Each answer must be correct for every pair of polynomials compatible with the observations.
+
+Each library holds the same $B-d$ independent auxiliary observations, costing one apiece. In addition, $K$ holds historical measurements at $-1,\ldots,-d$ from device A. Library $L$ holds those inputs from device B. Public requests ask for either device at nonnegative integer inputs. No public request asks for a historical observation.
+
+\subsection{Rank of adaptive measurements}
+The rank of $s$ readings at distinct inputs on one device is $\min(s,m)$. At $s\ge m$ interpolation determines the response. At $s<m$, adding $\prod_{i=1}^s(t-t_i)$ to the true polynomial preserves all observations and changes the answer at every new input. Even if measurement locations were adaptive, the perturbation preserves the entire past transcript. Ranks add across the two devices and the auxiliary observations. Thus both builds cost $B$ and the distance is $d$.
+
+For $a,b$ distinct inputs on A and B respectively, the additional costs are
+\[
+\begin{aligned}
+ h(S\mid K)&=\min(k,a)+\min(k+d,b),\\
+ h(S\mid L)&=\min(k+d,a)+\min(k,b).
+\end{aligned}
+\]
+At length at most $k$ both equal $a+b$. Request device A at $0,1,2,\ldots$. At prefix $n$ the costs are $\min(n,k)$ and $\min(n,k+d)$, attaining Theorem~\ref{thm:horizon}. Device B reverses the advantage. With $k>0$ fixed, $B=d$ and $n=k+d$, the ratio of acquisition counts alone is $1+d/k$. As $d$ grows, the full ratio tends to two for $c=0$ and to $3/2$ for $c=1$. These limits vary the libraries.
+
+\tbl{Costs for successive requests to device A.}
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\hline
+Jobs & New from $K$ & New from $L$ & Full $J_K$ & Full $J_L$ & $I_K/I_L$\\\hline
+2 & 2 & 2 & 8 & 8 & $1$\\
+3 & 2 & 3 & 9 & 10 & $10/9$\\
+6 & 2 & 6 & 12 & 16 & $4/3$\\
+20 & 2 & 6 & 26 & 30 & $15/13$\\\hline
+\end{tabular}\\[3pt]
+Device A with $B=d=4$, $k=2$, $c=1$. Both devices have degree at most five.
+\end{center}
+
+\subsection{Effect of the compulsory charge}
+For the menu of these two policies, at length 20 the more expensive library scores $26/30$ on total cost and $(4+2)/(4+6)=0.6$ after removing deliveries. Setup remains paid. At every length beyond six this excess score stays at $0.6$, while the total score tends to one. The gap persists even though the two policies agreed on every one- and two-request test.
+\clearpage
+
+\section{Non-identification of joint conversion costs by pairwise tests}\label{sec:pair}
+
+The completeness in Theorem~\ref{thm:profile} depends on access to entire bundles. For a consumable resource, even the collection of all two-site tests at all capacities can fail to determine the cost of a three-site output. The following construction quantifies this failure.
+
+Place three sites at the vertices of a unit equilateral triangle. Work over a field. A wire of width $w\ge1$ supplies $\sum_{i=1}^w e_i\otimes e_i$ to two sites. A plan takes the tensor product of the supplied resource and the new wires. Each site may apply any linear map jointly to its local factors at no charge. We require the exact output tensor. The product $b$ of the new widths costs $\lceil\log_2 b\rceil$ bits. With no wires, $b=1$.
+
+A two-site test requests any finite matrix at a chosen pair and contracts the third site to a scalar. A three-site test requests a finite array. For a target $T$ write $H(T\mid P)$ for the least cost with supply $P$, and $G_P(T)=H(T\mid 1)-H(T\mid P)$ for the saving over a scalar start. Each test starts afresh. Keeping a description of $P$ does not generate another independent copy.
+
+Use the pair from \cite[Section 1.2, after Corollary 1.2]{atg}, with $e_0$ distinguished and $e_{ijk}=e_i\otimes e_j\otimes e_k$. For $d\ge2$ put
+\[
+ D_d=\sum_{i=0}^{d-1}e_{iii},\qquad
+ U_d=\sum_{i=1}^{d-1}(e_{0ii}+e_{i0i}+e_{ii0}).
+\]
+For $d\ge3$, $U_d$ is the little Coppersmith--Winograd tensor.
+
+\begin{prop}[The observable record]\label{prop:pair}
+For $d\ge2$, $n\ge1$ and integer capacity $b\ge1$, the matrices obtainable at any chosen pair from either $D_d^{\otimes n}$ or $U_d^{\otimes n}$ are exactly those of rank at most $bd^n$.
+\end{prop}
+\begin{proof}
+At capacity $b\ge1$ any feasible matrix factors through dimension at most $bd^n$. Indeed, cut off the first output. Its original dimension is $d^n$ and only incident wires increase it. For the converse, contract the unused site of $D_d$ against the all-ones row. For $U_d$ take the row $e_0^*+e_1^*$. The first gives the identity. The second gives
+\[
+ \begin{pmatrix}0&1\\1&1\end{pmatrix}\oplus I_{d-2}.
+\]
+The block has determinant $-1$, so a local inverse works even modulo two. Taking $n$ copies and adding a direct width-$b$ wire gives the identity of size $bd^n$. Its local images realize every such factorization.
+\end{proof}
+
+\subsection{Joint conversion}
+Let $r=2^q<d$. From a scalar start, producing the three-way diagonal $D_r$ requires a cut of rank $r$ at each site. Pair tests on the supplies agree even if every matrix and every capacity is available. Yet a joint task can distinguish them. Unlike the persistent proof library, an input tensor is consumed by the conversion. Free copying would have changed the example.
+\clearpage
+
+\subsection{The exact price of a shared label}\label{sec:one}
+\begin{theorem}[One copy, whole-bit prices]\label{thm:one}
+Let $q\ge1$ be integral and $r=2^q<d$. Over any field,
+\[
+      H(D_r\mid D_d)=0,\qquad H(D_r\mid U_d)=q-1 .
+\]
+The gap is unbounded even though every two-site test agrees.
+\end{theorem}
+\begin{proof}
+The first source restricts to the desired diagonal. The second is a sum of three slices, one for each position of $e_0$. A slice separates one index from the other two. A wire of width $w$ expands a slice into at most $w$ such terms, and local linear maps preserve this bound. The standard diagonal slice-rank lemma \cite[Lemma 1]{tao} gives $r\le3b$ for total capacity $b$. For $q\ge2$ a cost of at most $q-2$ would give $3b\le3r/4<r$. For $q=1$ the lower bound is zero.
+
+For attainment put $a=r/2$ and buy one width-$a$ wire between sites two and three. Site one kills $e_0$ and keeps $e_i$ for $1\le i\le r$. At wire label $t=1,\ldots,a$ the other sites keep precisely the following basis vectors and map them to the indicated outputs.
+\tbl{Local maps at a fixed wire label $t$.}
+\begin{center}
+\begin{tabular}{@{}lll@{}}\hline
+Output & Site two & Site three\\\hline
+$t$ & $e_0\mapsto e_t$ & $e_t\mapsto e_t$\\
+$a+t$ & $e_{a+t}\mapsto e_{a+t}$ & $e_0\mapsto e_{a+t}$\\\hline
+\end{tabular}
+\end{center}
+Only $e_{t,0,t}$ and $e_{a+t,a+t,0}$ survive at that wire label. Each contributes one diagonal entry. All $r$ entries appear once, at cost $\log_2 a=q-1$.
+\end{proof}
+
+\subsection{Efficiency for a single consumable supply}
+Let the agent choose one of the two supplies before a public task $D_r$ and pay a common mandatory access fee $F>0$. The two total scores within that menu are $1$ and $F/(F+q-1)$. At fixed $F$ the second score tends to zero as $q$ increases with $d>2^q$. After removing $F$, the optimal excess is zero. The correct report is the absolute gap $q-1$. A relative excess score would require a positive optimal excess.
+
+The one-copy experiment uses no asymptotic conversion rate or approximation across multiple copies.
+\clearpage
+
+\section{Deadlines and the cost of reliability}\label{sec:deadline}
+
+Let $T_a$ measure cost through first verified completion of the entire episode, including setup, learning and permitted retries. Put $T_a=\infty$ on failure. With integer costs and a positive integer deadline $H$, define
+\[
+ F_a(s)=\Pr(T_a\le s),\qquad
+ j_H(a)=\E\min(T_a,H)=\sum_{s=0}^{H-1}(1-F_a(s)),\qquad
+ j_H=\inf_a j_H(a).
+\]
+The identity counts the steps before success on each run. For example, with successful runs costing 10 and $H=100$, success probabilities of $0.99$ and $0.50$ yield costs 10.9 and 55. Capping the mean would erase the difference. When runtime is the only price and timeout the only failure, this is PAR1 \cite{lindauer}. PAR10 instead prices timeout at ten times the cutoff. Runtime distributions have long been used to study randomized search \cite{hoos}.
+
+Report $F_a(H)$ with the relative cost score. A solver completing exactly at $H$ and one that always fails both pay $H$. If all competitors miss the deadline, every relative score equals one. The success probabilities expose this degeneracy. This protocol gives graded credit for reliability and speed under binary verification. Partial answer quality requires an additional utility rule.
+
+\subsection{Preservation of the exact optimum under truncation}
+Fix the law and allow unsuccessful programs to compete at the deadline. Write $j$ for the infimum under the original exact protocol, with $0<j<\infty$. Keep the same candidate programs at each deadline.
+
+\begin{theorem}[Sharp finite threshold]\label{thm:cap}
+Suppose the programs are deterministic on finitely many worlds of positive mass, the least mass is $p$, and every success costs at least $c\ge0$. Then
+\[
+                  H\ge c+\frac{j-c}{p}\quad\Longrightarrow\quad j_H=j .
+\]
+\end{theorem}
+\begin{proof}
+Every program reaching or exceeding the cap on any world pays at least $c+p(H-c)$ in expectation. Otherwise it completes everywhere before the cap and pays at least $j$. This gives $j_H\ge j$. Truncating all-correct programs approaching $j$ gives $j_H\le j$. At equality a failing program can tie for the minimum.
+\end{proof}
+
+For sharpness, take a program costing $j$ everywhere and one failing on a world of mass $p$ and costing $c$ elsewhere. With this two-program menu the failing program pays $c+p(H-c)<j$ for $c\le H<c+(j-c)/p$. Integral budgets round the sufficient bound up. A known feasible cost can replace $j$ conservatively.
+
+\note{This is a worst-case threshold from three numbers. For a specific menu, a lower bound on the probability of any nonempty cap event can replace $p$. Arbitrary randomization may destroy the minimum-mass bound even with a single input.}
+\clearpage
+
+\subsection{The cost--reliability frontier}
+A cap attaches a price to timeouts. Another experiment puts a constraint on reliability and minimizes the resources spent. Fix a law, an acceptance rule, and, if applicable, a deadline. Charge the actual work $C_\pi$ on both successful and unsuccessful attempts. This includes any retry policy and any fixed setup. Define the failure event before choosing the program.
+
+For a solver family $\Pi_A\subseteq\Pi_U$ with any permitted choice of operating point fixed before the draw, set
+\[
+ J_A(\varepsilon)=\inf_{\pi\in\Pi_A}
+   \{\E C_\pi:\Pr(\text{failure of }\pi)\le\varepsilon\},
+ \qquad J^*(\varepsilon)=J_U(\varepsilon).
+\]
+An empty feasible set has cost $+\infty$. Report infeasibility explicitly. Where both costs are positive and finite, define $I_A(\varepsilon)=J^*(\varepsilon)/J_A(\varepsilon)$. The excess ratio additionally needs a common mandatory charge on every feasible attempt and a positive optimal excess. A per-success fee is generally unsuitable once failures are allowed.
+
+\begin{prop}[Cost and reliability]
+The optimum is nonincreasing in $\varepsilon$. If a free random choice between entire programs before the draw is allowed, the finite part of the frontier is convex.
+\end{prop}
+\begin{proof}
+Relaxing the constraint enlarges the feasible set. Mix two near minimizers with probabilities $t,1-t$. Their expected costs and failure probabilities mix by the same weights. The mixture is feasible at $t\varepsilon_1+(1-t)\varepsilon_2$. Send the approximation errors to zero.
+\end{proof}
+
+\subsection{Dependence on the operating point}
+Consider an exact program of cost 10. A faster one costs 4 and fails with probability $0.1$. In a menu of these two programs and their free mixtures, for $0\le\varepsilon\le0.1$ the best policy uses the faster program with probability $10\varepsilon$. Thus
+\[
+ J^*(\varepsilon)=10-60\varepsilon,\qquad
+ I_{\rm exact}(\varepsilon)=1-6\varepsilon .
+\]
+At five percent the always-correct program scores $0.7$. The fast program alone is infeasible. At zero tolerance the exact program scores one. Without mixing, the cost remains 10 until the ten percent threshold.
+
+\note{Probability zero under one law can be weaker than correctness on every input. For a finite full-support law the two agree. If the user requires correctness in every world, keep that constraint.}
+\clearpage
+
+\division{V\quad Evidence and scope}
+\section{Exact calculations and empirical comparisons}\label{sec:exp}
+\subsection{Proof cost under a paid library}
+Write $\bar n=S^n0$. A rewrite can occur at any subterm. The basic rules and allowed library entries are
+\[
+ x+0\to x,\qquad x+S(y)\to S(x+y),\qquad
+ L_j\colon x+\bar j\to S^j x.
+\]
+Each rewrite costs one. A new $L_j$ is installed by proving its open equation using the current library. We allow any finite sequence of such installations before the target. A call matches the entire right operand. Installation itself adds no fee beyond the proof.
+
+\begin{theorem}[Addition with a paid library]\label{thm:add}
+Put $d=\max(\{0\}\cup\{j\le n:L_j\in K\})$. The minimum cost to reduce $\bar a+\bar n$ to $\overline{a+n}$ or to produce a nonempty rewrite derivation of the open equation for $L_n$ is
+\[
+                         h_K(n)=n-d+1 .
+\]
+The value holds both for forward rewriting and for the system allowing reverse steps.
+\end{theorem}
+\begin{proof}
+Apply the successor rule to remove $n-d$ successors and apply $L_d$, using the zero rule if $d=0$. For the lower bound interpret the free variable as $a$ and let $v$ be numerical evaluation. For terms of value at most $a+n$ define
+\[
+ P(t)=\max\bigl(\{0\}\cup
+ \{1+(v(w)-d)_+ : u+w\text{ occurs in }t,\ v(u)=a\}\bigr).
+\]
+After spending $r$ on installations, each installed $L_j$ with $j\le n$ satisfies $1+(j-d)_+\le r+1$. This holds initially. Assuming it, a step $t\to t'$ obeys $P(t)\le 1+\max\{r,P(t')\}$ in either direction. Ancestor labels are fixed by preservation of value. The successor rule changes its root label by at most one. The zero rule deletes a label of at most one, and a library call deletes a label bounded by the installation invariant. A larger index cannot match at the pivot. Unchanged subterms retain their labels.
+
+Along $m$ steps the bound becomes $P(t_0)\le m+\max\{r,P(t_m)\}$. Applying it to the proof of a new $L_j$ with $j\le n$ gives the invariant at cost $r+m$. This closes the induction. The target starts with potential $n-d+1$ and ends at zero.
+\end{proof}
+
+\subsection{Staged multiplication}
+Require $a\times0\to0$ and $a\times S(b)\to(a\times b)+a$, reducing the inner product first. With $t=h_K(a)$, the exact cost is
+\[
+                      1+b+\min\{bt,t+b\}.
+\]
+The two plans repeat the addition or build $L_a$ and invoke it $b$ times. To reduce the per-call cost to $u<t$ one needs an index $a+1-u$. By Theorem~\ref{thm:add} its construction costs at least $t-u+1$, including any preceding installations. For $b\ge1$ this yields $t-u+1+bu\ge t+b$. At $b=0$ the zero rule suffices.
+\textbf{Exact costs.} For $2\times2$ the literal plan costs 9 and the optimal cold plan costs 8, including its library construction. The literal plan scores $8/9$. Starting with $L_2$ supplied brings the conditional cost to 5. Adding its construction back restores 8. A comparison of 5 with 9 alone would attribute free setup to the program.
+\clearpage
+
+\subsection{Benchmark costs in three proof systems}\label{sec:bench}
+Each block uses its own calculus and warm library. Columns give cold and conditional minimum event counts. The difference is the proof value of that library. These counts exclude search for the proof and running a separate verifier.
+\tbl{Exact costs without and with a supplied library.}
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{\qquad\quad}lrr@{}}
+\hline
+\multicolumn{3}{@{}l}{\textbf{A\quad Numerals, $K=\{L_2\}$}}&
+\multicolumn{3}{l}{\textbf{B\quad Logic, $K=\{P\to Q\}$}}\\
+Target & $H$ & $H_K$ & Target & $H$ & $H_K$\\\hline
+$1+1=2$ &2&2& $T\to P$ &2&2\\
+$2+2=4$ &3&1& $T\to r\land P$ &4&4\\
+$2+3=5$ &4&2& $T\to p\land(q\land r)$ &7&7\\
+$3+2=5$ &3&1& $T\to Q\land r$ &7&5\\
+$5+5=10$ &6&4& $T\to r\land Q$ &7&5\\
+$2\times 2=4$ &8&5& $P\to Q$ &4&0\\
+$5\times 5=25$ &17&15& $T\to T$ &1&1\\
+$2\mid6$ &11&8& $T\to Q$ &5&3\\
+$3\mid6$ &10&8& $T\to p$ &3&3\\
+&&& $T\to Q\land Q$ &6&4\\
+&&& $(q\land r)\to(r\land q)$ &4&4\\\hline
+\multicolumn{6}{@{}l}{\textbf{C\quad One induction per stage, $K=\{Z,W\}$}}\\
+$Z\colon 0+x=x$ &4&0& $x+y=y+x$ &16&6\\
+$W\colon S(x)+y=S(x+y)$ &6&0& $(x+y)+z=x+(y+z)$ &7&7\\
+$1+x=S(x)$ &4&2&&&\\\hline
+\end{tabular}
+\end{center}
+\textbf{A.} Divisibility requires a numeral witness, the corresponding multiplication and one existential introduction. Positive divisors force the witness. For $2\times2$ a literal expansion costs 9. Building $L_2$ once achieves 8. A supplied $L_2$ reduces this to 5 and realizes the full three-step value of the library.
+
+\textbf{B.} Put $P=p\land q$, $Q=q\land p$ and $T=P\land r$. The calculus admits conjunction and implication introduction and elimination, explosion and classical contradiction, with shared scoped judgments. A cold proof of $T\to Q\land r$ obtains $P,r,p,q,Q,Q\land r$ and discharges $T$. In the warm proof one application replaces the three steps obtaining $p,q,Q$. For lower bounds the checker assigns a tag to each inference. For every required tag a modified valuation makes all other rules truth-preserving while falsifying the target and satisfying the sources. A proof missing the tag would contradict soundness under that valuation. Distinct required tags give a count even with arbitrary intermediate formulas.
+
+\textbf{C.} Each stage rewrites both sides forward to a common term, possibly after one induction on an occurring variable. Induction costs one and each forward use of its hypothesis costs one. Only $Z,W$ may be installed in advance. For commutativity a warm proof spends 2 steps at zero, 3 at the successor and 1 on induction. Lean checks smaller budgets by enumerating rewrite positions, induction variables, budget splits and library order. These minima apply to the stated grammars. Unrestricted PA admits additional proof forms.
+\clearpage
+
+\subsection{Independent enumeration of finite instances}
+The following checks use exact arithmetic on small inputs. They test whether the operational problem reduces to the proposed costs, and do not estimate asymptotic exponents by fitting short curves.
+
+\tbl{Enumeration checks for the price bounds.}
+\begin{center}\small
+\begin{tabular}{@{}p{.27\linewidth}rp{.50\linewidth}@{}}
+\hline
+Problem & Cases & Independent comparison\\\hline
+Early work & 4,096 & Enumerate preparation subsets over three streams and two block-size patterns.\\
+One hidden digit & 1,560 & Optimize over adaptive probes and guesses with the test order revealed.\\
+DFA packings & 224 & Compute all admissible radix choices and test the lower bound.\\
+Shared proofs & 4,056 & Compare breadth-first derivations with exhaustive subset optimization and dual prices.\\\hline
+\end{tabular}
+\end{center}
+For the first two families the scripts also compare discrete price increments with the mass of thresholds still active. The independent schedule reconstruction in \unit{price\_curve.py} reproduces the three rows of the nonconcavity example. The DFA decoder check in \unit{dfa\_prices.py} also tests probes outside the requested words.
+
+\subsection{Efficiency under permission restrictions}
+In the simultaneous deletion experiment with depth 16, choose the best unrestricted policy as the common comparator. Hold the 16 deliveries fixed. Each restricted program is the best in its smaller menu. The entries use the exact costs from Section 6.
+\tbl{Total and excess efficiencies relative to the unrestricted optimum.}
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Available permissions & $J_A$ & $E_A$ & $100 I$ & $100 I_E$\\\hline
+All three &34&18&100.00&100.00\\
+Without preparation &289&273&11.76&6.59\\
+Without proof sharing &7,953&7,937&0.43&0.23\\
+Without later writes &273&257&12.45&7.00\\\hline
+\end{tabular}
+\end{center}
+A price vector supported only on deliveries assigns equal costs to the four classes. Normalizing each restricted program by its own class optimum gives efficiency one in all cases. The reported separation uses common prices and a common unrestricted benchmark.
+
+\textbf{Interpretation.} A deletion experiment changes a permission to identify what the benchmark can save. The decomposition in Section 5 holds permissions fixed and asks where the evaluated program lost resources. The answers need not coincide.
+\clearpage
+
+\subsection{Amortization in a shared training experiment}
+A recurrent model learns three $5\times5$ permutation matrices from short words. It is evaluated on 512 held-out words of lengths 7--9 per stream. A check requires all five output columns to be correct. After failure, eight labeled mixtures support a local update. The direct baseline starts at zero and skips dense prediction. The orthonormal input design makes one such update sufficient for the baseline. The trained model can save support rows at the price of additional arithmetic \cite{shared}.
+
+\tbl{Resource counts for the shared training experiment.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Training set & Setup FLOPs & Online FLOPs & Support rows & Checks\\\hline
+36 words, lengths 2--3 &6,499,200&995,056.25&851&622\\
+39 words, lengths 1--3 &6,518,400&897,104.17&0&512\\
+Direct fallback &0&455,680&4,096&1,024\\\hline
+\end{tabular}
+\end{center}
+Online columns are per-stream means over 24 seeds or the analytic direct baseline. For $h$ streams, $n$ training matrices and prices of $p$ per support row, $\tau$ per training matrix and $v$ per check, use FLOP equivalents throughout:
+\[
+ J_T=B+n\tau+h(F+Rp+Cv),\qquad
+ J_0=h(455680+4096p+1024v).
+\]
+Here $B,F,R,C$ are the four numeric columns. With $v=0$, $p=200$, $\tau=5p$, the first strict wins occur at 60 and 18 complete streams respectively. Five rows per matrix is a chosen exchange rate motivated by its five columns. Free support and training labels with free checks leave the direct baseline cheaper at every horizon. This is a projection of frozen means assuming fresh streams and no shared word cache.
+
+\subsection{Inference from a restricted comparator}
+With 20 streams and the above paid labels, the 39-word strategy costs about 24.50 million FLOP equivalents against 25.50 million for direct fallback. The latter scores about $0.961$ in that two-policy menu. This gives an upper bound on its efficiency against any larger menu containing both, under the same projected costs. No claim about the unrestricted optimum follows from winning this contest.
+
+This comparison holds for the specified projection of empirical means. A population efficiency interval would additionally require simultaneous uncertainty bounds for the policy costs. A positive lower guarantee against a larger class would require a lower bound valid for that class, as in Proposition~\ref{prop:interval}.
+\clearpage
+
+\section{Related work}\label{sec:related}
+\subsection{Description length and intelligence}
+Kolmogorov's algorithmic approach \cite{kolm} measures minimum description length on a chosen machine. A short rule can have an expensive acquisition path. Our benchmarks specify which operations expose the rule and price each invocation. Legg and Hutter \cite{legg} aggregate performance across environments. Leike and Hutter \cite{leike} study how the choice of universal prior affects comparisons. We leave the task law explicit. Chollet \cite{chollet} emphasizes the acquisition of skills. Our contribution to that question is a cost comparison under a fixed learning protocol. The efficiency ratio has a precedent in the comparison with production frontiers \cite{farrell}.
+
+\subsection{Online algorithms and query learning}
+Competitive analysis compares online behavior with a specified benchmark, often an offline optimum \cite{sleator}. Here the default comparator receives the same observations at the same times. We relax that restriction explicitly for lower bounds and for the informed oracle in Section 12. Decision trees price access to coordinates \cite{query}. Angluin's learner \cite{angluin} receives membership answers and counterexamples to proposed languages. Our verifier checks only the current word. The algorithm may buy other labels at stated prices and need never output an automaton.
+
+\subsection{Proof complexity and decision theory}
+Cook and Reckhow \cite{cook} study proof systems and their relative efficiency. Finding a small reusable proof can already be computationally difficult \cite{smallproofs}. Section 13 uses this fact in an explicit pricing example. Blackwell \cite{blackwell} compares experiments across decision problems. Witsenhausen \cite{wits} treats the information available for each decision. The expected value of perfect information and the minimum-regret identity are classical \cite{raiffa,howard}. Computational hardness for information value has also been studied in graphical models \cite{krause}. We apply these ideas at a particular library commitment with a charged write and a limited lifetime.
+
+\subsection{Minimax decisions and dynamic programming}
+Theorem~\ref{thm:finite} combines the finite minimax principle \cite{vonNeumann} with backward induction \cite{bellman}. Its fixed-law telescoping argument is the finite-horizon counterpart of a performance difference identity in policy analysis \cite{kakade}. In our setting the minimax comparator and the tested policy can have different worst laws. Equation~(\ref{eq:residual}) retains the difference between the two evaluations before assigning the remaining cost to individual decisions.
+
+\subsection{Price representations and sensitivity}
+Section~\ref{sec:attribution} uses a finite envelope derivative \cite{danskin}. Related representations by elementary cost functions occur in binary risk analysis \cite{reid}. Here the variable is an event price. Section~\ref{sec:curve} distinguishes the resulting geometric thresholds from identifiable resource units.
+
+\subsection{Resource conversion and evaluation}
+Arithmetic tensor geometry \cite{atg} and asymptotic spectra \cite{cvz} study conversion under specified free operations. Section 16 uses a single-copy conversion as a control for persistent knowledge. Its setup cannot be replayed free. The distinction between time limits and reliability in Section 17 builds on work on algorithm selection and runtime distributions \cite{lindauer,hoos}. These comparisons concern different resources. The simulation assumptions in Section 14 specify when their price comparisons can be transferred.
+\clearpage
+
+\section{Conclusions and scope}\label{sec:conclusion}
+The measurement model separates three operations on a common set of feasible costs. Minimization defines difficulty. Changing the initial resources and repeating the minimization defines marginal knowledge value. Holding those resources fixed and comparing a policy with the infimum defines efficiency. Equation~(\ref{eq:intervention}) isolates the bias incurred by changing both the policy and its resources in a single comparison.
+
+\subsection{Principal implications}
+Additivity determines the representation of a specified cost function, whereas the relative prices remain empirical or experimental inputs. Theorem~\ref{thm:calibrated} characterizes the ratio scale by aggregation over additive expenditures. A compulsory charge preserves within-protocol rankings but can eliminate the asymptotic distinction between policies in total efficiency.
+
+Theorem~\ref{prop:cut} identifies the gap between acquisition cost and knowledge value as the selection loss. The same loss appears in the decomposition of excess expenditure into construction, selection and use. Theorem~\ref{thm:finite} instead measures local losses under a least favorable mixture and the additional cost of evaluating the policy in its own worst case. The set of possible aggregate attributions is a segment (Corollary~\ref{cor:identified}). Its endpoints may differ even at a known optimum.
+
+Theorem~\ref{thm:representation} separates the existence of geometric thresholds from their interpretation as resources. Equations~(\ref{eq:two}) connect the latter to actual observations. For compositional queries, simultaneous first uses have lower-order cost and the explicit policy attains asymptotic efficiency one. For automata, the packing and voting bounds give a uniform positive guarantee. For the training experiment, the available comparison gives an upper bound against a larger class.
+
+\subsection{Limitations and open problems}
+When observations serve several goals, separate lower bounds may count the same cost twice. A general method for extracting tight bounds from the shared derivation structure remains open. The nonconcavity of the packing bound leaves the concavity of the full automaton value undetermined. Efficient attainment of the low-price automaton bound under polynomial local work is also unresolved here. For empirical systems, finite traces alone generally leave both the admissible comparison class and the reliability frontier underdetermined.
+
+\subsection{Verification and scope}
+The command \unit{python3 scripts/check.py --extended} checks the Lean proofs and experiments. The axiom audit permits only \unit{propext}, \unit{Classical.choice} and \unit{Quot.sound}. The supplementary calculations use \unit{python3 scripts/check\_notes.py}.
+
+Lean verifies the algebraic calibration argument, the interface identities, the loss decomposition for finite flows and interpolation between given rational witnesses. On the integer price grid it checks representation from affine supports, uniqueness of positive threshold masses and the resource converse for ordered rows. The minimax existence argument, real-price extension and asymptotic estimates have mathematical proofs. The index in \unit{proofs/README.md} records the hypotheses and scope of each formal result.
+
+\clearpage
+
+\begin{thebibliography}{99}\raggedright\small\setlength{\itemsep}{2pt}
+\bibitem{tao} T. Tao. A symmetric formulation of the Croot--Lev--Pach--Ellenberg--Gijswijt capset bound. \emph{What's New}, 18 May 2016, Lemma 1.
+\bibitem{atg} OpenAI. \emph{Arithmetic tensor geometry}. December 11, 2026 edition, Section 1.2, Theorem 1.1 and Corollary 1.2. \texttt{github.com/openai/math/tree/main/}\allowbreak\texttt{preprints/}\allowbreak\texttt{Arithmetic-tensor-geometry-December-11-2026}.
+\bibitem{cook} S. A. Cook and R. A. Reckhow. The relative efficiency of propositional proof systems. \emph{Journal of Symbolic Logic} 44(1), 36--50, 1979.
+\bibitem{query} H. Buhrman and R. de Wolf. Complexity measures and decision tree complexity: a survey. \emph{Theoretical Computer Science} 288(1), 21--78, 2002.
+\bibitem{blackwell} D. Blackwell. Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics} 24(2), 265--272, 1953.
+\bibitem{legg} S. Legg and M. Hutter. Universal intelligence: A definition of machine intelligence. \texttt{arXiv:0712.3329}, 2007.
+\bibitem{chollet} F. Chollet. On the measure of intelligence. \texttt{arXiv:1911.01547}, 2019.
+\bibitem{leike} J. Leike and M. Hutter. Bad universal priors and notions of optimality. \emph{Proceedings of Machine Learning Research} 40, 1244--1259, 2015.
+\bibitem{lindauer} M. Lindauer. \emph{Algorithm Selection, Scheduling and Configuration of Boolean Constraint Solvers}. Doctoral dissertation, University of Potsdam, 2015, Section 1.1.1.
+\bibitem{hoos} H. H. Hoos and T. St\"utzle. Developing new concepts to characterise empirical phenomena. \emph{Workshop on Empirical AI, IJCAI-99}, 1999.
+\bibitem{farrell} M. J. Farrell. The measurement of productive efficiency. \emph{Journal of the Royal Statistical Society, Series A} 120(3), 253--290, 1957. DOI 10.2307/2343100.
+\bibitem{cvz} M. Christandl, P. Vrana and J. Zuiddam. Universal points in the asymptotic spectrum of tensors. \texttt{arXiv:1709.07851}, Theorem 1.1.
+\bibitem{raiffa} H. Raiffa and R. Schlaifer. \emph{Applied Statistical Decision Theory}. Harvard University, 1961.
+\bibitem{howard} R. A. Howard. Information value theory. \emph{IEEE Transactions on Systems Science and Cybernetics} 2(1), 22--26, 1966. DOI 10.1109/TSSC.1966.300074.
+\bibitem{krause} A. Krause and C. Guestrin. Optimal value of information in graphical models. \emph{Journal of Artificial Intelligence Research} 35, 557--591, 2009. DOI 10.1613/jair.2737.
+\bibitem{vonNeumann} J. von Neumann. Zur Theorie der Gesellschaftsspiele. \emph{Mathematische Annalen} 100, 295--320, 1928. DOI 10.1007/BF01448847.
+\bibitem{bellman} R. Bellman. On the theory of dynamic programming. \emph{Proceedings of the National Academy of Sciences} 38(8), 716--719, 1952. DOI 10.1073/pnas.38.8.716.
+\bibitem{kakade} S. Kakade and J. Langford. Approximately optimal approximate reinforcement learning. \emph{Proceedings of the Nineteenth International Conference on Machine Learning}, 267--274, 2002.
+\bibitem{danskin} J. M. Danskin. \emph{The Theory of Max-Min and its Application to Weapons Allocation Problems}. Springer, 1967. DOI 10.1007/978-3-642-46092-0.
+\bibitem{reid} M. D. Reid and R. C. Williamson. Information, divergence and risk for binary experiments. \emph{Journal of Machine Learning Research} 12, 731--817, 2011.
+\bibitem{grammar} MPI Note 01. The cost of learning a reusable rule. \unit{MPI-Grammar.tex}, Theorems 1--3.
+\bibitem{compute} MPI Note 02. Arithmetic and memory. \unit{MPI-Compute.tex}, Theorems 1--2.
+\clearpage
+\bibitem{pilot} MPI Note 03. Learning the source. \unit{MPI-Unknown-Grammar.md}, Sections 1--5.
+\bibitem{dfap} MPI research supplement. The price of a failed prediction. \unit{MPI-DFA-Prices.md}, threshold vote and digit packing.
+\bibitem{shared} MPI research supplement. Shared words. \unit{MPI-Shared-Words.md}, label price and reuse.
+\bibitem{wits} H. S. Witsenhausen. On information structures, feedback and causality. \emph{SIAM Journal on Control} 9(2), 149--160, 1971. DOI 10.1137/0309013.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems. In \emph{Complexity of Computer Computations}, 85--103, 1972. DOI 10.1007/978-1-4684-2001-2\_9.
+\bibitem{smallproofs} C. Alrabbaa, F. Baader, S. Borgwardt, P. Koopmann and A. Kovtunova. Finding small proofs for description logic entailments: theory and practice. Extended technical report, 2020. \texttt{arXiv:2004.08311}.
+\bibitem{chvatal} V. Chv\'atal. A greedy heuristic for the set-covering problem. \emph{Mathematics of Operations Research} 4(3), 233--235, 1979. DOI 10.1287/moor.4.3.233.
+\bibitem{kolm} A. N. Kolmogorov. Three approaches to the quantitative definition of information. \emph{Problems of Information Transmission} 1(1), 3--11, 1965.
+\bibitem{sleator} D. D. Sleator and R. E. Tarjan. Amortized efficiency of list update and paging rules. \emph{Communications of the ACM} 28(2), 202--208, 1985.
+\bibitem{angluin} D. Angluin. Learning regular sets from queries and counterexamples. \emph{Information and Computation} 75(2), 87--106, 1987.
+\bibitem{godel} K. G\"odel. \"Uber die L\"ange von Beweisen. \emph{Ergebnisse eines mathematischen Kolloquiums} 7, 23--24, 1936.
+\bibitem{statman} R. Statman. Lower bounds on Herbrand's theorem. \emph{Proceedings of the American Mathematical Society} 75, 104--107, 1979.
+\bibitem{orevkov} V. P. Orevkov. Lower bounds for lengthening of proofs after cut-elimination. \emph{Journal of Soviet Mathematics} 20, 2337--2350, 1982. Russian original, 1979.
+\bibitem{bennett} C. H. Bennett. Logical depth and physical complexity. In R. Herken (ed.), \emph{The Universal Turing Machine: A Half-Century Survey}, 227--257, 1988.
+\bibitem{shannon} C. E. Shannon. A mathematical theory of communication. \emph{Bell System Technical Journal} 27, 379--423 and 623--656, 1948.
+\bibitem{datashapley} A. Ghorbani and J. Zou. Data Shapley: equitable valuation of data for machine learning. \emph{Proceedings of Machine Learning Research} 97, 2242--2251, 2019.
+\bibitem{lenat} D. B. Lenat. \emph{AM: An Artificial Intelligence Approach to Discovery in Mathematics as Heuristic Search}. PhD thesis, Stanford University, 1976.
+\bibitem{colton} S. Colton, A. Bundy and T. Walsh. Automatic concept formation in pure mathematics. \emph{IJCAI}, 1999.
+\bibitem{kaliszyk} C. Kaliszyk and J. Urban. Learning-assisted theorem proving with millions of lemmas. \emph{Journal of Symbolic Computation}, 2015. \unit{arXiv:1402.3578}.
+\bibitem{lord} F. M. Lord. \emph{Applications of Item Response Theory to Practical Testing Problems}. Lawrence Erlbaum Associates, 1980.
+\end{thebibliography}
+\end{document}

@@ -1,8 +1,14 @@
-# MPI v0.3 · Questions about the definition
+# MPI · Questions about the definition
 
-**haodi li and GPT** · Technical supplement · 21 December 2026
+**Haodi Li & GPT** · Technical supplement · 21 December 2026
 
-[Revised paper](mpi-v0.3.pdf) · [Source](mpi-v0.3.tex) · [Fixed v0.1 snapshot](https://github.com/wglassly/MPI/tree/9ff45c3af18b651e602cb254b835ddd05d2a1f2b) · [Proof index](../proofs/README.md) · [Experimental data](../results/krl.csv)
+[Paper](mpi.pdf) · [Source](mpi.tex) · [Proof index](../proofs/README.md) · [Experimental data](../results/krl.csv)
+
+## Knowledge value and selection loss
+
+[Theorem 5.2](mpi.pdf#page=11) compares the optimal costs before a gift, after a gift and under forced acquisition. In the four-request example, replacing direct expansion by the best policy saves five units. Supplying the lemma saves a further three relative to that optimum. These are different comparisons. The free state must induce exactly the continuation problem and be ignorable.
+
+The historical examples below link to their original numbered statements in the Git history.
 
 ## What can we learn from the tests we have?
 
@@ -14,9 +20,9 @@ $$
  a_Q-h(Q\mid T)\le f(T)\le a_Q+h(T\mid Q).
 $$
 
-Intersect these intervals over the observed outputs with $[\max(0,B_T-B),B_T]$, where $B_T$ is the cost from scratch and $B$ is the installation charge. [Theorem 5.1](mpi-v0.3.pdf#page=5) proves that every remaining value satisfies the profile constraints for some completion of the record. A particular technology can impose more restrictions.
+Intersect these intervals over the observed outputs with $[\max(0,B_T-B),B_T]$, where $B_T$ is the cost from scratch and $B$ is the installation charge. [Theorem 5.1](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=5) proves that every remaining value satisfies the profile constraints for some completion of the record. A particular technology can impose more restrictions.
 
-In the [two-device example](mpi-v0.3.pdf#page=8), the six requests include two independent readings, so acquisition costs at least two. Buying all six responses costs at most six. Both endpoints are realized, giving full bills of 12 and 16 after adding setup and delivery. The same rule applies to pair tests on a tensor. What changes is the cost of completing a pair output to a joint one.
+In the [two-device example](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=8), the six requests include two independent readings, so acquisition costs at least two. Buying all six responses costs at most six. Both endpoints are realized, giving full bills of 12 and 16 after adding setup and delivery. The same rule applies to pair tests on a tensor. What changes is the cost of completing a pair output to a joint one.
 
 | Question | Start here |
 | --- | --- |
@@ -172,7 +178,7 @@ $$
 
 This calculation holds the policies fixed. It does not allow recompilation or simultaneous weight changes. The two sensitivity bounds refer to separate experiments.
 
-Only one of the 4,005 unordered pairs in the Peano grid ties the four named policies, at 38 steps each. The selected example in [§25](mpi-v0.3.pdf#page=26) is especially sensitive to prices. With setup count $B$ each named agent pays $38o+B(b-o)$. Memory, Computation, Learner and Integrated pay 4, 1, 6 and 10 setup steps, respectively. Among these agents Computation wins when setup is dearer, and Integrated wins when it is cheaper.
+Only one of the 4,005 unordered pairs in the Peano grid ties the four named policies, at 38 steps each. The selected example in [§25](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=26) is especially sensitive to prices. With setup count $B$ each named agent pays $38o+B(b-o)$. Memory, Computation, Learner and Integrated pay 4, 1, 6 and 10 setup steps, respectively. Among these agents Computation wins when setup is dearer, and Integrated wins when it is cheaper.
 
 ## 5. Can a score distinguish learning from precomputation?
 
@@ -238,7 +244,7 @@ Any program hitting the cap costs at least $c+p(H-c)$ in expectation. Otherwise 
 
 **Not in general.** Give world $k\ge1$ probability $2^{-k}$. One program always costs 2. Each other program $P_k$ fails on world $k$ and costs 1 elsewhere. For $H\ge1$ it pays $1+(H-1)2^{-k}$. Taking the infimum over programs first gives 1 at every deadline. Every fixed failing program's bill diverges, and the all-correct optimum is 2.
 
-**A sufficient condition from paid setup.** Suppose every failing program fails with positive probability. Require a deterministic setup lower bound $B_a\le T_a$ and only finitely many candidates at or below each setup budget $b<j$. [Theorem 30.1](mpi-v0.3.pdf#page=31) then gives
+**A sufficient condition from paid setup.** Suppose every failing program fails with positive probability. Require a deterministic setup lower bound $B_a\le T_a$ and only finitely many candidates at or below each setup budget $b<j$. [Theorem 30.1](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=31) then gives
 
 $$
 \lim_{H\to\infty}\inf_a\mathbb E\min(T_a,H)=j.
@@ -252,9 +258,9 @@ There may be no finite horizon attaining the limit. In the same geometric enviro
 
 **Yes.** Give three sites a fixed supply of a tensor and charge only for additional pairwise wires. A test can ask for any finite matrix at any two sites. Proposition 11.1 gives two supplies with identical answers to every such feasibility test at every budget. A single three-site request separates their optimal bills by an arbitrarily large amount per copy.
 
-**One copy.** For a common label with $2^q<d$ possible values, $q\ge1$, the profile interval is $[0,q]$ bits. The diagonal supply costs zero. The sparse supply costs exactly $q-1$ extra bits. With $d=2^{16}$ and $q=15$ this gives **0 versus 14**. A width-$2^{q-1}$ wire serves two labels per wire index by switching which endpoint uses the distinguished coordinate. A cheaper whole-bit budget leaves too few slices. See [Theorem 12.1](mpi-v0.3.pdf#page=13) and [OneCopy.lean](../proofs/MPI/OneCopy.lean).
+**One copy.** For a common label with $2^q<d$ possible values, $q\ge1$, the profile interval is $[0,q]$ bits. The diagonal supply costs zero. The sparse supply costs exactly $q-1$ extra bits. With $d=2^{16}$ and $q=15$ this gives **0 versus 14**. A width-$2^{q-1}$ wire serves two labels per wire index by switching which endpoint uses the distinguished coordinate. A cheaper whole-bit budget leaves too few slices. See [Theorem 12.1](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=13) and [OneCopy.lean](../proofs/MPI/OneCopy.lean).
 
-**Many copies.** [Theorem A.1](mpi-v0.3.pdf#page=34) keeps the local dimension fixed while increasing the number of copies. Take $d=2^{16}$. The first supply is $n$ copies of the diagonal $D_d$. The second is $n$ copies of the little Coppersmith–Winograd tensor $U_d$ in [§11](mpi-v0.3.pdf#page=12). Each run begins with its own supply. Local linear maps are free. If the new wires have widths $w_i$, the whole-bit cost is $\lceil\log_2\prod_i w_i\rceil$.
+**Many copies.** [Theorem A.1](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=34) keeps the local dimension fixed while increasing the number of copies. Take $d=2^{16}$. The first supply is $n$ copies of the diagonal $D_d$. The second is $n$ copies of the little Coppersmith–Winograd tensor $U_d$ in [§11](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=12). Each run begins with its own supply. Local linear maps are free. If the new wires have widths $w_i$, the whole-bit cost is $\lceil\log_2\prod_i w_i\rceil$.
 
 | Test | Diagonal supply | Sparse supply |
 | --- | --- | --- |
@@ -270,7 +276,7 @@ There may be no finite horizon attaining the limit. In the same geometric enviro
 
 ## 10. What calibrates the cost ratio?
 
-**The first power is a reporting choice.** On positive real bills the four comparison rules allow exactly $(x/y)^\alpha$ for $\alpha\ge0$. Indeed $g(t)=-\log s(1,e^t)$ is additive and nondecreasing on $t\ge0$, so rational approximation gives $g(t)=\alpha t$. All $\alpha>0$ rank the cost fractions in the same order. A program spending twice the optimum scores $1/2$ on our chosen scale and $1/4$ on the squared scale. See [Proposition 3.1](mpi-v0.3.pdf#page=3).
+**The first power is a reporting choice.** On positive real bills the four comparison rules allow exactly $(x/y)^\alpha$ for $\alpha\ge0$. Indeed $g(t)=-\log s(1,e^t)$ is additive and nondecreasing on $t\ge0$, so rational approximation gives $g(t)=\alpha t$. All $\alpha>0$ rank the cost fractions in the same order. A program spending twice the optimum scores $1/2$ on our chosen scale and $1/4$ on the squared scale. See [Proposition 3.1](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=3).
 
 **Does the packet test independently justify the scale?** No. Both packings have total benchmark cost six and actual cost twelve. Scoring these totals gives the same result for every exponent. Averaging scores for individual blocks is a different operation. Equal averages for $(1,1,4)$ and $(2,2,2)$ at cost four per block require
 
@@ -296,9 +302,9 @@ This explains why question 10 can have an arbitrarily large ratio. That experime
 
 For a feasible resource vector $r$, shrink all coordinates together. The smallest feasible fraction is a radial efficiency. If the only options are $(100,10)$, $(10,100)$, mixtures and disposal, both endpoints have efficiency one. Both use the minimum possible sum. If a new option $(5,50)$ becomes feasible, the second score drops to $1/2$. The two observed vectors alone do not specify the technology.
 
-In [Appendix C](mpi-v0.3.pdf#page=36), $G$ is one shared bit and $W$ a triangle of independent binary wires. In closed asymptotic rates $W$ yields $2G$, and producing $W$ costs $\omega G$. Setting the price of $G$ to one leaves a price interval $[2,\omega]$ for $W$. A task may select either endpoint or leave a tie. The Euclidean perimeter evaluation alone gives only 2. The special values $9/8$ and $10/9$ use the [external exponent preprint](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026). The manuscript gives the formulas for general $\omega$.
+In [Appendix C](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=36), $G$ is one shared bit and $W$ a triangle of independent binary wires. In closed asymptotic rates $W$ yields $2G$, and producing $W$ costs $\omega G$. Setting the price of $G$ to one leaves a price interval $[2,\omega]$ for $W$. A task may select either endpoint or leave a tie. The Euclidean perimeter evaluation alone gives only 2. The special values $9/8$ and $10/9$ use the [external exponent preprint](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026). The manuscript gives the formulas for general $\omega$.
 
-**Does pooling matter?** Yes. With supply direction and first library $(2,1)$ and second library $(4,0)$, both builds cost one. The worst ratio is $18/17$ when each stage purchases the prescribed mix. It falls to $19/18$ when only total purchases must keep that mix. [Appendix E](mpi-v0.3.pdf#page=38) gives a feasible allocation and a matching lower bound.
+**Does pooling matter?** Yes. With supply direction and first library $(2,1)$ and second library $(4,0)$, both builds cost one. The worst ratio is $18/17$ when each stage purchases the prescribed mix. It falls to $19/18$ when only total purchases must keep that mix. [Appendix E](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=38) gives a feasible allocation and a matching lower bound.
 
 ## 13. How can freely copyable knowledge have a price?
 
@@ -316,7 +322,7 @@ $$
 1+\frac{\min\{d,(n-k)_+\}}{B+cn+k}.
 $$
 
-For positive $c,d$ the worst envelope peaks at $k+d$. A fixed pair can stay below that envelope, so this does not locate the best test length for every pair. The [two-device example](mpi-v0.3.pdf#page=8) attains all prefix bounds. With $B=d=4$, histories of four measurements cost the same on either device. Each unknown degree-five curve needs six distinct points. For requests to A, both agents pay for the first two measurements. Only the agent trained on B still pays for measurements three through six. Later both pay only for delivery.
+For positive $c,d$ the worst envelope peaks at $k+d$. A fixed pair can stay below that envelope, so this does not locate the best test length for every pair. The [two-device example](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=8) attains all prefix bounds. With $B=d=4$, histories of four measurements cost the same on either device. Each unknown degree-five curve needs six distinct points. For requests to A, both agents pay for the first two measurements. Only the agent trained on B still pays for measurements three through six. Later both pay only for delivery.
 
 ## 15. Does long-run agreement follow from free copying alone?
 
@@ -332,7 +338,7 @@ The same proof works for the XOR of any nonempty set $S$ of coordinates. At iden
 
 **Can both summaries be sufficient for the same task?** Yes. Permit either the first bit or full parity, and require the output to say which one it reports. Both encodings use the minimum two states. They cost 1 and $n$ respectively. The best two-state encoder for this particular task still costs 1. A lower bound for one named key need not apply to another optimal key.
 
-[Proposition 10.1](mpi-v0.3.pdf#page=10) adds computation to the hitting-set criterion in §9. For each action menu hitting every optimal set, find the cheapest tree that selects an acceptable entry. Minimize over menus fitting the state budget. Relabeling leaves in either direction preserves every query trace. This is the cost of reaching the interface of §20.
+[Proposition 10.1](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=10) adds computation to the hitting-set criterion in §9. For each action menu hitting every optimal set, find the cheapest tree that selects an acceptable entry. Minimize over menus fitting the state budget. Relabeling leaves in either direction preserves every query trace. This is the cost of reaching the interface of §20.
 
 ## 17. Can one extra state reduce the best possible acquisition cost?
 
@@ -354,7 +360,7 @@ $$
 
 The programs tie at $\lambda=n-3/2$. For $n=8$ that is 6.5 read units per bit. With worst-case reads the switch is at $n-2$. This example uses ties in the downstream decision. If every input has a unique optimal action, outputting that action's index already gives a minimum-state code with the original query trace.
 
-See [Theorem 10.2](mpi-v0.3.pdf#page=11), [the Lean proof](../proofs/MPI/EncoderCost.lean) and the [independent enumeration](../experiments/encoder_cost.py).
+See [Theorem 10.2](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf#page=11), [the Lean proof](../proofs/MPI/EncoderCost.lean) and the [independent enumeration](../experiments/encoder_cost.py).
 
 ## Reproduction and proof boundary
 
@@ -374,4 +380,4 @@ Run `python3 scripts/check.py` from the repository root. It regenerates the CSV,
 | 13–15 | [MPIReusable](../proofs/MPI/MPIReusable.lean) and [MPIReusableSharp](../proofs/MPI/MPIReusableSharp.lean) · price_duality, symmetric_bound, sharp, persistent |
 | 16–17 | [EncoderCost](../proofs/MPI/EncoderCost.lean) · risk_iff, menu_iff, separation, Ties.frontier, Ties.switch |
 
-Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real power law, real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](mpi-v0.3.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.
+Lean checks the discrete certificates and the uniform cutoff argument under explicit hypotheses. The real power law, real-weight derivations, monotone convergence and the infinite example are mathematical arguments in the [paper](https://github.com/wglassly/MPI/blob/725525e7a2f7bcdf4e1191993b50573f3bb4f1ff/paper/mpi-v0.3.pdf). Python checks the implementation counts, rational curve coefficients and endpoint comparisons. See the [proof index](../proofs/README.md) for the exact scope.

@@ -9,6 +9,35 @@ open Lean
 run_cmd do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let targets := [``KnowledgeSelection.Cut.value_selection, ``KnowledgeSelection.Cut.three_losses,
+    ``MPI.Calibration.calibrated, ``MPI.DecisionLoss.Flow.residual,
+    ``MPI.DecisionLoss.interpolate, ``MPI.PriceCurve.canonical,
+    ``MPI.PriceCurve.resource_iff, ``MPI.PriceCurve.thresholds_suffice,
+    ``MPI.Efficiency.Opening.optimum, ``MPI.Efficiency.Opening.four,
+    ``MPI.Efficiency.masking, ``MPI.Efficiency.loss, ``MPI.Efficiency.no_rows,
+    ``MPI.SystemTransfer.event, ``MPI.SystemTransfer.trans, ``MPI.SystemTransfer.optimum,
+    ``MPI.SystemTransfer.matching, ``MPI.SystemTransfer.counterexample,
+    ``MPI.PriceCurve.discrete_representation, ``MPI.PriceCurve.fixed_law,
+    ``MPI.PriceCurve.envelope, ``MPI.PriceCurve.attribution, ``MPI.PriceCurve.split_resources,
+    ``MPI.PriceCurve.grammar, ``MPI.PriceCurve.work, ``MPI.PriceCurve.response,
+    ``MPI.PriceCurve.digit_lower, ``MPI.PriceCurve.digit_upper, ``MPI.PriceCurve.mixed,
+    ``MPI.CommitTime.refinement, ``MPI.CommitTime.write_window,
+    ``MPI.CommitTime.replay_price, ``MPI.CommitTime.timing_gap,
+    ``MPI.CommitCover.one_bit, ``MPI.CommitCover.cover_identity, ``MPI.CommitCover.bracket,
+    ``MPI.Necessity.timing, ``MPI.Necessity.priced_reuse, ``MPI.Necessity.example16,
+    ``MPI.Necessity.necessity, ``MPI.Necessity.bills, ``MPI.Necessity.formula,
+    ``MPI.Necessity.stable_control, ``MPI.Necessity.replay,
+    ``MPI.KRL.separation, ``MPI.Optional.separation, ``MPI.Optional.paid_endpoint,
+    ``MPI.Feedback.probe_bound, ``MPI.Optional.lower, ``MPI.DFA.upper, ``MPI.DFA.lower, ``MPI.DFA.halving_bound,
+    ``MPI.DFA.Decoder.decoder_bound, ``MPI.DFA.Decoder.one_bit,
+    ``MPI.DFA.Price.digit, ``MPI.DFA.Price.digit_price, ``MPI.DFA.Price.attain,
+    ``MPI.Code.grammar_converse, ``MPI.Code.query_converse,
+    ``MPI.Cut.scalar_regret, ``MPI.Cut.finite_converse, ``MPI.Cut.finite_regret,
+    ``Pilot.Tape.whole_iff, ``Pilot.Profile.pilot_iff, ``Pilot.Blocks.regret,
+    ``Pilot.Experiment.uniform_threshold, ``Pilot.Layer.Model.word_threshold]
+  for target in targets do
+    unless (env.find? target).any (fun k => k matches .thmInfo _) do
+      throwError "missing theorem {target}"
   let mut total := 0
   let mut modules := 0
   for name in env.header.moduleNames, data in env.header.moduleData do
@@ -25,5 +54,5 @@ run_cmd do
       modules := modules + 1
       total := total + count
       logInfo m!"{name}  {count}"
-  unless modules == 30 do throwError "expected 30 modules, found {modules}"
+  unless modules == 66 do throwError "expected 66 modules, found {modules}"
   logInfo m!"PASS  {modules} modules, {total} theorem declarations including generated auxiliaries"

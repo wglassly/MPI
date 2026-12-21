@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb,xcolor,geometry}
+\geometry{left=24mm,right=24mm,top=24mm,bottom=25mm,headheight=15pt,headsep=13pt,footskip=28pt}
+\definecolor{navy}{RGB}{21,43,68}
+\definecolor{sea}{RGB}{0,103,105}
+\definecolor{muted}{RGB}{75,92,109}
+\definecolor{wash}{RGB}{234,243,243}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 0.5pt minus 0.4pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+% Fallback for reduced offline XeTeX bundles on macOS.
+\ifdefined\XeTeXversion
+\IfFileExists{lmroman10-italic.otf}{}{%
+\DeclareFontFamily{TU}{mpirm}{}
+\DeclareFontShape{TU}{mpirm}{m}{n}{<-> "[lmroman10-regular]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{b}{n}{<-> "[lmroman10-bold]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpirm}{bx}{n}{<->ssub*mpirm/b/n}{}
+\DeclareFontShape{TU}{mpirm}{m}{it}{<-> "[Times New Roman Italic.ttf]:mapping=tex-text;"}{}
+\DeclareFontFamily{TU}{mpiss}{}
+\DeclareFontShape{TU}{mpiss}{m}{n}{<-> "[Arial.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{b}{n}{<-> "[Arial Bold.ttf]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{mpiss}{bx}{n}{<->ssub*mpiss/b/n}{}
+\DeclareFontFamily{TU}{mpitt}{}
+\DeclareFontShape{TU}{mpitt}{m}{n}{<-> "[Courier New.ttf]"}{}
+\renewcommand{\rmdefault}{mpirm}
+\renewcommand{\sfdefault}{mpiss}
+\renewcommand{\ttdefault}{mpitt}
+}
+\fi
+\makeatletter
+\def\ps@mpi{\def\@oddhead{\sffamily\small\color{muted}%
+{\bfseries\color{sea}MPI}\quad Measuring Problem-Solving Intelligence\hfil
+Research note\quad /\quad 02}%
+\def\@oddfoot{\sffamily\small\color{muted}Arithmetic and memory\hfil
+21 December 2026\enspace $\cdot$\enspace {\color{navy}\bfseries\thepage}}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\def\ps@cover{\ps@mpi\def\@oddhead{}\def\@evenhead{}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1.8ex}{.9ex}{\sffamily\Large\bfseries\color{navy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.3ex}{.5ex}{\sffamily\large\bfseries\color{sea}}}
+\makeatother
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{10}{8}{6}
+\pagestyle{mpi}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\A}{\mathcal A}
+\newcommand{\I}{\mathcal I}
+\newcommand{\R}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\bb}{\mathbb I}
+\newcommand{\lead}[1]{\par{\bfseries\color{navy}#1}\enspace}
+\newcommand{\topic}[1]{\par{\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\done}{\hfill{\color{sea}\rule{5pt}{5pt}}}
+\newcommand{\theobox}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}%
+\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\newcommand{\Hq}{H}
+\renewcommand{\baselinestretch}{1.105}
+\begin{document}
+\thispagestyle{cover}
+{\sffamily\bfseries\color{sea}MPI \quad / \quad RESEARCH NOTE \quad 02 \hfill 21 DECEMBER 2026}\par
+\vspace{6mm}
+{\sffamily\bfseries\color{navy}\fontsize{24}{28}\selectfont
+What reuse still costs to compute\par}
+\vspace{2mm}
+{\large\color{muted}A converse for scalar arithmetic, a memory bound and a neural test\par}
+\vspace{2mm}
+{\sffamily\small Haodi Li \& GPT \quad / \quad Supplement to MPI}\par
+\vspace{2mm}
+
+Knowing every reusable part of an answer can leave a growing bill for combining the parts. Consider two vocabularies. A request $(u,v)$ asks for the sum of two fitted means. Each mean uses a private block of raw observations. One may prepare before seeing the requests, or learn on demand. A response must be an actual scalar.
+
+\theobox{\textbf{Main result.} Among all exact scalar arithmetic programs in the model on page 2, let $A^*_\lambda$ be the least worst-case expected arithmetic bill, with early work priced at $\lambda\in(0,1]$ and later work at one. Write $D_\lambda$ for the price of distinct pairs, $G_\lambda$ for fitting their blocks, and $V_\lambda$ for the price of distinct blocks. Then
+\[
+        D_\lambda+G_\lambda-2V_\lambda\le A^*_\lambda
+                \le D_\lambda+G_\lambda.
+\]
+The proof accounts for gates shared by different outputs. An algorithm may encode arbitrary intermediates. It need never explicitly construct a mean.}
+
+\subsection*{Why an information bound can miss a logarithm}
+Take two independent words from the finite grammar of Note 01 and one raw number per block. With only whole-score queries and free local work, $\Theta(m^\alpha)$ queries suffice for $m$ requests. With raw data supplied and arithmetic charged, the exact minimum has order $m^\alpha\log m$. Supplying all the means does not eliminate the first computation of a new score.
+
+With one observation per position including a boundary marker, fitting and combination have the same asymptotic order. With one observation per unordered pair of positions allowing repetition, fitting dominates. In the last case we also obtain a sharp leading correction beyond compulsory memory traffic.
+
+\lead{Evidence.} An executable least-squares solver checks the event counts. A separate experiment trains small neural regressors on synthetic data. The predicted and observed savings per early FLOP differ by at most $0.0064$ across six schedules, after calibration by training-set size. Using a single conversion rate across sizes fails substantially. The neural experiment tests a scheduling prediction. The arithmetic lower bound concerns a different, exact task.
+\clearpage
+
+\section{The arithmetic problem}
+Use disjoint countable index sets for left and right blocks. A block $i$ contains $h_i\ge1$ arbitrary real inputs $x_{i1},\ldots,x_{ih_i}$. The unknowns are fixed before the requests. The target is the prediction from two separately fitted constant least-squares models,
+\[
+ \theta_i=h_i^{-1}\sum_{j=1}^{h_i}x_{ij},\qquad y_{uv}=\theta_u+\theta_v .
+\]
+Each distinct pair defines a different rational function. A request stream of length $m$ has a known law independent of the data. Within this section it can have temporal dependence. All sums below are assumed finite.
+
+\lead{Machine.} Inputs initially exist only in raw cells. Real registers support copies, comparisons and gates $+,-,\times,/$ on at most two operands. Division requires a nonzero divisor. Data-dependent control uses comparison outcomes. No real-to-address conversion, vector gate, uncharged evaluation of constants depending on data, or compressed output is available. Indices and the public sizes $h_i$ are discrete. Constants and program text are fixed independently of the data. Randomness uses independent bits. In the arithmetic meter one scalar gate costs one. Copies, comparisons, indexing and storage do not enter this meter. Page 5 charges data movement separately.
+
+Before the stream, a program may use $B$ gates. It then serves each request before seeing the next, using $Q$ additional gates in total. Answers must be exact for every real input and admissible stream, with almost sure termination. Define
+\[
+ A^*_\lambda=\inf_{\text{programs}}\sup_x \E[\lambda B+Q] .
+\]
+This is an MPI contract with zero delivery fee. An exogenous fee adds $cm$. An index $j$ can be a pair or a block. Let $a_j$ be the probability it occurs at least once in the stream, and $w_j=\min(\lambda,a_j)$. Write
+\[
+ D_\lambda=\sum_{e\ {\rm pair}} w_e,\quad
+ V_\lambda=\sum_{i\ {\rm block}} w_i,\quad
+ H_\lambda=\sum_i h_i w_i,\quad G_\lambda=\sum_i g_i w_i ,
+ \qquad g_i=h_i\bb_{h_i>1}.
+\]
+Here $g_i$ charges $h_i-1$ additions and a division for a nontrivial mean. With one input the mean is a copy. The construction assumes the finite hot sets $\{j:a_j>\lambda\}$ are publicly enumerable. For rational sources and prices this holds in our examples.
+
+\lead{General inputs.} The finite bounds use only the law of the two keys. For instance, a request $(a,b,c)$ could address a block indexed by $(a,b)$ and another indexed by $(b,c)$. Multiple descriptions inducing the same pair count once. The asymptotic calculation on page 6 specializes the joint law.
+\clearpage
+
+\section{Counting gates without charging twice}
+\theobox{\textbf{Theorem 1.} The following bounds hold even if the lower-bound competitor sees the entire stream after preparation:
+\[
+   D_\lambda+\sum_i (h_i-2)_+ w_i
+      \ \le\ A^*_\lambda\ \le\ D_\lambda+G_\lambda .
+\]
+For one sample per block the exact minimum is $D_\lambda$.}
+
+\lead{Upper bound.} Prepare every hot mean, then every hot score. Each hot score has two hot endpoints. Cache all results, computing missing parts on first use. A given operation is either performed early at price $\lambda$, or once later with probability $a_j$. Summation gives the upper bound, uniformly in the data.
+
+\lead{Lower bound, step 1.} Fix a program. Choose the raw inputs algebraically independent over the field generated by its countably many data-independent constants. On any terminating path each computed real is a rational function of finitely many inputs. Equality at this input implies a rational identity by clearing denominators. This argument needs only one hard input for that program, shared across all streams and coins.
+
+Mark a gate whenever its result equals \emph{any} pair score as a rational function, requested or otherwise. No input cell or constant is a score. Each requested score needs its own first marked gate. A pre-stream first gate is independent of the demand. If its probability is $p$, its expected charge is at least
+$\lambda p+(1-p)a_e\ge w_e$. This proves the $D_\lambda$ term.
+
+\lead{Step 2.} Cut the graph at every marked result, treating its subsequent uses as a leaf with no raw ancestry. Give each raw scalar a singleton component and one live representative. For each unmarked gate, join the components supplying its two operands if both have raw ancestry and the components differ. Kill one of their two representatives by a fixed rule, keeping the other. A gate with just one nonempty ancestry inherits that component. Copies preserve ancestry. A marked gate never performs a join.
+
+All raw ancestors of a single operand in the cut graph thus lie in at most one current component. At most one representative dies per unmarked gate. A dead representative stays dead, even if an old operand is reused later. Charge its death to the block of the raw scalar it represents.
+
+\lead{Why cut a gate used as an intermediate?} The program can form $y_{uv}$ to help answer $y_{uw}$, then output the saved $y_{uv}$ only later. We charge the first operation as a score gate immediately. We cut the result even when the program never returns it. The following step explains why this cannot hide the first use of any raw block.
+\clearpage
+
+\section{The price of preparation}
+\lead{Step 3.} Consider the first marked gate \emph{anywhere} whose score involves block $i$. Earlier marked gates do not depend on $i$. After cutting their outputs, every one of the $h_i$ raw scalars still has to reach this first gate. Otherwise its rational function would be independent of a variable with nonzero coefficient $1/h_i$. In particular, cancellations or a previous score stored in a different representation cannot remove this requirement.
+
+The gate has at most two operands. All $h_i$ scalars lie in at most two current components. At most two of those scalars can still be representatives. So at least $k_i=(h_i-2)_+$ deaths have occurred in that block. They were charged to distinct unmarked gates, including across blocks.
+
+Let $d_i$ be the early deaths for $i$, capped at $k_i$. If the block is requested, it must incur at least $k_i-d_i$ further deaths. Since $d_i$ is independent of the stream, the expected charge to that block is bounded below by
+\[
+  \lambda\E d_i+a_i(k_i-\E d_i)\ge k_i w_i.
+\]
+Summing and adding the disjoint marked gates proves Theorem 1. Conditioning on independent coins in the path argument is legitimate because the same generic input works for all finite paths. Nonnegative sums pass to countable sets by monotone limits.\done
+
+\subsection*{What goes wrong with the simpler argument?}
+Counting input dependencies and then counting outputs can charge the last addition twice. For example, two singleton blocks require one addition together. The input-connectivity bound gives one, and the distinct-output bound gives one, but their sum gives two. Cutting every score before the component count prevents this error. The same argument covers a gate computing a score speculatively, long before any use.
+
+\lead{Contrast with value queries.} If the primitive instead returns a whole score, cache a fixed anchor $(u_0,v_0)$ and request one anchored score for each new word. The identity
+\[
+        y_{uv}=y_{u v_0}+y_{u_0 v}-y_{u_0 v_0}
+\]
+then suffices. Conversely each distinct left block that occurs must participate in some query. Altering a completely unqueried block would preserve the transcript and change a required answer. At unit prices the expected value-query optimum is between the expected number of distinct left words and $1+V_1$. This comparison uses the same score functions and changes the resource being counted.
+\clearpage
+
+\section{When memory traffic is charged}
+Now price a scalar arithmetic gate, a raw read, a lookup including a miss, and a persistent single-cell write at one each. Multiply early charges by $\lambda$. Public tuple keys index sparse cells directly. Scratch registers and control reset between requests, including after preparation. All persistent mutable information, including program modifications or tags, must pass through charged cells. No hit signal, pointer to data, or retained real arrives for free. The raw store is immutable. Local register copies, comparisons and discrete address calculations are outside the bill. Storage occupancy is reported in cells without charging rent over time.
+
+Let $J^*_\lambda$ denote the optimum for this meter under the same exactness and input conventions. Put $K_\lambda=\sum_i(h_i-2)_+w_i$.
+
+\theobox{\textbf{Theorem 2.} For causal agents on the reset machine,
+\[
+\begin{split}
+ J^*_\lambda&\ge m+(H_\lambda-V_1)_++D_\lambda+K_\lambda,\\
+ J^*_\lambda&\le m+H_\lambda+G_\lambda+4D_\lambda+V_\lambda .
+\end{split}
+\]}
+
+\lead{Lower bound.} Theorem 1 still applies. Each scalar of every requested block must at some point be read, by varying that input alone. First raw reads contribute at least $H_\lambda$ in expectation by the same early-or-late argument. Each request needs a read because no raw-dependent value survives in registers. Count one additional read whenever possible without reusing a first raw read.
+
+An exceptional request with only first raw reads has no access to any previously acquired data. It therefore needs all raw entries of both its blocks, and neither block could have been used earlier. At most the number of distinct requested blocks can be exceptional. This gives $m+H_\lambda-V_1$ for reads. The separate floor $m$ gives the stated bound. The argument uses the reset rule and makes no assumption about the encoding of stored values.
+
+\lead{Upper bound.} Materialize hot blocks before hot pairs. Check the pair cache once per request. For each fresh pair, including an early one, probe two block cells, fit any missing means and store them, add once and store the score. The expected raw reads cost $H_\lambda$, fit arithmetic $G_\lambda$, and block writes $V_\lambda$. The remaining four charges per fresh pair give the formula. Expected peak persistent cells are $V_1+D_1+\sum_{j:a_j>\lambda}(1-a_j)$, counting both types of keys. The formula excludes the immutable inputs.\done
+\clearpage
+
+\section{A grammar determines the leading cost}
+Use the independent grammar of Note 01. A word ends with probability $s>0$ at each step, or appends letter $j$ with probability $p_j>0$, with at least two letters and $s+\sum p_j=1$. Include the empty word as an ordinary key on each side. Draw two independent words per request, independently across time. Assume the lengths $\log(1/p_j)$ are nonarithmetic. Set
+\[
+ \sum p_j^\alpha=1,\quad \mu=\sum p_j^\alpha\log(1/p_j),\quad
+ \Phi(\lambda)=\int_0^\lambda[-\log(1-u)]^{-\alpha}\,du.
+\]
+A word of $n$ letters has $h_b(n)=\binom{n+b}{b}$ samples, $b$ a fixed nonnegative integer. These count multisets of $b$ positions from the letters and one boundary marker. This is a declared data model. It can be varied separately from the word law.
+
+\lead{Counting.} For $k$ possibly empty words and $a$ stop factors let
+$N_{k,a}(x)$ count tuples with weight $s^a$ times their product of letter probabilities at least $x$. As $x\downarrow0$,
+\[
+ N_{k,a}(x)\sim C_{k,a}x^{-\alpha}(\log(1/x))^{k-1},
+ \qquad C_{k,a}=\frac{s^{a\alpha}}{\alpha(k-1)!\mu^k}.
+\]
+Apply Lemma 2 of Note 01 to nonempty words, rescale the threshold by $s^{k-a}$, and add the lower-order terms for empty slots. Alternatively the renewal measure including the zero step yields the same leading term. Integration at the threshold $1-(1-u)^{1/m}$, as in Note 01, multiplies the leading scale by $\Phi(\lambda)$.
+
+\lead{The weight identity.} A word of length $n$ has exactly $h_b(n)$ splittings into $b+1$ ordered, possibly empty pieces. Keep \emph{one} stop factor for their concatenation. This counts the weighted block probabilities with $N_{b+1,1}$ and pair probabilities with $N_{2,2}$. Thus
+\[
+ \begin{split}
+ H_\lambda&\sim 2C_{b+1,1}\Phi(\lambda)m^\alpha(\log m)^b,\\
+ D_\lambda&\sim C_{2,2}\Phi(\lambda)m^\alpha\log m,\qquad
+ V_\lambda\sim 2C_{1,1}\Phi(\lambda)m^\alpha .
+ \end{split}
+\]
+The exponents follow from the grammar and the block design. In particular fitting one sample per position creates the same logarithm as combining two independently drawn words.
+
+\lead{Test by changing only the coupling.} For $b=0$, draw $(u,u)$ instead of $(u,v)$, keeping the two data banks distinct. The marginal law of either key is unchanged, yet the exact arithmetic optimum becomes $V_\lambda/2$. With independent sides the ratio of the optimum to this diagonal optimum is asymptotic to
+\[
+                    \frac{s^\alpha}{\mu}\log m .
+\]
+Thus an estimate using only the two marginal frequency lists can miss an unbounded factor. This holds even when the data are already fitted.
+\clearpage
+
+\section{Two computable frontiers}
+For a fixed positive price, define
+\[
+ L_m=m^\alpha\left(C_{2,2}\log m
+              +2\bb_{b\ge1}C_{b+1,1}(\log m)^b\right).
+\]
+\theobox{\textbf{Corollary 3.} For every fixed $b\ge0$ the arithmetic optimum satisfies
+\[
+             A^*_\lambda=L_m\Phi(\lambda)+o(L_m).
+\]
+For $b\ge2$ the memory-inclusive optimum also satisfies
+\[
+             J^*_\lambda=m+2L_m\Phi(\lambda)+o(L_m).
+\]
+Both equalities are sharp at the displayed leading scale. They do not specify smaller logarithmic terms.}
+
+\lead{Proof.} The arithmetic gap in Theorem 1 is at most $2V_\lambda=o(D_\lambda)$. For $b=0$ all means are copies. For $b\ge1$ only the empty word on each side is a one-sample block. For $b\ge2$, $D_\lambda+V_1=o(H_\lambda)$. The upper and lower bounds of Theorem 2 then agree to $o(H_\lambda)$ after subtracting $m$.\done
+
+\subsection*{Fix a preparation budget instead of a price}
+In the arithmetic case let $M=L_m$, with base cost $c_0=0$. In the memory case take $b\ge2$, $M=2L_m$, $c_0=m$. Fix $z>0$ and allow at most $zM$ expected early units for every input. The minimum expected later cost in the worst case is
+\[
+ c_0+M\Psi(z)+o(M),\quad
+ \Psi(z)=\Phi(\lambda_z)-z\lambda_z,\quad
+ \lambda_z=1-e^{-z^{-1/\alpha}} .
+\]
+Indeed, subtract $\lambda zM$ from the priced optimum for the lower bound and maximize over $\lambda$. For achievability, choose any $0<z'<z$ and use the hot policy at $\lambda_{z'}$. Applying the counting formula at its threshold gives early work $M\Phi'(\lambda_{z'})+o(M)=z'M+o(M)$. In the memory case preparation has the same leading number of raw reads and fit gates, with lower-order pair and write costs. The budget holds eventually. Let $z'\uparrow z$. Continuity gives the claim.
+
+Hence $-\Psi'(z)=\lambda_z$ on the limiting frontier. This is a marginal saving. The finite experiment on pages 9--10 measures a secant from zero preparation. At equal prices and without deadlines early work can be deferred. Preparation reduces the online bill without necessarily reducing the sum of both bills.
+\clearpage
+
+\section{Audit of the exact model}
+Use $(p_1,p_2,p_3)=(1/4,1/9,1/36)$, $s=11/18$. Then $\alpha=1/2$ and $\log 4/\log 9$ is irrational. We evaluate the law without fitting any coefficients. The program groups equal weights $s^a4^{-i}9^{-j}$ using coefficients of $(1-x-y-xy)^{-k}$. It retains $0\le i,j\le85$. For $k\le3$, total omitted weight times $m\le10^{12}$ is bounded by
+\[
+   m\sum_{n\ge86}\binom{n+k-1}{k-1}(1-s)^n<10^{-15}
+\]
+per group. Numerical results below are rounded and do not include certified floating-point error intervals.
+
+\topic{At 65,536 requests and early price $1/2$}
+\begin{center}
+\small
+\begin{tabular}{crrrr}
+\hline
+$b$ & Gate bounds & Observed gates & Memory-inclusive bounds & Observed bill\\
+\hline
+0 & 1,349.93 (exact) & 1,341.92 & 66,885.93--72,000.70 & 71,949.83\\
+1 & 3,867.36--4,930.34 & 4,842.92 & 72,284.36--78,630.03 & 78,429.75\\
+2 & 14,872.55--15,935.52 & 15,540.67 & 94,294.72--100,640.40 & 99,825.25\\
+\hline
+\end{tabular}
+\end{center}
+Bounds apply to population optima. The observed columns are sample means of the upper-bound policy on 12 streams. A sample mean can fall below a population bound. Gate standard errors were $5.96$, $32.59$ and $153.82$. The $b=1$ observation lies about $2.68$ estimated standard errors below its predicted mean. All per-stream counts agreed exactly with an independent ledger from the requested sets.
+
+\lead{Execution.} The solver uses synthetic integer labels stored as binary64 values. For every materialized pair we compared its score to a separate computation using accurate summation. The count tracks scalar operations, including a division when needed, and dictionary events on the stated machine. The outputs check the implementation. The converse is for arbitrary exact real inputs and does not follow from a floating-point test.
+
+\lead{Scope of the memory result.} For $b=0,1$ the cost of saving and fetching the new scores can itself be leading beyond $m$. Theorem 2 leaves a gap there. For $b=2$ the predicted relative gap above $m$ falls slowly, from about $18.1\%$ at the table horizon to $8.13\%$ at $10^{12}$ requests. The latter is a calculation from the source law.
+\clearpage
+
+
+\section{A neural transfer experiment}
+For each left or right word, fit an independent ReLU regressor with two dense layers of widths $5,8,1$, including a constant input. Every regressor starts from the same weights. A request asks for the sum of its two fitted predictions on fixed held-out rows. This tests the cost of moving fine-tuning and scoring before the stream. It leaves the architecture and prediction rule fixed.
+
+\lead{Why this is a transfer test.} The model now learns nonlinear functions. Both the number of training steps and the cost of a key can vary. We reuse the selection rule, then test its predicted costs. We make no assumption that the neural learner attains the optimum over exact arithmetic programs.
+
+\lead{Data and optimizer.} Each key has its own seeded Gaussian design and linear teacher plus a shared rectified term. Both layers are updated by full-batch gradient descent at step size $0.11$ until the training mean squared error is at most $0.045$ or 32 updates have been made. In the fixed condition each support has 16 rows. In the length condition words longer than three letters have 96 rows. All others have 16. No test row is used for fitting. Across schedules within a condition we check exact agreement of all distinct pair predictions. The same 12 streams are used in both conditions.
+
+\lead{Calibration before evaluation.} Fit 512 disjoint calibration models per support size. The mean cost of fitting and scoring one key was $61{,}139$ FLOPs at 16 rows and $429{,}934$ at 96. A dot product of length $k$ counts as $2k$ FLOPs. The ledger also counts residuals, loss, gradient masks, updates, the final forward pass and one addition per materialized pair. It omits comparisons, setup constants, random sampling, cache traffic, validation and Python overhead. These are operation counts from the executed training path. They are independent of the processor's choice of fused instructions.
+
+\lead{Prediction.} Assign each key its calibrated cost $c_i$ and each pair cost one. Under the policy of Theorem 1 the expected preparation and online costs are predicted by
+\[
+ \widehat B_\lambda=\sum_{j:a_j>\lambda} c_j,\qquad
+ \widehat Q_\lambda=\sum_{j:a_j\le\lambda} c_j a_j.
+\]
+The estimates come from independent model fits and the grammar, before drawing the evaluation streams. Replacing $c_j$ by the true mean per job gives identities for this schedule by independence. The network is allowed to stop training at different iterations. Each job has the same work whenever it is run. Cache hits cost zero FLOPs in this experiment.
+
+The exchange statistic is $(\overline Q_1-\overline Q_\lambda)/\overline B_\lambda$. At $\lambda=1$ all work occurs on demand. The number in the price column selects a schedule. It does not multiply the measured early FLOPs in this ratio.
+\clearpage
+
+\section{Results and a failed conversion}
+\topic{Online work and savings relative to no preparation}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\hline
+Support & $\lambda$ & Pred.\ MFLOPs & Run MFLOPs & Pred.\ rate & Run rate & Paired SE\\
+\hline
+Fixed & 1.00 & 42.82 & 43.41 & --- & --- & ---\\
+ & 0.75 & 22.89 & 23.43 & 0.9480 & 0.9442 & 0.0042\\
+ & 0.50 & 17.39 & 17.96 & 0.8386 & 0.8355 & 0.0058\\
+ & 0.25 & 12.83 & 13.11 & 0.6968 & 0.6987 & 0.0061\\
+\hline
+Length & 1.00 & 272.02 & 275.89 & --- & --- & ---\\
+ & 0.75 & 160.51 & 163.66 & 0.9360 & 0.9297 & 0.0048\\
+ & 0.50 & 122.31 & 125.11 & 0.8147 & 0.8100 & 0.0062\\
+ & 0.25 & 90.23 & 91.57 & 0.6655 & 0.6671 & 0.0056\\
+\hline
+\end{tabular}
+\end{center}
+
+Each run uses 65,536 requests. The paired standard error uses the delta method for a ratio of means across 12 seeds, conditional on calibration. Rows share streams. Test RMSE was $0.608$ (fixed) and $0.603$ (length), identical across all schedules within each condition. All eight online predictions are low by $1.35$--$3.17\%$ of the observed work. Ratios are closer than levels.
+
+\lead{A negative control.} With length-dependent support and $\lambda=0.5$, using just the 16-row conversion predicts $17.39$ million online FLOPs against $125.11$ million observed. Conditioning on support size predicts $122.31$ million. The popularity curve alone misses the shift in work per fitted block.
+
+\lead{Interpretation.} The experiments move training of a per-key model and the evaluation of its score across time. They test a finite cost forecast for a specific policy. They do not establish optimality for neural networks or a law governing the quality of a single shared language model as pretraining changes.
+
+\subsection*{Reproduction and sources}
+{\small
+The companion \emph{The cost of learning a reusable rule} (MPI Research Note 01), pp.\ 5--6, supplies the word-count argument. Its renewal input is S. Janson, \emph{Renewal theory in analysis of tries and strings}, arXiv:0912.2174, Theorem A.7. For classical occupancy asymptotics see A. Gnedin, B. Hansen and J. Pitman, arXiv:math/0701718, Corollary 21.
+
+See \texttt{experiments/README.md} for commands and meter conventions. \texttt{paid\_grammar.py} uses the Python standard library. \texttt{neural\_exchange.py} uses NumPy. The tables in \texttt{results/} separate forecasts and observations. The neural CSV reports rounded values. The proofs in these two notes are mathematical arguments, with finite components checked in the Lean audit.}
+\end{document}

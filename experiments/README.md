@@ -1,8 +1,54 @@
 # Reproducing the numerical results
 
-[Manuscript](../paper/mpi-v0.3.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
+[Manuscript](../paper/mpi.pdf) · [Frozen CSV](../results/krl.csv) · [Formal claims](../proofs/README.md)
 
-Use Python 3.10 or later with assertions enabled. Run commands from the repository root. No external data, network access or third-party Python packages are needed. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
+Use Python 3.10 or later with assertions enabled. Run commands from the repository root. The main checks need no external data, network access or third-party Python packages. The prices are abstract event counts. Counts of Python operations and wall-clock time play no role in a bill.
+
+## Marginal value of a supplied lemma
+
+Run `python3 experiments/opening_ledger.py` to reproduce the [opening table](../paper/mpi.pdf#page=4). The script enumerates derivations for one through nine requests. For four requests there are 17 schedules starting empty, including all 16 combinations of calls and expansions after setup. The separate experiment with a supplied lemma has 16 schedules. The script checks the three bills and both efficiencies.
+
+## Price curves
+
+Run `python3 experiments/witness_geometry.py` for the [attribution interval](../paper/mpi.pdf#page=18) and [price representation](../paper/mpi.pdf#page=21). Using exact rational arithmetic, the script checks 768 policy attributions and their one-sided derivatives, 560 affine menus and 704 resource budgets. It includes the two-world examples and the fractional allocation converse. Only the standard library is required.
+
+Run `python3 experiments/price_curve.py` with the standard library. It reconstructs the [nonconcave packing example](../paper/mpi.pdf#page=29) from the schedule with exact fractions and checks the curve and its discrete slope against enumeration of early subsets on 4,096 grammar configurations and adaptive optimization on 1,560 digit games. It also tests the lower bound for the maximum over radix choices on 224 DFA configurations. See [§§9–13](../paper/mpi.pdf#page=21).
+
+## Commitments and shared proofs
+
+Run `python3 experiments/commit_cover.py` to compare breadth-first proof search with exhaustive subset optimization and check greedy upper and dual lower bounds. The standard suite covers all 4,056 coverable incidence tables with one to three items and one to four sets, plus a six-cycle and two disjoint triangles. See [§13](../paper/mpi.pdf#page=32).
+
+## Grammar research notes
+
+Run `python3 scripts/check_notes.py` for the supplement tables. This is separate from the release checker. It needs NumPy and Node.js. Keep Python assertions enabled. The frozen neural ledgers used NumPy 2.3.5. Floating-point kernels on other platforms can affect a stopping decision.
+
+| Command from the repository root | Scope |
+| --- | --- |
+| `python3 experiments/mpi_grammar.py` | [Note 01](../paper/MPI-Grammar.tex). Nine small decision trees, deterministic frequency sums and streaming checks on permutations of three objects. |
+| `python3 experiments/paid_grammar.py` | [Note 02](../paper/MPI-Compute.tex). Short-word enumeration, threshold sets, gate and memory bounds, and output recomputation. |
+| `python3 experiments/paid_grammar.py --out paid-run.csv` | Execute 18 configurations on 12 streams each. Compare numerically with [paid_grammar.csv](../results/paid_grammar.csv). |
+| `python3 experiments/neural_exchange.py --out neural-run.csv` | Fit small ReLU networks from a common initialization. Reproduce the rounded [neural table](../results/neural_exchange.csv) from a more detailed ledger. The reported run used NumPy 2.3.5. |
+| `node experiments/pilot_threshold.js > pilot-run.csv` | [Note 03](../paper/MPI-Unknown-Grammar.md). Evaluate the Bayes risk at 18 horizon and pilot-count combinations. Compare numerically with [pilot_threshold.csv](../results/pilot_threshold.csv). |
+| `python3 experiments/shared_words.py --out shared-run.csv` | [Shared transfer](../paper/MPI-Shared-Words.md) with and without singleton training labels. Check all [18 rows](../results/shared_words.csv) including the zero and shuffle controls. |
+| `python3 experiments/price_shared.py --out prices.csv --svg prices.svg` | Reprice the frozen seed means. Verify the [64 crossings](../results/shared_prices.csv) including limits and [both plots](../results/shared_prices.svg). |
+| `python3 experiments/verified_dfa.py` | [Unknown rule](../paper/MPI-Verified-Learning.md). Check the online learners, failure bounds and selector witnesses with no state count supplied to either learner. |
+| `python3 experiments/dfa_prices.py` | [Price theorem](../paper/MPI-DFA-Prices.md). Check the packed digit automata, exact optimal probe schedules on small games and the guarded vote. Standard library only. |
+
+For typeset copies of the first two notes, compile `MPI-Grammar.tex` and `MPI-Compute.tex` in `paper/` with a full XeLaTeX distribution. Only the source is included for these supplements. The third note is readable directly on GitHub.
+
+### How to read the results
+
+**Arithmetic.** The letter probabilities are 1/4, 1/9 and 1/36. The remaining probability 11/18 stops a word. The two sides share a law but have different data. The column `early` reports unweighted preparation gates. The policy expectation is `weighted = price * early + online`. Compare `obs_gate` to `weighted` and `obs_ram` to `ram_ub`. The lower bounds apply to population optima. A sample average can be outside the interval. The file records population predictions and a separate recount from requested sets on the same seeded streams. The recount groups words by length and letter multiplicities. The Python implementation instead groups probability exponents and checks each executed ledger against the distinct keys. Allow two units in the sixth decimal place for rounding.
+
+**Neural.** Every key has a separate 5–8–1 ReLU network. A support set contains 16 rows, or 96 for words longer than three letters in the length condition. A calibration batch of 512 fits per size is disjoint from the 12 evaluation seeds. The four schedules within each condition must give exactly the same predictions on all requested pairs. FLOPs count the executed training steps, the held-out forward pass and one sum per materialized pair. Cache traffic, setup, comparisons and validation are outside this meter. This tests moving the same work between phases. It leaves the learning rule fixed.
+
+The short neural CSV transcribes the rounded table from Note 02. The [full ledger](../results/neural_ledger.csv) also records the split by training and scoring. The reproduction script reports raw FLOPs, split into training and scoring. Divide `pred_online` and the sum of `online_fit` and `online_score` by a million to compare with the table. The exchange rate divides mean online work saved from the price-one baseline by mean unweighted early work. A zero denominator leaves the rate blank. The paired standard error divides the sample standard deviation of savings minus estimated rate times early work by the square root of the seed count and by mean early work. It conditions on calibration. Differences in floating-point libraries can affect stopping near a threshold.
+
+**Unknown source.** Two laws share the conditional distribution of letters. The number of continuations in the pilot sample determines their likelihood ratio. The executable compares the binomial shortcut with direct small sums. The table gives the mean excess bill under an equal prior, including a column with pilot fees. It evaluates a fixed pilot count rather than an optimal stopping rule.
+
+## Deletion and timing checks
+
+Run `python3 experiments/krl_necessity.py` for the [three deletion tests](../paper/MPI-Necessity.md). The checker enumerates different preparation depths per tag and compares a backward recursion with the analytic cost. It is also part of the standard suite.
 
 ## Primary checks
 
@@ -21,13 +67,13 @@ The extended run includes [arithmetic rewrite paths](pa_geodesics.py), [a bit-vo
 
 ## Checking a restricted test menu
 
-[The interval check](test_menu.py) computes shortest paths on a three-state directed graph. It varies two directed costs, the setup charge, the observed state and the observed bill. It enumerates every feasible profile independently of the endpoint formula and compares the resulting set of possible hidden bills with [Theorem 5.1](../paper/mpi-v0.3.pdf#page=5). Of 300 records, 89 identify one bill and 211 leave multiple possibilities.
+[The interval check](test_menu.py) computes shortest paths on a three-state directed graph. It varies two directed costs, the setup charge, the observed state and the observed bill. It enumerates every feasible profile independently of the endpoint formula and compares the resulting set of possible hidden bills with [§15](../paper/mpi.pdf#page=36). Of 300 records, 89 identify one bill and 211 leave multiple possibilities.
 
-The same script applies the three local maps of [Theorem 12.1](../paper/mpi-v0.3.pdf#page=13) to each nonzero coefficient of the sparse tensor times one wire, for 2 through 512 labels in powers of two. It checks the entire output including multiplicities and the slice obstruction one bit below the claimed price. The [Lean proof](../proofs/MPI/OneCopy.lean) covers arbitrary admissible dimensions and routing.
+The same script applies the three local maps of [§16](../paper/mpi.pdf#page=39) to each nonzero coefficient of the sparse tensor times one wire, for 2 through 512 labels in powers of two. It checks the entire output including multiplicities and the slice obstruction one bit below the claimed price. The [Lean proof](../proofs/MPI/OneCopy.lean) covers arbitrary admissible dimensions and routing.
 
 ## Constructing a sufficient key
 
-The [encoder test](encoder_cost.py) first solves the projection and parity tasks for $n=1,\ldots,8$. For the five-action problem of [§10](../paper/mpi-v0.3.pdf#page=10), it enumerates all 31 nonempty action menus at each size $n=3,\ldots,8$. A menu is infeasible if some input has no permitted action.
+The [encoder test](encoder_cost.py) first solves the projection and parity tasks for $n=1,\ldots,8$. For the five-action problem of [§8](../paper/mpi.pdf#page=20), it enumerates all 31 nonempty action menus at each size $n=3,\ldots,8$. A menu is infeasible if some input has no permitted action.
 
 Each adaptive subproblem is a set of histories $S$ consistent with the transcript. Stop for free if the menu contains an action optimal throughout $S$. Otherwise try every coordinate splitting $S$ into nonempty cells $L,R$. The two objectives use independent minimizations.
 
@@ -77,7 +123,7 @@ Each row is an aggregate for one forced configuration. The `b` prefix protects l
 
 The aggregate in §24 first sums each configuration over the five panels. The minimum of those sums is 7,532. Summing the panel minima instead gives 7,481, which would allow different configurations in different panels. Reordering the three attribution steps redistributes the signed savings while keeping their sum fixed.
 
-## Sensitivity checks in v0.11
+## Sensitivity checks
 
 The [new check](robustness.py) reads the same 48 rows. The five reset panels determine the mixture results. The Matched pair is used only to test adding a sixth episode. For each trial weight ratio the script compares the closed formula with all 32 corner weights and eight competitor rows. It checks the branch coefficients and signs with exact fractions.
 
